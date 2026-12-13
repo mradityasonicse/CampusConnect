@@ -4,6 +4,21 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async rewrites() {
+    const internalBackend = process.env.BACKEND_INTERNAL_URL?.trim().replace(
+      /\/+$/,
+      ""
+    );
+    if (!internalBackend) {
+      return [];
+    }
+    return [
+      {
+        source: "/api/v1/:path*",
+        destination: `${internalBackend}/api/v1/:path*`,
+      },
+    ];
+  },
   async headers() {
     return [
       {
