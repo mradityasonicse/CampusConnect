@@ -2,6 +2,7 @@ services:
   - type: web
     name: campusconnect-api
     runtime: docker
+    plan: free
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /api/v1/health
@@ -32,6 +33,7 @@ services:
   - type: web
     name: campusconnect-web
     runtime: node
+    plan: free
     rootDir: frontend
     buildCommand: npm install && npm run build
     startCommand: npm run start
