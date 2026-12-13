@@ -1,5 +1,6 @@
 """API security, validation, rate-limit, and workflow contract tests."""
 
+import ssl
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
@@ -8,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from app.core.db import PostgresDatabaseManager
+from app.core.db import PostgresDatabaseManager, _build_ssl_context
 from app.core.rate_limit import SlidingWindowRateLimiter
 from app.core.security import AuthenticatedActor
 from app.main import app
@@ -325,3 +326,22 @@ def test_admin_self_approval_and_missing_rejection_message_fail() -> None:
         for attr in ("db_manager", "token_verifier", "admin_repo"):
             if hasattr(app.state, attr):
                 delattr(app.state, attr)
+
+
+def test_build_ssl_context_modes() -> None:
+    assert _build_ssl_context("disable") is None
+
+    req_ctx = _build_ssl_context("require")
+    assert req_ctx is not None
+    assert req_ctx.verify_mode == ssl.CERT_NONE
+    assert req_ctx.minimum_version == ssl.TLSVersion.TLSv1_2
+
+    verify_ca_ctx = _build_ssl_context("verify-ca")
+    assert verify_ca_ctx is not None
+    assert verify_ca_ctx.verify_mode == ssl.CERT_REQUIRED
+    assert verify_ca_ctx.check_hostname is False
+
+    verify_full_ctx = _build_ssl_context("verify-full")
+    assert verify_full_ctx is not None
+    assert verify_full_ctx.verify_mode == ssl.CERT_REQUIRED
+    assert verify_full_ctx.check_hostname is True

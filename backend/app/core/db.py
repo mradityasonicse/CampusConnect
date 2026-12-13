@@ -94,17 +94,34 @@ class _Pg8000AsyncConnection:
         return _SyncCursorResult(rows)
 
 
+def _build_ssl_context(sslmode: str, sslrootcert: str | None = None) -> ssl.SSLContext | None:
+    """Build a TLS context matching PostgreSQL libpq sslmode semantics."""
+    mode = (sslmode or "require").lower()
+    if mode == "disable":
+        return None
+    if mode in {"allow", "prefer", "require"} and not sslrootcert:
+        # Match libpq sslmode=require: enforce TLS 1.2+ transport encryption without
+        # rejecting managed Postgres chains (e.g. Supabase pooler root CA).
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        return ctx
+    ctx = ssl.create_default_context(cafile=sslrootcert or None)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    if mode == "verify-ca":
+        ctx.check_hostname = False
+    return ctx
+
+
 def _connect_pg8000(dsn: str) -> pg8000.dbapi.Connection:
     parsed = urlparse(dsn)
     if parsed.scheme not in {"postgres", "postgresql"}:
         raise ValueError("Database URL must use postgres:// or postgresql:// scheme")
     qs = parse_qs(parsed.query)
     sslmode = (qs.get("sslmode", ["require"])[0] or "require").lower()
-    ssl_ctx = (
-        None
-        if sslmode == "disable"
-        else ssl.create_default_context()
-    )
+    sslrootcert = qs.get("sslrootcert", [None])[0]
+    ssl_ctx = _build_ssl_context(sslmode, sslrootcert=sslrootcert)
     return pg8000.dbapi.connect(
         user=unquote(parsed.username or ""),
         password=unquote(parsed.password or ""),
