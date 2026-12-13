@@ -8,17 +8,23 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
+from app.core.db import _default_db_manager
 from app.core.logging_config import configure_logging
 from app.middleware.exception_handlers import register_exception_handlers
 from app.middleware.request_context import RequestContextMiddleware
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """Initialize application logging during FastAPI startup."""
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    """Initialize logging and PostgreSQL pools during FastAPI startup."""
 
     configure_logging(settings.LOG_LEVEL)
-    yield
+    db_manager = getattr(application.state, "db_manager", _default_db_manager)
+    await db_manager.startup()
+    try:
+        yield
+    finally:
+        await db_manager.shutdown()
 
 
 app = FastAPI(
@@ -32,7 +38,35 @@ app = FastAPI(
         {
             "name": "Health",
             "description": "Health and availability of the CampusConnect API process.",
-        }
+        },
+        {
+            "name": "Catalog",
+            "description": "Active campuses and public directory filter taxonomies.",
+        },
+        {
+            "name": "Teachers",
+            "description": "Allowlisted public faculty directory and profile details.",
+        },
+        {
+            "name": "Authentication",
+            "description": "Authenticated user provisioning, account details, and closure.",
+        },
+        {
+            "name": "Teacher Registration",
+            "description": "Email-verified teacher onboarding applications.",
+        },
+        {
+            "name": "Teacher Portal",
+            "description": "Teacher self-service profile editing, visibility, and sensitive requests.",
+        },
+        {
+            "name": "Administration",
+            "description": "Campus administrator review queues, lifecycle controls, taxonomy, and audit.",
+        },
+        {
+            "name": "Owner Governance",
+            "description": "Three-owner roster, 2/3 campus admin voting, and unanimous owner governance.",
+        },
     ],
     debug=settings.DEBUG,
     lifespan=lifespan,

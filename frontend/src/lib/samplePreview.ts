@@ -1,0 +1,1326 @@
+import { isSupabaseConfigured } from "./supabase";
+import type {
+  AdminAuditEvent,
+  AdminAuditEventPage,
+  AdminSensitiveReviewQueueItem,
+  AdminTaxonomyBundle,
+  AdminTeacherProfileSummary,
+  BuildingAdmin,
+  CampusPublic,
+  ClosureRequest,
+  MeResponse,
+  NotificationEvent,
+  OwnerOverview,
+  PhotoStageResponse,
+  PrivateContact,
+  PublicTaxonomyCatalog,
+  PublicTeacherDirectoryItem,
+  PublicTeacherDirectoryPage,
+  RegistrationApplication,
+  RoomOption,
+  TaxonomyItemAdmin,
+  TeacherPortalState,
+} from "./types";
+
+export type PreviewPersona = "dual" | "teacher" | "admin" | "student" | "owner";
+const PREVIEW_PERSONA_KEY = "campusconnect_ui_preview_persona";
+
+export function getSamplePreviewPersona(): PreviewPersona {
+  if (typeof window === "undefined") return "dual";
+  try {
+    const val = window.sessionStorage.getItem(PREVIEW_PERSONA_KEY);
+    if (
+      val === "teacher" ||
+      val === "admin" ||
+      val === "student" ||
+      val === "owner" ||
+      val === "dual"
+    ) {
+      return val;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return "dual";
+}
+
+export function setSamplePreviewPersona(persona: PreviewPersona): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(PREVIEW_PERSONA_KEY, persona);
+  } catch {
+    // Ignore storage errors
+  }
+}
+const PREVIEW_STORAGE_KEY = "campusconnect_ui_preview";
+export const SAMPLE_PREVIEW_TOKEN = "sample-preview-token";
+
+export function buildSampleMe(persona: PreviewPersona): MeResponse {
+  if (persona === "student") {
+    return {
+      ...sampleMe,
+      display_name: "Public Visitor / Student",
+      roles: [],
+      teacher_profile_id: null,
+    };
+  }
+  if (persona === "teacher") {
+    return {
+      ...sampleMe,
+      display_name: "Dr. Kavita Deshmukh (Teacher)",
+      roles: sampleMe.roles.filter((r) => r.role_key === "teacher"),
+    };
+  }
+  if (persona === "admin") {
+    return {
+      ...sampleMe,
+      display_name: "Campus Admin (Preview)",
+      roles: sampleMe.roles.filter((r) => r.role_key === "campus_admin"),
+      teacher_profile_id: null,
+    };
+  }
+  if (persona === "owner") {
+    return {
+      ...sampleMe,
+      display_name: "Project Owner 1 (MFA Verified)",
+      roles: [],
+      teacher_profile_id: null,
+    };
+  }
+  return sampleMe;
+}
+
+export function isSamplePreviewActive(): boolean {
+  // Never allow demo preview mode when real Supabase credentials are configured.
+  if (isSupabaseConfigured || typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(PREVIEW_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function setSamplePreviewActive(enabled: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (enabled) {
+      window.sessionStorage.setItem(PREVIEW_STORAGE_KEY, "1");
+    } else {
+      window.sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage restriction errors
+  }
+}
+
+const CAMPUS_ID = "10000000-0000-4000-8000-000000000001";
+const DEPT_CS_ID = "20000000-0000-4000-8000-000000000001";
+const DEPT_MATH_ID = "20000000-0000-4000-8000-000000000002";
+const DEPT_PHY_ID = "20000000-0000-4000-8000-000000000003";
+
+const DESIG_PROF_ID = "30000000-0000-4000-8000-000000000001";
+const DESIG_ASSOC_ID = "30000000-0000-4000-8000-000000000002";
+
+const SUBJ_DS_ID = "40000000-0000-4000-8000-000000000001";
+const SUBJ_ALGO_ID = "40000000-0000-4000-8000-000000000002";
+const SUBJ_CALC_ID = "40000000-0000-4000-8000-000000000003";
+const SUBJ_QM_ID = "40000000-0000-4000-8000-000000000004";
+
+const BLDG_MAIN_ID = "50000000-0000-4000-8000-000000000001";
+const ROOM_204_ID = "60000000-0000-4000-8000-000000000001";
+const ROOM_305_ID = "60000000-0000-4000-8000-000000000002";
+
+const TEACHER_PROFILE_ID = "70000000-0000-4000-8000-000000000001";
+const TEACHER_USER_ID = "80000000-0000-4000-8000-000000000001";
+const REV_1_ID = "90000000-0000-4000-8000-000000000001";
+const REV_SENS_ID = "90000000-0000-4000-8000-000000000002";
+
+const sampleCampus: CampusPublic = {
+  id: CAMPUS_ID,
+  name: "Sunrise Institute of Technology (Sample)",
+  slug: "sunrise-campus",
+  timezone: "Asia/Kolkata",
+};
+
+const sampleTaxonomy: AdminTaxonomyBundle = {
+  departments: [
+    {
+      id: DEPT_CS_ID,
+      campus_id: CAMPUS_ID,
+      name: "Computer Science",
+      code: "CSE",
+      description: "Computing systems, algorithms, and software architecture.",
+      department_id: null,
+      is_active: true,
+    },
+    {
+      id: DEPT_MATH_ID,
+      campus_id: CAMPUS_ID,
+      name: "Mathematics",
+      code: "MATH",
+      description: "Pure and applied mathematical sciences.",
+      department_id: null,
+      is_active: true,
+    },
+    {
+      id: DEPT_PHY_ID,
+      campus_id: CAMPUS_ID,
+      name: "Physics",
+      code: "PHY",
+      description: "Quantum optics and condensed matter physics.",
+      department_id: null,
+      is_active: true,
+    },
+  ],
+  designations: [
+    {
+      id: DESIG_PROF_ID,
+      campus_id: CAMPUS_ID,
+      name: "Professor",
+      code: "PROF",
+      description: null,
+      department_id: null,
+      is_active: true,
+    },
+    {
+      id: DESIG_ASSOC_ID,
+      campus_id: CAMPUS_ID,
+      name: "Associate Professor",
+      code: "ASSOC",
+      description: null,
+      department_id: null,
+      is_active: true,
+    },
+  ],
+  subjects: [
+    {
+      id: SUBJ_DS_ID,
+      campus_id: CAMPUS_ID,
+      department_id: DEPT_CS_ID,
+      name: "Distributed Systems",
+      code: "CS401",
+      description: null,
+      is_active: true,
+    },
+    {
+      id: SUBJ_ALGO_ID,
+      campus_id: CAMPUS_ID,
+      department_id: DEPT_CS_ID,
+      name: "Algorithms & Complexity",
+      code: "CS302",
+      description: null,
+      is_active: true,
+    },
+    {
+      id: SUBJ_CALC_ID,
+      campus_id: CAMPUS_ID,
+      department_id: DEPT_MATH_ID,
+      name: "Linear Algebra",
+      code: "MA201",
+      description: null,
+      is_active: true,
+    },
+    {
+      id: SUBJ_QM_ID,
+      campus_id: CAMPUS_ID,
+      department_id: DEPT_PHY_ID,
+      name: "Quantum Mechanics",
+      code: "PH301",
+      description: null,
+      is_active: true,
+    },
+  ],
+  buildings: [
+    {
+      id: BLDG_MAIN_ID,
+      campus_id: CAMPUS_ID,
+      name: "Turing Academic Block",
+      code: "TAB",
+      address: "North Academic Quad (Internal Only)",
+      latitude: null,
+      longitude: null,
+      is_active: true,
+    },
+  ],
+  rooms: [
+    {
+      id: ROOM_204_ID,
+      building_id: BLDG_MAIN_ID,
+      building_name: "Turing Academic Block",
+      room_code: "TAB-204",
+      floor_label: "2nd Floor",
+      public_label: null,
+      is_active: true,
+    },
+    {
+      id: ROOM_305_ID,
+      building_id: BLDG_MAIN_ID,
+      building_name: "Turing Academic Block",
+      room_code: "TAB-305",
+      floor_label: "3rd Floor",
+      public_label: null,
+      is_active: true,
+    },
+  ],
+};
+
+let sampleDirectoryItems: PublicTeacherDirectoryItem[] = [
+  {
+    id: TEACHER_PROFILE_ID,
+    campus_slug: sampleCampus.slug,
+    campus_name: sampleCampus.name,
+    full_name: "Dr. Kavita Deshmukh",
+    photo_url: null,
+    designation: "Professor",
+    department: "Computer Science",
+    educational_qualifications: "Ph.D. in Distributed Systems, M.Tech CSE",
+    subjects: ["Distributed Systems", "Algorithms & Complexity"],
+    biography:
+      "Teaches fault-tolerant distributed computing, consensus protocols, and undergraduate algorithms.",
+    updated_at: "2026-12-12T10:00:00Z",
+  },
+  {
+    id: "70000000-0000-4000-8000-000000000002",
+    campus_slug: sampleCampus.slug,
+    campus_name: sampleCampus.name,
+    full_name: "Prof. Ananya Sen",
+    photo_url: null,
+    designation: "Associate Professor",
+    department: "Physics",
+    educational_qualifications: "Ph.D. Quantum Optics, M.Sc. Physics",
+    subjects: ["Quantum Mechanics"],
+    biography:
+      "Focuses on experimental quantum optics and foundational quantum information courses.",
+    updated_at: "2026-12-11T15:30:00Z",
+  },
+  {
+    id: "70000000-0000-4000-8000-000000000003",
+    campus_slug: sampleCampus.slug,
+    campus_name: sampleCampus.name,
+    full_name: "Dr. Rohan Kulkarni",
+    photo_url: null,
+    designation: "Professor",
+    department: "Mathematics",
+    educational_qualifications: "Ph.D. Applied Mathematics, M.Sc. Mathematics",
+    subjects: ["Linear Algebra"],
+    biography:
+      "Specializes in numerical linear algebra, spectral graph theory, and optimization.",
+    updated_at: "2026-12-10T09:15:00Z",
+  },
+];
+
+let samplePortalState: TeacherPortalState = {
+  profile_id: TEACHER_PROFILE_ID,
+  campus_id: CAMPUS_ID,
+  campus_name: sampleCampus.name,
+  publication_state: "published",
+  published_revision_id: REV_1_ID,
+  current_revision_no: 2,
+  suspension_reason: null,
+  archive_reason: null,
+  published_revision: {
+    id: REV_1_ID,
+    profile_id: TEACHER_PROFILE_ID,
+    campus_id: CAMPUS_ID,
+    revision_no: 2,
+    revision_kind: "direct_publication",
+    review_status: "not_required",
+    base_published_revision_id: null,
+    changed_sensitive_fields: [],
+    full_name: "Dr. Kavita Deshmukh",
+    educational_qualifications: "Ph.D. in Distributed Systems, M.Tech CSE",
+    biography:
+      "Teaches fault-tolerant distributed computing, consensus protocols, and undergraduate algorithms.",
+    employment_information: "Full-time Faculty, joined Fall 2021 (Internal)",
+    teaching_interests: "Consensus algorithms, PostgreSQL internals, verification",
+    profile_photo_object_key: null,
+    office_room_id: ROOM_204_ID,
+    department_id: DEPT_CS_ID,
+    designation_id: DESIG_PROF_ID,
+    subjects: [
+      { subject_id: SUBJ_DS_ID, name: "Distributed Systems", is_primary: true },
+      { subject_id: SUBJ_ALGO_ID, name: "Algorithms & Complexity", is_primary: false },
+    ],
+    submitted_at: "2026-12-12T10:00:00Z",
+    created_at: "2026-12-12T10:00:00Z",
+  },
+  active_sensitive_request: null,
+  active_sensitive_requests: [],
+  sensitive_request_history: [
+    {
+      id: "90000000-0000-4000-8000-000000000010",
+      profile_id: TEACHER_PROFILE_ID,
+      campus_id: CAMPUS_ID,
+      revision_no: 1,
+      revision_kind: "sensitive_change_request",
+      review_status: "approved",
+      base_published_revision_id: null,
+      changed_sensitive_fields: ["educational_qualifications"],
+      full_name: "Dr. Kavita Deshmukh",
+      educational_qualifications: "Ph.D. in Distributed Systems, M.Tech CSE",
+      biography: null,
+      employment_information: null,
+      teaching_interests: null,
+      profile_photo_object_key: null,
+      office_room_id: null,
+      department_id: DEPT_CS_ID,
+      designation_id: DESIG_PROF_ID,
+      subjects: [],
+      submitted_at: "2026-12-09T10:00:00Z",
+      created_at: "2026-12-09T10:00:00Z",
+    },
+  ],
+  recent_reviews: [
+    {
+      id: "a1000000-0000-4000-8000-000000000001",
+      revision_id: REV_1_ID,
+      decision: "approved",
+      teacher_message: "Initial qualifications verified during onboarding.",
+      reviewed_at: "2026-12-09T11:20:00Z",
+    },
+  ],
+  private_contact: {
+    contact_email: "kavita.private.sample@example.test",
+    contact_phone: "+91-90000-00001",
+    updated_at: "2026-12-12T10:00:00Z",
+  },
+  available_rooms: sampleTaxonomy.rooms,
+};
+
+let sampleRegistrations: RegistrationApplication[] = [
+  {
+    id: "b1000000-0000-4000-8000-000000000001",
+    user_id: "80000000-0000-4000-8000-000000000099",
+    campus_id: CAMPUS_ID,
+    campus_name: sampleCampus.name,
+    status: "pending_approval",
+    email_verified_at: "2026-12-13T08:00:00Z",
+    submitted_at: "2026-12-13T08:05:00Z",
+    initial_full_name: "Dr. Vikramaditya Joshi (Sample Applicant)",
+    initial_educational_qualifications:
+      "Ph.D. in Artificial Intelligence, B.Tech Computer Engineering",
+    supersedes_application_id: null,
+    decision: null,
+    teacher_message: null,
+    reviewed_at: null,
+    created_at: "2026-12-13T08:05:00Z",
+    updated_at: "2026-12-13T08:05:00Z",
+  },
+];
+
+let samplePendingReviews: AdminSensitiveReviewQueueItem[] = [
+  {
+    revision_id: REV_SENS_ID,
+    profile_id: "70000000-0000-4000-8000-000000000002",
+    profile_owner_user_id: "80000000-0000-4000-8000-000000000002",
+    campus_id: CAMPUS_ID,
+    changed_sensitive_fields: ["educational_qualifications"],
+    current_full_name: "Prof. Ananya Sen",
+    requested_full_name: "Prof. Ananya Sen",
+    current_educational_qualifications: "Ph.D. Quantum Optics, M.Sc. Physics",
+    requested_educational_qualifications:
+      "Ph.D. Quantum Optics, Post-Doctoral Fellowship (ETH), M.Sc. Physics",
+    submitted_at: "2026-12-13T09:15:00Z",
+  },
+];
+
+let sampleAdminTeachers: AdminTeacherProfileSummary[] = [
+  {
+    profile_id: TEACHER_PROFILE_ID,
+    user_id: TEACHER_USER_ID,
+    campus_id: CAMPUS_ID,
+    publication_state: "published",
+    published_revision_id: REV_1_ID,
+    current_revision_no: 2,
+    full_name: "Dr. Kavita Deshmukh",
+    department_name: "Computer Science",
+    designation_name: "Professor",
+    suspension_reason: null,
+    archive_reason: null,
+    updated_at: "2026-12-12T10:00:00Z",
+  },
+  {
+    profile_id: "70000000-0000-4000-8000-000000000002",
+    user_id: "80000000-0000-4000-8000-000000000002",
+    campus_id: CAMPUS_ID,
+    publication_state: "published",
+    published_revision_id: "90000000-0000-4000-8000-000000000008",
+    current_revision_no: 1,
+    full_name: "Prof. Ananya Sen",
+    department_name: "Physics",
+    designation_name: "Associate Professor",
+    suspension_reason: null,
+    archive_reason: null,
+    updated_at: "2026-12-11T15:30:00Z",
+  },
+];
+
+let sampleClosureRequests: ClosureRequest[] = [
+  {
+    id: "f1000000-0000-4000-8000-000000000001",
+    user_id: "80000000-0000-4000-8000-000000000077",
+    campus_id: CAMPUS_ID,
+    profile_id: "70000000-0000-4000-8000-000000000003",
+    status: "pending_review",
+    email_confirmed_at: "2026-12-13T07:30:00Z",
+    reason: "Sabbatical completion and transfer to external research institute.",
+    requested_at: "2026-12-13T07:35:00Z",
+    cancelled_at: null,
+    reviewed_by: null,
+    reviewed_at: null,
+    reviewer_message: null,
+  },
+];
+
+let sampleNotifications: NotificationEvent[] = [
+  {
+    id: "n1000000-0000-4000-8000-000000000001",
+    recipient_user_id: TEACHER_USER_ID,
+    event_type: "registration_decision",
+    channel: "email",
+    status: "sent",
+    subject: "Teacher registration approved",
+    body_preview: "Initial qualifications verified during onboarding.",
+    created_at: "2026-12-09T11:20:00Z",
+  },
+];
+
+const OWNER_1_ID = "01000000-0000-4000-8000-000000000001";
+const OWNER_2_ID = "01000000-0000-4000-8000-000000000002";
+const OWNER_3_ID = "01000000-0000-4000-8000-000000000003";
+
+let sampleOwnerOverview: OwnerOverview = {
+  owners: [
+    {
+      id: OWNER_1_ID,
+      user_id: TEACHER_USER_ID,
+      display_name: "Project Owner 1 (Primary)",
+      mfa_verified_at: "2026-12-01T09:00:00Z",
+      status: "active",
+      created_at: "2026-12-01T09:00:00Z",
+    },
+    {
+      id: OWNER_2_ID,
+      user_id: "80000000-0000-4000-8000-000000000012",
+      display_name: "Project Owner 2 (Security Lead)",
+      mfa_verified_at: "2026-12-01T09:05:00Z",
+      status: "active",
+      created_at: "2026-12-01T09:05:00Z",
+    },
+    {
+      id: OWNER_3_ID,
+      user_id: "80000000-0000-4000-8000-000000000013",
+      display_name: "Project Owner 3 (Academic Dean)",
+      mfa_verified_at: "2026-12-01T09:10:00Z",
+      status: "active",
+      created_at: "2026-12-01T09:10:00Z",
+    },
+  ],
+  proposals: [
+    {
+      id: "02000000-0000-4000-8000-000000000001",
+      proposal_type: "appoint_campus_admin",
+      target_user_id: "80000000-0000-4000-8000-000000000055",
+      campus_id: CAMPUS_ID,
+      proposed_by_owner_id: OWNER_2_ID,
+      status: "open",
+      required_threshold: "two_thirds",
+      reason: "Appoint backup campus administrator for Spring semester registration review.",
+      created_at: "2026-12-13T10:00:00Z",
+      decided_at: null,
+      votes: [
+        {
+          id: "03000000-0000-4000-8000-000000000001",
+          owner_id: OWNER_2_ID,
+          owner_name: "Project Owner 2 (Security Lead)",
+          vote: "approve",
+          voted_at: "2026-12-13T10:00:00Z",
+        },
+      ],
+    },
+  ],
+  active_campus_admins: [
+    {
+      id: "e1000000-0000-4000-8000-000000000002",
+      role_key: "campus_admin",
+      campus_id: CAMPUS_ID,
+      campus_name: sampleCampus.name,
+      campus_slug: sampleCampus.slug,
+      assigned_at: "2026-12-09T11:00:00Z",
+    },
+  ],
+};
+let sampleAuditEvents: AdminAuditEvent[] = [
+  {
+    id: "c1000000-0000-4000-8000-000000000001",
+    actor_user_id: TEACHER_USER_ID,
+    campus_id: CAMPUS_ID,
+    action: "teacher_registration_approved",
+    entity_type: "teacher_registration_application",
+    entity_id: "b1000000-0000-4000-8000-000000000000",
+    occurred_at: "2026-12-09T11:20:00Z",
+    request_id: "d1000000-0000-4000-8000-000000000001",
+    before_data: null,
+    after_data: { decision: "approved" },
+    reason: "Verified doctoral degree and onboarding credentials (Sample)",
+  },
+];
+
+export const sampleMe: MeResponse = {
+  user_id: TEACHER_USER_ID,
+  display_name: "Dr. Kavita Deshmukh (Sample Preview)",
+  account_status: "active",
+  email_verified: true,
+  roles: [
+    {
+      id: "e1000000-0000-4000-8000-000000000001",
+      role_key: "teacher",
+      campus_id: CAMPUS_ID,
+      campus_name: sampleCampus.name,
+      campus_slug: sampleCampus.slug,
+      assigned_at: "2026-12-09T11:20:00Z",
+    },
+    {
+      id: "e1000000-0000-4000-8000-000000000002",
+      role_key: "campus_admin",
+      campus_id: CAMPUS_ID,
+      campus_name: sampleCampus.name,
+      campus_slug: sampleCampus.slug,
+      assigned_at: "2026-12-09T11:00:00Z",
+    },
+  ],
+  teacher_profile_id: TEACHER_PROFILE_ID,
+  latest_registration: null,
+};
+
+export const previewApi = {
+  listCampuses: async (): Promise<CampusPublic[]> => [sampleCampus],
+
+  getPublicTaxonomy: async (): Promise<PublicTaxonomyCatalog> => ({
+    campus: sampleCampus,
+    departments: sampleTaxonomy.departments
+      .filter((d) => d.is_active)
+      .map((d) => ({
+        id: d.id,
+        campus_id: d.campus_id,
+        name: d.name,
+        code: d.code,
+        department_id: null,
+      })),
+    designations: sampleTaxonomy.designations
+      .filter((g) => g.is_active)
+      .map((g) => ({
+        id: g.id,
+        campus_id: g.campus_id,
+        name: g.name,
+        code: g.code,
+        department_id: null,
+      })),
+    subjects: sampleTaxonomy.subjects
+      .filter((s) => s.is_active)
+      .map((s) => ({
+        id: s.id,
+        campus_id: s.campus_id,
+        name: s.name,
+        code: s.code,
+        department_id: s.department_id,
+      })),
+  }),
+
+  searchTeachers: async (params: {
+    q?: string;
+    department?: string;
+    designation?: string;
+    subject?: string;
+    page?: number;
+    page_size?: number;
+  }): Promise<PublicTeacherDirectoryPage> => {
+    const q = params.q?.trim().toLowerCase() ?? "";
+    const filtered = sampleDirectoryItems
+      .filter((t) => {
+        if (
+          params.department &&
+          (t.department ?? "").toLowerCase() !==
+            params.department.trim().toLowerCase()
+        ) {
+          return false;
+        }
+        if (
+          params.designation &&
+          (t.designation ?? "").toLowerCase() !==
+            params.designation.trim().toLowerCase()
+        ) {
+          return false;
+        }
+        if (
+          params.subject &&
+          !t.subjects.some(
+            (s) => s.toLowerCase() === params.subject!.trim().toLowerCase()
+          )
+        ) {
+          return false;
+        }
+        if (q) {
+          const hay = [
+            t.full_name,
+            t.department ?? "",
+            t.designation ?? "",
+            ...t.subjects,
+          ]
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      })
+      .sort((a, b) => a.full_name.localeCompare(b.full_name));
+
+    const page = params.page ?? 1;
+    const pageSize = params.page_size ?? 12;
+    const total = filtered.length;
+    const totalPages = Math.ceil(total / pageSize);
+    const items = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+    return {
+      items,
+      pagination: {
+        page,
+        page_size: pageSize,
+        total,
+        total_pages: totalPages,
+        has_next: page < totalPages,
+        has_previous: page > 1,
+      },
+    };
+  },
+
+  getTeacher: async (id: string): Promise<PublicTeacherDirectoryItem> => {
+    const found = sampleDirectoryItems.find((t) => t.id === id);
+    if (!found) {
+      throw new Error("Sample faculty profile not found.");
+    }
+    return found;
+  },
+
+  getMe: async (): Promise<MeResponse> => sampleMe,
+
+  listMyRegistrations: async (): Promise<RegistrationApplication[]> =>
+    sampleRegistrations,
+
+  getTeacherPortal: async (): Promise<TeacherPortalState> => samplePortalState,
+
+  publishDirect: async (body: {
+    biography: string | null;
+    employment_information: string | null;
+    teaching_interests: string | null;
+    profile_photo_object_key: string | null;
+    office_room_id: string | null;
+    department_id: string | null;
+    designation_id: string | null;
+    subject_ids: string[];
+    primary_subject_id: string | null;
+  }): Promise<TeacherPortalState> => {
+    const rev = samplePortalState.published_revision!;
+    const deptName =
+      sampleTaxonomy.departments.find((d) => d.id === body.department_id)?.name ??
+      null;
+    const desigName =
+      sampleTaxonomy.designations.find((g) => g.id === body.designation_id)
+        ?.name ?? null;
+    const mappedSubjects = body.subject_ids
+      .map((id) => {
+        const s = sampleTaxonomy.subjects.find((item) => item.id === id);
+        if (!s) return null;
+        return {
+          subject_id: s.id,
+          name: s.name,
+          is_primary: s.id === body.primary_subject_id,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    samplePortalState = {
+      ...samplePortalState,
+      current_revision_no: samplePortalState.current_revision_no + 1,
+      published_revision: {
+        ...rev,
+        revision_no: samplePortalState.current_revision_no + 1,
+        biography: body.biography,
+        employment_information: body.employment_information,
+        teaching_interests: body.teaching_interests,
+        profile_photo_object_key: body.profile_photo_object_key,
+        office_room_id: body.office_room_id,
+        department_id: body.department_id,
+        designation_id: body.designation_id,
+        subjects: mappedSubjects,
+      },
+    };
+    sampleDirectoryItems = sampleDirectoryItems.map((item) =>
+      item.id === TEACHER_PROFILE_ID
+        ? {
+            ...item,
+            department: deptName,
+            designation: desigName,
+            biography: body.biography,
+            subjects: mappedSubjects.map((s) => s.name),
+            updated_at: new Date().toISOString(),
+          }
+        : item
+    );
+    return samplePortalState;
+  },
+
+  setVisibility: async (
+    publication_state: "published" | "unpublished"
+  ): Promise<TeacherPortalState> => {
+    samplePortalState = { ...samplePortalState, publication_state };
+    return samplePortalState;
+  },
+
+  upsertSensitiveRequest: async (body: {
+    base_published_revision_id: string;
+    full_name: string;
+    educational_qualifications: string;
+    submit_now: boolean;
+  }): Promise<TeacherPortalState> => {
+    const rev = samplePortalState.published_revision!;
+    const changed: string[] = [];
+    if (body.full_name !== rev.full_name) changed.push("full_name");
+    if (body.educational_qualifications !== rev.educational_qualifications) {
+      changed.push("educational_qualifications");
+    }
+    samplePortalState = {
+      ...samplePortalState,
+      active_sensitive_request: {
+        ...rev,
+        id: "90000000-0000-4000-8000-000000000099",
+        revision_no: samplePortalState.current_revision_no + 1,
+        revision_kind: "sensitive_change_request",
+        review_status: body.submit_now ? "pending_review" : "draft",
+        base_published_revision_id: body.base_published_revision_id,
+        changed_sensitive_fields:
+          changed.length > 0 ? changed : ["educational_qualifications"],
+        full_name: body.full_name,
+        educational_qualifications: body.educational_qualifications,
+        submitted_at: body.submit_now ? new Date().toISOString() : null,
+      },
+    };
+    return samplePortalState;
+  },
+
+  deleteSensitiveDraft: async (): Promise<TeacherPortalState> => {
+    samplePortalState = {
+      ...samplePortalState,
+      active_sensitive_request: null,
+    };
+    return samplePortalState;
+  },
+
+  updatePrivateContact: async (body: {
+    contact_email: string | null;
+    contact_phone: string | null;
+  }): Promise<PrivateContact> => {
+    const contact: PrivateContact = {
+      contact_email: body.contact_email,
+      contact_phone: body.contact_phone,
+      updated_at: new Date().toISOString(),
+    };
+    samplePortalState = { ...samplePortalState, private_contact: contact };
+    return contact;
+  },
+
+  listAdminRegistrations: async (
+    statusFilter?: string
+  ): Promise<RegistrationApplication[]> =>
+    statusFilter
+      ? sampleRegistrations.filter((r) => r.status === statusFilter)
+      : sampleRegistrations,
+
+  decideRegistration: async (
+    applicationId: string,
+    body: { decision: "approved" | "rejected"; teacher_message?: string | null }
+  ): Promise<RegistrationApplication> => {
+    sampleRegistrations = sampleRegistrations.map((app) =>
+      app.id === applicationId
+        ? {
+            ...app,
+            status: body.decision,
+            decision: body.decision,
+            teacher_message: body.teacher_message ?? null,
+            reviewed_at: new Date().toISOString(),
+          }
+        : app
+    );
+    const updated = sampleRegistrations.find((a) => a.id === applicationId)!;
+    sampleAuditEvents = [
+      {
+        id: crypto.randomUUID(),
+        actor_user_id: TEACHER_USER_ID,
+        campus_id: CAMPUS_ID,
+        action:
+          body.decision === "approved"
+            ? "teacher_registration_approved"
+            : "teacher_registration_rejected",
+        entity_type: "teacher_registration_application",
+        entity_id: applicationId,
+        occurred_at: new Date().toISOString(),
+        request_id: crypto.randomUUID(),
+        before_data: null,
+        after_data: { decision: body.decision },
+        reason: body.teacher_message ?? "Sample preview review",
+      },
+      ...sampleAuditEvents,
+    ];
+    return updated;
+  },
+
+  listAdminProfileReviews: async (): Promise<
+    AdminSensitiveReviewQueueItem[]
+  > => samplePendingReviews,
+
+  decideProfileReview: async (
+    revisionId: string,
+    body: {
+      decision: "approved" | "rejected" | "changes_requested";
+      teacher_message?: string | null;
+    }
+  ): Promise<Record<string, unknown>> => {
+    samplePendingReviews = samplePendingReviews.filter(
+      (r) => r.revision_id !== revisionId
+    );
+    sampleAuditEvents = [
+      {
+        id: crypto.randomUUID(),
+        actor_user_id: TEACHER_USER_ID,
+        campus_id: CAMPUS_ID,
+        action: `profile_review_${body.decision}`,
+        entity_type: "teacher_profile_revision",
+        entity_id: revisionId,
+        occurred_at: new Date().toISOString(),
+        request_id: crypto.randomUUID(),
+        before_data: null,
+        after_data: { decision: body.decision },
+        reason: body.teacher_message ?? "Sample sensitive change decision",
+      },
+      ...sampleAuditEvents,
+    ];
+    return { revision_id: revisionId, decision: body.decision };
+  },
+
+  listAdminTeachers: async (): Promise<AdminTeacherProfileSummary[]> =>
+    sampleAdminTeachers,
+
+  updateAdminTeacherState: async (
+    profileId: string,
+    body: { action: "suspended" | "reinstated" | "archived"; reason: string }
+  ): Promise<AdminTeacherProfileSummary> => {
+    const nextState =
+      body.action === "suspended"
+        ? "suspended"
+        : body.action === "reinstated"
+          ? "published"
+          : "archived";
+    sampleAdminTeachers = sampleAdminTeachers.map((t) =>
+      t.profile_id === profileId
+        ? {
+            ...t,
+            publication_state: nextState,
+            suspension_reason:
+              body.action === "suspended" ? body.reason : null,
+            archive_reason: body.action === "archived" ? body.reason : null,
+            updated_at: new Date().toISOString(),
+          }
+        : t
+    );
+    sampleAuditEvents = [
+      {
+        id: crypto.randomUUID(),
+        actor_user_id: TEACHER_USER_ID,
+        campus_id: CAMPUS_ID,
+        action: `profile_${body.action}`,
+        entity_type: "teacher_profile",
+        entity_id: profileId,
+        occurred_at: new Date().toISOString(),
+        request_id: crypto.randomUUID(),
+        before_data: null,
+        after_data: { action: body.action },
+        reason: body.reason,
+      },
+      ...sampleAuditEvents,
+    ];
+    return sampleAdminTeachers.find((t) => t.profile_id === profileId)!;
+  },
+
+  getAdminTaxonomy: async (): Promise<AdminTaxonomyBundle> => sampleTaxonomy,
+
+  createDepartment: async (body: { name: string }): Promise<TaxonomyItemAdmin> => {
+    const created: TaxonomyItemAdmin = {
+      id: crypto.randomUUID(),
+      campus_id: CAMPUS_ID,
+      name: body.name,
+      code: null,
+      description: null,
+      department_id: null,
+      is_active: true,
+    };
+    sampleTaxonomy.departments = [...sampleTaxonomy.departments, created];
+    return created;
+  },
+
+  updateDepartment: async (
+    id: string,
+    body: { is_active?: boolean; name?: string }
+  ): Promise<TaxonomyItemAdmin> => {
+    sampleTaxonomy.departments = sampleTaxonomy.departments.map((d) =>
+      d.id === id ? { ...d, ...body } : d
+    );
+    return sampleTaxonomy.departments.find((d) => d.id === id)!;
+  },
+
+  createDesignation: async (body: { name: string }): Promise<TaxonomyItemAdmin> => {
+    const created: TaxonomyItemAdmin = {
+      id: crypto.randomUUID(),
+      campus_id: CAMPUS_ID,
+      name: body.name,
+      code: null,
+      description: null,
+      department_id: null,
+      is_active: true,
+    };
+    sampleTaxonomy.designations = [...sampleTaxonomy.designations, created];
+    return created;
+  },
+
+  updateDesignation: async (
+    id: string,
+    body: { is_active?: boolean; name?: string }
+  ): Promise<TaxonomyItemAdmin> => {
+    sampleTaxonomy.designations = sampleTaxonomy.designations.map((g) =>
+      g.id === id ? { ...g, ...body } : g
+    );
+    return sampleTaxonomy.designations.find((g) => g.id === id)!;
+  },
+
+  createSubject: async (body: {
+    name: string;
+    department_id?: string | null;
+  }): Promise<TaxonomyItemAdmin> => {
+    const created: TaxonomyItemAdmin = {
+      id: crypto.randomUUID(),
+      campus_id: CAMPUS_ID,
+      name: body.name,
+      code: null,
+      description: null,
+      department_id: body.department_id ?? null,
+      is_active: true,
+    };
+    sampleTaxonomy.subjects = [...sampleTaxonomy.subjects, created];
+    return created;
+  },
+
+  updateSubject: async (
+    id: string,
+    body: { is_active?: boolean; name?: string }
+  ): Promise<TaxonomyItemAdmin> => {
+    sampleTaxonomy.subjects = sampleTaxonomy.subjects.map((s) =>
+      s.id === id ? { ...s, ...body } : s
+    );
+    return sampleTaxonomy.subjects.find((s) => s.id === id)!;
+  },
+
+  createBuilding: async (body: { name: string }): Promise<BuildingAdmin> => {
+    const created: BuildingAdmin = {
+      id: crypto.randomUUID(),
+      campus_id: CAMPUS_ID,
+      name: body.name,
+      code: null,
+      address: null,
+      latitude: null,
+      longitude: null,
+      is_active: true,
+    };
+    sampleTaxonomy.buildings = [...sampleTaxonomy.buildings, created];
+    return created;
+  },
+
+  createRoom: async (body: {
+    building_id: string;
+    room_code: string;
+  }): Promise<RoomOption> => {
+    const b = sampleTaxonomy.buildings.find((x) => x.id === body.building_id);
+    const created: RoomOption = {
+      id: crypto.randomUUID(),
+      building_id: body.building_id,
+      building_name: b?.name ?? "",
+      room_code: body.room_code,
+      floor_label: null,
+      public_label: null,
+      is_active: true,
+    };
+    sampleTaxonomy.rooms = [...sampleTaxonomy.rooms, created];
+    return created;
+  },
+
+  listAuditEvents: async (page = 1, pageSize = 25): Promise<AdminAuditEventPage> => ({
+    items: sampleAuditEvents.slice((page - 1) * pageSize, page * pageSize),
+    pagination: {
+      page,
+      page_size: pageSize,
+      total: sampleAuditEvents.length,
+      total_pages: 1,
+      has_next: false,
+      has_previous: false,
+    },
+  }),
+
+  upsertPerFieldSensitiveRequest: async (body: {
+    field_name: "full_name" | "educational_qualifications";
+    base_published_revision_id: string;
+    proposed_value: string;
+    submit_now: boolean;
+  }): Promise<TeacherPortalState> => {
+    const rev = samplePortalState.published_revision!;
+    const existingList = samplePortalState.active_sensitive_requests ?? [];
+    const filtered = existingList.filter(
+      (r) => !r.changed_sensitive_fields.includes(body.field_name)
+    );
+    const created = {
+      ...rev,
+      id: crypto.randomUUID(),
+      revision_no: samplePortalState.current_revision_no + 1,
+      revision_kind: "sensitive_change_request" as const,
+      review_status: body.submit_now
+        ? ("pending_review" as const)
+        : ("draft" as const),
+      base_published_revision_id: body.base_published_revision_id,
+      changed_sensitive_fields: [body.field_name],
+      full_name:
+        body.field_name === "full_name" ? body.proposed_value : rev.full_name,
+      educational_qualifications:
+        body.field_name === "educational_qualifications"
+          ? body.proposed_value
+          : rev.educational_qualifications,
+      submitted_at: body.submit_now ? new Date().toISOString() : null,
+    };
+    samplePortalState = {
+      ...samplePortalState,
+      active_sensitive_request: created,
+      active_sensitive_requests: [created, ...filtered],
+      sensitive_request_history: [
+        created,
+        ...(samplePortalState.sensitive_request_history ?? []),
+      ],
+    };
+    if (body.submit_now) {
+      sampleNotifications = [
+        {
+          id: crypto.randomUUID(),
+          recipient_user_id: TEACHER_USER_ID,
+          event_type: "sensitive_request_submitted",
+          channel: "email",
+          status: "queued",
+          subject: `Sensitive change submitted: ${body.field_name}`,
+          body_preview: "Queued for campus administrator review.",
+          created_at: new Date().toISOString(),
+        },
+        ...sampleNotifications,
+      ];
+    }
+    return samplePortalState;
+  },
+
+  cancelSensitiveRequest: async (
+    revisionId: string
+  ): Promise<TeacherPortalState> => {
+    const existingList = samplePortalState.active_sensitive_requests ?? [];
+    const remaining = existingList.filter((r) => r.id !== revisionId);
+    samplePortalState = {
+      ...samplePortalState,
+      active_sensitive_request: remaining[0] ?? null,
+      active_sensitive_requests: remaining,
+      sensitive_request_history: (
+        samplePortalState.sensitive_request_history ?? []
+      ).map((r) =>
+        r.id === revisionId ? { ...r, review_status: "cancelled" as const } : r
+      ),
+    };
+    sampleNotifications = [
+      {
+        id: crypto.randomUUID(),
+        recipient_user_id: TEACHER_USER_ID,
+        event_type: "sensitive_request_cancelled",
+        channel: "email",
+        status: "queued",
+        subject: "Sensitive change request cancelled",
+        body_preview: "Pending request was cancelled before review.",
+        created_at: new Date().toISOString(),
+      },
+      ...sampleNotifications,
+    ];
+    return samplePortalState;
+  },
+
+  stagePhoto: async (body: {
+    filename: string;
+    content_type: string;
+  }): Promise<PhotoStageResponse> => ({
+    object_key: `faculty-photo/${crypto.randomUUID().replace(/-/g, "")}-${body.filename}`,
+    content_type: body.content_type,
+    max_size_bytes: 2_097_152,
+  }),
+
+  listMyClosureRequests: async (): Promise<ClosureRequest[]> =>
+    sampleClosureRequests.filter((c) => c.user_id === TEACHER_USER_ID),
+
+  submitClosureRequest: async (body: {
+    reason: string;
+  }): Promise<ClosureRequest> => {
+    const created: ClosureRequest = {
+      id: crypto.randomUUID(),
+      user_id: TEACHER_USER_ID,
+      campus_id: CAMPUS_ID,
+      profile_id: TEACHER_PROFILE_ID,
+      status: "pending_review",
+      email_confirmed_at: new Date().toISOString(),
+      reason: body.reason,
+      requested_at: new Date().toISOString(),
+      cancelled_at: null,
+      reviewed_by: null,
+      reviewed_at: null,
+      reviewer_message: null,
+    };
+    sampleClosureRequests = [created, ...sampleClosureRequests];
+    sampleNotifications = [
+      {
+        id: crypto.randomUUID(),
+        recipient_user_id: TEACHER_USER_ID,
+        event_type: "closure_submitted",
+        channel: "email",
+        status: "queued",
+        subject: "Account closure request submitted",
+        body_preview: "Pending campus administrator review.",
+        created_at: new Date().toISOString(),
+      },
+      ...sampleNotifications,
+    ];
+    return created;
+  },
+
+  cancelClosureRequest: async (closureId: string): Promise<ClosureRequest> => {
+    sampleClosureRequests = sampleClosureRequests.map((c) =>
+      c.id === closureId
+        ? {
+            ...c,
+            status: "cancelled",
+            cancelled_at: new Date().toISOString(),
+          }
+        : c
+    );
+    return sampleClosureRequests.find((c) => c.id === closureId)!;
+  },
+
+  listNotifications: async (): Promise<NotificationEvent[]> =>
+    sampleNotifications,
+
+  listAdminClosureRequests: async (): Promise<ClosureRequest[]> =>
+    sampleClosureRequests,
+
+  decideClosureRequest: async (
+    closureId: string,
+    body: { decision: "approved" | "rejected"; reviewer_message: string }
+  ): Promise<ClosureRequest> => {
+    sampleClosureRequests = sampleClosureRequests.map((c) =>
+      c.id === closureId
+        ? {
+            ...c,
+            status: body.decision,
+            reviewed_by: TEACHER_USER_ID,
+            reviewed_at: new Date().toISOString(),
+            reviewer_message: body.reviewer_message,
+          }
+        : c
+    );
+    return sampleClosureRequests.find((c) => c.id === closureId)!;
+  },
+
+  getOwnerOverview: async (): Promise<OwnerOverview> => sampleOwnerOverview,
+
+  createOwnerProposal: async (body: {
+    proposal_type:
+      | "appoint_campus_admin"
+      | "revoke_campus_admin"
+      | "add_owner"
+      | "remove_owner"
+      | "recover_owner"
+      | "depart_owner";
+    target_user_id: string;
+    campus_id?: string | null;
+    reason: string;
+  }): Promise<OwnerOverview> => {
+    const threshold =
+      body.proposal_type === "appoint_campus_admin" ||
+      body.proposal_type === "revoke_campus_admin"
+        ? "two_thirds"
+        : "unanimous";
+    const prop = {
+      id: crypto.randomUUID(),
+      proposal_type: body.proposal_type,
+      target_user_id: body.target_user_id,
+      campus_id: body.campus_id ?? CAMPUS_ID,
+      proposed_by_owner_id: OWNER_1_ID,
+      status: "open" as const,
+      required_threshold: threshold as "two_thirds" | "unanimous",
+      reason: body.reason,
+      created_at: new Date().toISOString(),
+      decided_at: null,
+      votes: [
+        {
+          id: crypto.randomUUID(),
+          owner_id: OWNER_1_ID,
+          owner_name: "Project Owner 1 (Primary)",
+          vote: "approve" as const,
+          voted_at: new Date().toISOString(),
+        },
+      ],
+    };
+    sampleOwnerOverview = {
+      ...sampleOwnerOverview,
+      proposals: [prop, ...sampleOwnerOverview.proposals],
+    };
+    return sampleOwnerOverview;
+  },
+
+  castOwnerVote: async (
+    proposalId: string,
+    body: { vote: "approve" | "reject" }
+  ): Promise<OwnerOverview> => {
+    sampleOwnerOverview = {
+      ...sampleOwnerOverview,
+      proposals: sampleOwnerOverview.proposals.map((p) => {
+        if (p.id !== proposalId) return p;
+        const already = p.votes.some((v) => v.owner_id === OWNER_1_ID);
+        const votes = already
+          ? p.votes
+          : [
+              ...p.votes,
+              {
+                id: crypto.randomUUID(),
+                owner_id: OWNER_1_ID,
+                owner_name: "Project Owner 1 (Primary)",
+                vote: body.vote,
+                voted_at: new Date().toISOString(),
+              },
+            ];
+        const approvals = votes.filter((v) => v.vote === "approve").length;
+        const needed = p.required_threshold === "two_thirds" ? 2 : 3;
+        return {
+          ...p,
+          votes,
+          status: approvals >= needed ? ("executed" as const) : p.status,
+          decided_at: approvals >= needed ? new Date().toISOString() : p.decided_at,
+        };
+      }),
+    };
+    return sampleOwnerOverview;
+  },
+};

@@ -1,0 +1,465 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Archive, PauseCircle, PlayCircle } from "lucide-react";
+
+import { AdminPortalShell, StatusBadge } from "@/components/PortalShells";
+import { api, ApiClientError } from "@/lib/api";
+import { useAdminCampus } from "@/lib/useAdminCampus";
+import type {
+  AdminTaxonomyBundle,
+  AdminTeacherProfileSummary,
+} from "@/lib/types";
+
+export default function AdminTeachersAndTaxonomyPage() {
+  const { accessToken, selectedCampusId, setSelectedCampusId } =
+    useAdminCampus();
+  const [teachers, setTeachers] = useState<AdminTeacherProfileSummary[]>([]);
+  const [taxonomy, setTaxonomy] = useState<AdminTaxonomyBundle | null>(null);
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const [newDept, setNewDept] = useState("");
+  const [newDesig, setNewDesig] = useState("");
+  const [newSubj, setNewSubj] = useState("");
+  const [newSubjDept, setNewSubjDept] = useState("");
+  const [newBuilding, setNewBuilding] = useState("");
+  const [newRoomCode, setNewRoomCode] = useState("");
+  const [newRoomBldg, setNewRoomBldg] = useState("");
+
+  const load = useCallback(async () => {
+    if (!accessToken || !selectedCampusId) return;
+    try {
+      const [teach, tax] = await Promise.all([
+        api.listAdminTeachers(accessToken, selectedCampusId),
+        api.getAdminTaxonomy(accessToken, selectedCampusId),
+      ]);
+      setTeachers(teach);
+      setTaxonomy(tax);
+      if (tax.buildings.length > 0 && !newRoomBldg) {
+        setNewRoomBldg(tax.buildings[0].id);
+      }
+      setError(null);
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Unable to load teachers and taxonomy."
+      );
+    }
+  }, [accessToken, selectedCampusId, newRoomBldg]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const updateLifecycle = async (
+    profileId: string,
+    action: "suspended" | "reinstated" | "archived"
+  ) => {
+    if (!accessToken || !selectedCampusId) return;
+    const reason = reasons[profileId]?.trim();
+    if (!reason) {
+      setError("A reason is required for suspend, reinstate, or archive.");
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    try {
+      await api.updateAdminTeacherState(accessToken, selectedCampusId, profileId, {
+        action,
+        reason,
+      });
+      setReasons((p) => ({ ...p, [profileId]: "" }));
+      setNotice(`Teacher profile ${action}.`);
+      await load();
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Unable to update teacher state."
+      );
+    }
+  };
+
+  return (
+    <AdminPortalShell
+      selectedCampusId={selectedCampusId}
+      onSelectCampusId={setSelectedCampusId}
+    >
+      <h1 className="font-serif text-4xl text-[var(--ink-primary)]">
+        Faculty Lifecycle &amp; Campus Taxonomy
+      </h1>
+      <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+        Suspend, reinstate, or archive faculty profiles with mandatory audit
+        reasons, and manage campus departments, titles, subjects, and rooms.
+      </p>
+
+      {error && (
+        <div className="mt-4 rounded-xl border border-red-300 bg-red-50 p-4 text-xs text-red-900">
+          {error}
+        </div>
+      )}
+      {notice && (
+        <div className="mt-4 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-xs text-emerald-900">
+          {notice}
+        </div>
+      )}
+
+      {/* Faculty Lifecycle */}
+      <section className="mt-6 space-y-3">
+        <h2 className="font-serif text-2xl">Faculty Profiles</h2>
+        {teachers.length === 0 ? (
+          <div className="editorial-card rounded-xl p-8 text-center text-sm text-[var(--ink-muted)]">
+            No approved faculty profiles yet.
+          </div>
+        ) : (
+          teachers.map((t) => (
+            <div
+              key={t.profile_id}
+              className="editorial-card flex flex-col justify-between gap-4 rounded-xl p-5 md:flex-row md:items-center"
+            >
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-serif text-2xl">
+                    {t.full_name ?? "Unnamed Teacher"}
+                  </h3>
+                  <StatusBadge status={t.publication_state} />
+                </div>
+                <p className="text-xs text-[var(--ink-secondary)]">
+                  {[t.designation_name, t.department_name]
+                    .filter(Boolean)
+                    .join(" · ") || "No taxonomy assigned"}{" "}
+                  &middot; Rev #{t.current_revision_no}
+                </p>
+                {(t.suspension_reason || t.archive_reason) && (
+                  <p className="mt-1 text-xs text-red-700">
+                    Reason: {t.suspension_reason || t.archive_reason}
+                  </p>
+                )}
+              </div>
+
+              {t.publication_state !== "archived" && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="Mandatory reason..."
+                    value={reasons[t.profile_id] ?? ""}
+                    onChange={(e) =>
+                      setReasons((p) => ({
+                        ...p,
+                        [t.profile_id]: e.target.value,
+                      }))
+                    }
+                    className="w-52 rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-1.5 text-xs"
+                  />
+                  {t.publication_state === "suspended" ? (
+                    <button
+                      type="button"
+                      onClick={() => updateLifecycle(t.profile_id, "reinstated")}
+                      className="btn-press inline-flex items-center gap-1 rounded-md bg-[var(--accent-emerald)] px-3 py-1.5 text-xs font-medium text-white"
+                    >
+                      <PlayCircle className="h-3.5 w-3.5" />
+                      Reinstate
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => updateLifecycle(t.profile_id, "suspended")}
+                      className="btn-press inline-flex items-center gap-1 rounded-md bg-amber-600 px-3 py-1.5 text-xs font-medium text-white"
+                    >
+                      <PauseCircle className="h-3.5 w-3.5" />
+                      Suspend
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => updateLifecycle(t.profile_id, "archived")}
+                    className="btn-press inline-flex items-center gap-1 rounded-md bg-red-700 px-3 py-1.5 text-xs font-medium text-white"
+                  >
+                    <Archive className="h-3.5 w-3.5" />
+                    Archive
+                  </button>
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </section>
+
+      {/* Taxonomy & Internal Rooms */}
+      {taxonomy && (
+        <section className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="editorial-card rounded-xl p-5">
+            <h2 className="font-serif text-2xl">Departments</h2>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!accessToken || !newDept.trim()) return;
+                await api.createDepartment(accessToken, selectedCampusId, {
+                  name: newDept.trim(),
+                });
+                setNewDept("");
+                await load();
+              }}
+              className="mt-3 flex gap-2"
+            >
+              <input
+                type="text"
+                placeholder="New department"
+                value={newDept}
+                onChange={(e) => setNewDept(e.target.value)}
+                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-1.5 text-xs"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-[var(--ink-primary)] px-3 py-1.5 text-xs font-medium text-white"
+              >
+                Add
+              </button>
+            </form>
+            <ul className="mt-3 divide-y divide-[var(--border-hairline)] text-sm">
+              {taxonomy.departments.map((d) => (
+                <li
+                  key={d.id}
+                  className="flex items-center justify-between py-2"
+                >
+                  <span>{d.name}</span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!accessToken) return;
+                      await api.updateDepartment(
+                        accessToken,
+                        selectedCampusId,
+                        d.id,
+                        { is_active: !d.is_active }
+                      );
+                      await load();
+                    }}
+                    className="font-mono text-[11px] text-[var(--accent-cobalt)]"
+                  >
+                    {d.is_active ? "Active" : "Inactive"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="editorial-card rounded-xl p-5">
+            <h2 className="font-serif text-2xl">Designations</h2>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!accessToken || !newDesig.trim()) return;
+                await api.createDesignation(accessToken, selectedCampusId, {
+                  name: newDesig.trim(),
+                });
+                setNewDesig("");
+                await load();
+              }}
+              className="mt-3 flex gap-2"
+            >
+              <input
+                type="text"
+                placeholder="New designation"
+                value={newDesig}
+                onChange={(e) => setNewDesig(e.target.value)}
+                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-1.5 text-xs"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-[var(--ink-primary)] px-3 py-1.5 text-xs font-medium text-white"
+              >
+                Add
+              </button>
+            </form>
+            <ul className="mt-3 divide-y divide-[var(--border-hairline)] text-sm">
+              {taxonomy.designations.map((g) => (
+                <li
+                  key={g.id}
+                  className="flex items-center justify-between py-2"
+                >
+                  <span>{g.name}</span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!accessToken) return;
+                      await api.updateDesignation(
+                        accessToken,
+                        selectedCampusId,
+                        g.id,
+                        { is_active: !g.is_active }
+                      );
+                      await load();
+                    }}
+                    className="font-mono text-[11px] text-[var(--accent-cobalt)]"
+                  >
+                    {g.is_active ? "Active" : "Inactive"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="editorial-card rounded-xl p-5">
+            <h2 className="font-serif text-2xl">Subjects</h2>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!accessToken || !newSubj.trim()) return;
+                await api.createSubject(accessToken, selectedCampusId, {
+                  name: newSubj.trim(),
+                  department_id: newSubjDept || null,
+                });
+                setNewSubj("");
+                await load();
+              }}
+              className="mt-3 flex flex-wrap gap-2"
+            >
+              <input
+                type="text"
+                placeholder="New subject"
+                value={newSubj}
+                onChange={(e) => setNewSubj(e.target.value)}
+                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-1.5 text-xs"
+              />
+              <select
+                value={newSubjDept}
+                onChange={(e) => setNewSubjDept(e.target.value)}
+                className="rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-2 py-1.5 text-xs"
+              >
+                <option value="">No department</option>
+                {taxonomy.departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                className="rounded-lg bg-[var(--ink-primary)] px-3 py-1.5 text-xs font-medium text-white"
+              >
+                Add
+              </button>
+            </form>
+            <ul className="mt-3 divide-y divide-[var(--border-hairline)] text-sm">
+              {taxonomy.subjects.map((s) => (
+                <li
+                  key={s.id}
+                  className="flex items-center justify-between py-2"
+                >
+                  <span>{s.name}</span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!accessToken) return;
+                      await api.updateSubject(
+                        accessToken,
+                        selectedCampusId,
+                        s.id,
+                        { is_active: !s.is_active }
+                      );
+                      await load();
+                    }}
+                    className="font-mono text-[11px] text-[var(--accent-cobalt)]"
+                  >
+                    {s.is_active ? "Active" : "Inactive"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="editorial-card rounded-xl p-5">
+            <h2 className="font-serif text-2xl">
+              Buildings &amp; Rooms (Internal)
+            </h2>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!accessToken || !newBuilding.trim()) return;
+                await api.createBuilding(accessToken, selectedCampusId, {
+                  name: newBuilding.trim(),
+                });
+                setNewBuilding("");
+                await load();
+              }}
+              className="mt-3 flex gap-2"
+            >
+              <input
+                type="text"
+                placeholder="New building"
+                value={newBuilding}
+                onChange={(e) => setNewBuilding(e.target.value)}
+                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-1.5 text-xs"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-[var(--ink-primary)] px-3 py-1.5 text-xs font-medium text-white"
+              >
+                Add Building
+              </button>
+            </form>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!accessToken || !newRoomBldg || !newRoomCode.trim()) return;
+                await api.createRoom(accessToken, selectedCampusId, {
+                  building_id: newRoomBldg,
+                  room_code: newRoomCode.trim(),
+                });
+                setNewRoomCode("");
+                await load();
+              }}
+              className="mt-2 flex gap-2"
+            >
+              <select
+                value={newRoomBldg}
+                onChange={(e) => setNewRoomBldg(e.target.value)}
+                className="rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-2 py-1.5 text-xs"
+              >
+                <option value="">Building...</option>
+                {taxonomy.buildings.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                placeholder="Room code"
+                value={newRoomCode}
+                onChange={(e) => setNewRoomCode(e.target.value)}
+                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-1.5 text-xs"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-[var(--ink-primary)] px-3 py-1.5 text-xs font-medium text-white"
+              >
+                Add Room
+              </button>
+            </form>
+            <ul className="mt-3 divide-y divide-[var(--border-hairline)] text-xs">
+              {taxonomy.rooms.map((r) => (
+                <li
+                  key={r.id}
+                  className="flex items-center justify-between py-2"
+                >
+                  <span>
+                    {r.building_name} &middot;{" "}
+                    <strong className="font-mono">{r.room_code}</strong>
+                  </span>
+                  <span className="font-mono text-[var(--ink-muted)]">
+                    {r.is_active ? "Active" : "Inactive"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+    </AdminPortalShell>
+  );
+}

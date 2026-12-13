@@ -23,6 +23,26 @@ class Settings(BaseSettings):
     )
     CORS_ALLOW_CREDENTIALS: bool = False
 
+    # Supabase Auth & JWT Verification
+    SUPABASE_URL: str | None = None
+    SUPABASE_ANON_KEY: str | None = None
+    SUPABASE_JWKS_URL: str | None = None
+    SUPABASE_JWT_ISSUER: str | None = None
+    SUPABASE_JWT_AUDIENCE: str = "authenticated"
+
+    # Direct PostgreSQL over TLS (dedicated least-privilege runtime principals)
+    SUPABASE_DATABASE_URL: str | None = None
+    SUPABASE_DIRECTORY_DATABASE_URL: str | None = None
+    DB_POOL_MIN_SIZE: int = Field(default=1, ge=1, le=20)
+    DB_POOL_MAX_SIZE: int = Field(default=10, ge=1, le=50)
+    DB_STATEMENT_TIMEOUT_MS: int = Field(default=10_000, ge=1000, le=60_000)
+
+    # Public photo storage base URL (object keys are stored in DB, resolved safely here)
+    STORAGE_PUBLIC_BASE_URL: str | None = None
+
+    # Public directory rate limit per IP per minute
+    RATE_LIMIT_DIRECTORY_PER_MINUTE: int = Field(default=120, ge=10, le=10_000)
+
     @field_validator("CORS_ORIGINS")
     @classmethod
     def normalize_cors_origins(cls, origins: list[str]) -> list[str]:
@@ -32,9 +52,26 @@ class Settings(BaseSettings):
         return normalized_origins
 
     @model_validator(mode="after")
-    def validate_cors_credentials(self) -> "Settings":
+    def validate_cors_and_supabase_defaults(self) -> "Settings":
         if self.CORS_ALLOW_CREDENTIALS and "*" in self.CORS_ORIGINS:
             raise ValueError("Wildcard CORS origins cannot be used with credentials")
+        if self.SUPABASE_URL:
+            base = self.SUPABASE_URL.strip().rstrip("/")
+            if not self.SUPABASE_JWKS_URL:
+                self.SUPABASE_JWKS_URL = f"{base}/auth/v1/.well-known/jwks.json"
+            if not self.SUPABASE_JWT_ISSUER:
+                self.SUPABASE_JWT_ISSUER = f"{base}/auth/v1"
+        if self.DB_POOL_MIN_SIZE > self.DB_POOL_MAX_SIZE:
+            raise ValueError("DB_POOL_MIN_SIZE cannot exceed DB_POOL_MAX_SIZE")
+        if self.ENVIRONMENT.lower() == "production":
+            if self.DEBUG:
+                raise ValueError("DEBUG must be false when ENVIRONMENT=production")
+            if "*" in self.CORS_ORIGINS:
+                raise ValueError("Wildcard CORS origins are forbidden in production")
+            if not self.SUPABASE_URL or not self.SUPABASE_DATABASE_URL:
+                raise ValueError(
+                    "SUPABASE_URL and SUPABASE_DATABASE_URL are required in production"
+                )
         return self
 
     model_config = SettingsConfigDict(
