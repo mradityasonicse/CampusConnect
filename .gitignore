@@ -20,6 +20,13 @@ __pycache__/
 .env.*
 !.env.example
 
+# Supabase local development state and environment secrets
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+supabase/.env.*
+!supabase/.env.example
+
 # Logs and temporary files
 *.log
 /backend/logs/
