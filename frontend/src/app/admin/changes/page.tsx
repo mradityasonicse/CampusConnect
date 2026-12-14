@@ -107,7 +107,7 @@ export default function AdminSensitiveChangesPage() {
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="rounded-lg bg-[#FAFAF8] p-4">
+                <div className="rounded-lg bg-[#f8fafc] p-4">
                   <p className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
                     Current Published
                   </p>
@@ -150,7 +150,7 @@ export default function AdminSensitiveChangesPage() {
                           [item.revision_id]: e.target.value,
                         }))
                       }
-                      className="rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-1.5 text-xs"
+                      className="rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-1.5 text-xs"
                     />
                     <input
                       type="text"
@@ -162,7 +162,7 @@ export default function AdminSensitiveChangesPage() {
                           [item.revision_id]: e.target.value,
                         }))
                       }
-                      className="rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-1.5 text-xs"
+                      className="rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-1.5 text-xs"
                     />
                   </div>
 

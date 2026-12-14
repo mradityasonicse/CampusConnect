@@ -203,7 +203,7 @@ export default function OwnerGovernancePage() {
                 {overview.owners.map((o) => (
                   <li
                     key={o.id}
-                    className="flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[#FAFAF8] p-3.5 text-xs"
+                    className="flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[#f8fafc] p-3.5 text-xs"
                   >
                     <div>
                       <p className="font-medium text-[var(--ink-primary)]">
@@ -228,7 +228,7 @@ export default function OwnerGovernancePage() {
                 {overview.active_campus_admins.map((admin) => (
                   <li
                     key={admin.id}
-                    className="flex items-center justify-between rounded-xl bg-[#FAFAF8] px-3.5 py-2.5"
+                    className="flex items-center justify-between rounded-xl bg-[#f8fafc] px-3.5 py-2.5"
                   >
                     <span className="font-mono">{admin.id.slice(0, 8)}...</span>
                     <span className="text-[var(--ink-secondary)]">
@@ -271,7 +271,7 @@ export default function OwnerGovernancePage() {
                         e.target.value as typeof proposalType
                       )
                     }
-                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-xs"
+                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-xs"
                   >
                     <option value="appoint_campus_admin">
                       Appoint Campus Admin (2/3)
@@ -298,7 +298,7 @@ export default function OwnerGovernancePage() {
                     <select
                       value={campusId}
                       onChange={(e) => setCampusId(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-xs"
                     >
                       {campuses.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -320,7 +320,7 @@ export default function OwnerGovernancePage() {
                   placeholder="00000000-0000-4000-8000-000000000000"
                   value={targetUserId}
                   onChange={(e) => setTargetUserId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 font-mono text-xs"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 font-mono text-xs"
                 />
               </div>
 
@@ -334,7 +334,7 @@ export default function OwnerGovernancePage() {
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Document why this authority change is proposed..."
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-xs"
                 />
               </div>
 
@@ -384,7 +384,7 @@ export default function OwnerGovernancePage() {
                         {p.votes.map((v) => (
                           <span
                             key={v.id}
-                            className="rounded bg-[#FAFAF8] px-2 py-0.5 font-mono"
+                            className="rounded bg-[#f8fafc] px-2 py-0.5 font-mono"
                           >
                             {v.owner_name}: {v.vote}
                           </span>

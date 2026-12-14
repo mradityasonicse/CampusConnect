@@ -136,7 +136,7 @@ export default function AdminApplicationsPage() {
                             [app.id]: e.target.value,
                           }))
                         }
-                        className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-1.5 text-xs"
+                        className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-1.5 text-xs"
                       />
                       <input
                         type="text"
@@ -145,7 +145,7 @@ export default function AdminApplicationsPage() {
                         onChange={(e) =>
                           setNotes((p) => ({ ...p, [app.id]: e.target.value }))
                         }
-                        className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-1.5 text-xs"
+                        className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-1.5 text-xs"
                       />
                       <div className="flex gap-2">
                         <button
@@ -216,21 +216,21 @@ export default function AdminApplicationsPage() {
             placeholder="Invited institutional email"
             value={inviteEmail}
             onChange={(e) => setInviteEmail(e.target.value)}
-            className="rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-xs"
+            className="rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-xs"
           />
           <input
             type="text"
             placeholder="Full name (optional)"
             value={inviteName}
             onChange={(e) => setInviteName(e.target.value)}
-            className="rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-xs"
+            className="rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-xs"
           />
           <input
             type="text"
             placeholder="Notes (optional)"
             value={inviteNotes}
             onChange={(e) => setInviteNotes(e.target.value)}
-            className="rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-xs"
+            className="rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-xs"
           />
           <button
             type="submit"

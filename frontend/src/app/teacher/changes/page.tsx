@@ -167,7 +167,7 @@ export default function TeacherSensitiveChangesPage() {
                 disabled={portal.publication_state === "archived"}
                 value={fullNameInput}
                 onChange={(e) => setFullNameInput(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-sm"
               />
 
               <div className="flex flex-wrap gap-2">
@@ -228,7 +228,7 @@ export default function TeacherSensitiveChangesPage() {
                 disabled={portal.publication_state === "archived"}
                 value={qualsInput}
                 onChange={(e) => setQualsInput(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-sm"
               />
 
               <div className="flex flex-wrap gap-2">
@@ -289,7 +289,7 @@ export default function TeacherSensitiveChangesPage() {
                   {historyList.map((item) => (
                     <li
                       key={item.id}
-                      className="rounded-xl border border-[var(--border-hairline)] bg-[#FAFAF8] p-3.5"
+                      className="rounded-xl border border-[var(--border-hairline)] bg-[#f8fafc] p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono font-medium">
@@ -320,7 +320,7 @@ export default function TeacherSensitiveChangesPage() {
                   {portal.recent_reviews.map((rev) => (
                     <li
                       key={rev.id}
-                      className="rounded-xl border border-[var(--border-hairline)] bg-[#FAFAF8] p-3.5 text-xs"
+                      className="rounded-xl border border-[var(--border-hairline)] bg-[#f8fafc] p-3.5 text-xs"
                     >
                       <div className="flex items-center justify-between">
                         <StatusBadge status={rev.decision} />

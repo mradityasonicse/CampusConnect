@@ -74,7 +74,7 @@ function SlotCard({ slot }: { slot: PublicTimetableSlot }) {
         isCancelled
           ? "border-red-200 bg-red-50/70"
           : isNonTeaching
-            ? "border-dashed border-[var(--border-hairline)] bg-[#FAFAF8]/80"
+            ? "border-dashed border-[var(--border-hairline)] bg-[#f8fafc]"
             : "border-[var(--border-hairline)] bg-white"
       }`}
     >
@@ -114,7 +114,7 @@ function SlotCard({ slot }: { slot: PublicTimetableSlot }) {
       )}
 
       {!isNonTeaching && (buildingLabel || roomLabel) && (
-        <div className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-2.5 py-1.5 text-xs text-[var(--ink-primary)]">
+        <div className="mt-2.5 flex items-start gap-1.5 rounded-[6px] border border-[#dddddd] bg-[#f8fafc] px-2.5 py-1.5 text-xs text-[#181d26]">
           <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-terracotta)]" />
           <div>
             <span className="font-medium">{buildingLabel}</span>
@@ -212,12 +212,12 @@ export function TimetableScheduleView({
       aria-label="Published Weekly Timetable"
       className="editorial-card mt-6 overflow-hidden rounded-2xl"
     >
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-hairline)] bg-[#FAFAF8] px-6 py-5 sm:flex-row sm:items-center sm:px-8">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#dddddd] bg-[#f8fafc] px-6 py-5 sm:flex-row sm:items-center sm:px-8">
         <div>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#006B3F]">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#0a2e0e]">
             Public Weekly Timetable &middot; {timetable.campus_timezone}
           </p>
-          <h2 className="mt-1 font-serif text-2xl text-[var(--ink-primary)]">
+          <h2 className="mt-1 text-2xl font-normal text-[#181d26]">
             Scheduled Classes &amp; Room Locations
           </h2>
           <p className="mt-0.5 font-mono text-[11px] text-[var(--ink-muted)]">
@@ -229,7 +229,7 @@ export function TimetableScheduleView({
         </div>
 
         <div
-          className="inline-flex rounded-lg border border-[var(--border-hairline)] bg-white p-1"
+          className="inline-flex rounded-[6px] border border-[#dddddd] bg-white p-1"
           role="group"
           aria-label="Timetable layout"
         >
@@ -237,10 +237,10 @@ export function TimetableScheduleView({
             type="button"
             onClick={() => setViewMode("grid")}
             aria-pressed={viewMode === "grid"}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold ${
+            className={`inline-flex items-center gap-1.5 rounded-[6px] px-3.5 py-1.5 text-xs font-medium ${
               viewMode === "grid"
-                ? "bg-[#006B3F] text-white"
-                : "text-[#4A4A4A] hover:text-[#1A1A1A]"
+                ? "bg-[#181d26] text-white"
+                : "text-[#333840] hover:text-[#181d26]"
             }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
@@ -250,10 +250,10 @@ export function TimetableScheduleView({
             type="button"
             onClick={() => setViewMode("list")}
             aria-pressed={viewMode === "list"}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold ${
+            className={`inline-flex items-center gap-1.5 rounded-[6px] px-3.5 py-1.5 text-xs font-medium ${
               viewMode === "list"
-                ? "bg-[#006B3F] text-white"
-                : "text-[#4A4A4A] hover:text-[#1A1A1A]"
+                ? "bg-[#181d26] text-white"
+                : "text-[#333840] hover:text-[#181d26]"
             }`}
           >
             <List className="h-3.5 w-3.5" />
@@ -276,10 +276,10 @@ export function TimetableScheduleView({
               role="tab"
               aria-selected={selectedDay === d}
               onClick={() => setSelectedDay(d)}
-              className={`rounded-lg border px-3.5 py-1.5 text-xs font-bold ${
+              className={`rounded-[6px] border px-3.5 py-1.5 text-xs font-medium ${
                 selectedDay === d
-                  ? "border-[#006B3F] bg-[#006B3F] text-white"
-                  : "border-[#E0E0DE] bg-white text-[#4A4A4A]"
+                  ? "border-[#181d26] bg-[#181d26] text-white"
+                  : "border-[#dddddd] bg-white text-[#333840]"
               }`}
             >
               {DAY_SHORT[d]} ({byDay[d].length})
@@ -311,7 +311,7 @@ export function TimetableScheduleView({
           {days.map((d) => (
             <div
               key={d}
-              className="flex flex-col rounded-xl border border-[var(--border-hairline)] bg-[#FAFAF8]/60 p-3"
+              className="flex flex-col rounded-[10px] border border-[#dddddd] bg-[#f8fafc] p-3"
             >
               <div className="mb-3 flex items-center justify-between border-b border-[var(--border-hairline)] pb-2">
                 <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)]">

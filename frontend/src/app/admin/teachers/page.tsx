@@ -155,7 +155,7 @@ export default function AdminTeachersAndTaxonomyPage() {
                         [t.profile_id]: e.target.value,
                       }))
                     }
-                    className="w-52 rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-1.5 text-xs"
+                    className="w-52 rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-1.5 text-xs"
                   />
                   {t.publication_state === "suspended" ? (
                     <button
@@ -213,7 +213,7 @@ export default function AdminTeachersAndTaxonomyPage() {
                 placeholder="New department"
                 value={newDept}
                 onChange={(e) => setNewDept(e.target.value)}
-                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-1.5 text-xs"
+                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-1.5 text-xs"
               />
               <button
                 type="submit"
@@ -269,7 +269,7 @@ export default function AdminTeachersAndTaxonomyPage() {
                 placeholder="New designation"
                 value={newDesig}
                 onChange={(e) => setNewDesig(e.target.value)}
-                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-1.5 text-xs"
+                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-1.5 text-xs"
               />
               <button
                 type="submit"
@@ -326,12 +326,12 @@ export default function AdminTeachersAndTaxonomyPage() {
                 placeholder="New subject"
                 value={newSubj}
                 onChange={(e) => setNewSubj(e.target.value)}
-                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-1.5 text-xs"
+                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-1.5 text-xs"
               />
               <select
                 value={newSubjDept}
                 onChange={(e) => setNewSubjDept(e.target.value)}
-                className="rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-2 py-1.5 text-xs"
+                className="rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-2 py-1.5 text-xs"
               >
                 <option value="">No department</option>
                 {taxonomy.departments.map((d) => (
@@ -400,7 +400,7 @@ export default function AdminTeachersAndTaxonomyPage() {
                 placeholder="New building"
                 value={newBuilding}
                 onChange={(e) => setNewBuilding(e.target.value)}
-                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-1.5 text-xs"
+                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-1.5 text-xs"
               />
               <button
                 type="submit"
@@ -454,7 +454,7 @@ export default function AdminTeachersAndTaxonomyPage() {
               <select
                 value={newRoomBldg}
                 onChange={(e) => setNewRoomBldg(e.target.value)}
-                className="rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-2 py-1.5 text-xs"
+                className="rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-2 py-1.5 text-xs"
               >
                 <option value="">Building...</option>
                 {taxonomy.buildings.map((b) => (
@@ -468,7 +468,7 @@ export default function AdminTeachersAndTaxonomyPage() {
                 placeholder="Room code"
                 value={newRoomCode}
                 onChange={(e) => setNewRoomCode(e.target.value)}
-                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-1.5 text-xs"
+                className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-1.5 text-xs"
               />
               <select
                 value={newRoomType}
@@ -477,7 +477,7 @@ export default function AdminTeachersAndTaxonomyPage() {
                     e.target.value as "classroom" | "lab" | "office" | "other"
                   )
                 }
-                className="rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-2 py-1.5 text-xs"
+                className="rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-2 py-1.5 text-xs"
               >
                 <option value="classroom">Classroom</option>
                 <option value="lab">Lab</option>

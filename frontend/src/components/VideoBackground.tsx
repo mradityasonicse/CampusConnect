@@ -32,7 +32,7 @@ export function VideoBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#FAFAF8]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-white [contain:strict]"
     >
       <video
         ref={videoRef}
@@ -40,12 +40,15 @@ export function VideoBackground() {
         loop
         muted
         playsInline
-        preload="auto"
-        className="h-full w-full object-cover opacity-50"
+        preload="metadata"
+        poster="/ocean-waves-poster.jpg"
+        disablePictureInPicture
+        disableRemotePlayback
+        className="h-full w-full transform-gpu object-cover opacity-45 will-change-transform"
       >
         <source src={BACKGROUND_VIDEO_URL} type="video/mp4" />
       </video>
-      <div className="absolute inset-0 bg-[#FAFAF8]/60" />
+      <div className="pointer-events-none absolute inset-0 bg-white/75" />
     </div>
   );
 }

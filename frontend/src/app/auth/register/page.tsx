@@ -240,7 +240,7 @@ export default function RegisterAndOnboardingPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="faculty@campus.edu"
-                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3.5 py-2.5 text-sm"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3.5 py-2.5 text-sm"
               />
             </div>
 
@@ -254,7 +254,7 @@ export default function RegisterAndOnboardingPage() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3.5 py-2.5 text-sm"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3.5 py-2.5 text-sm"
               />
             </div>
 
@@ -335,7 +335,7 @@ export default function RegisterAndOnboardingPage() {
                     me.roles.map((role) => (
                       <span
                         key={role.id}
-                        className="rounded-md border border-[var(--border-hairline)] bg-[#FAFAF8] px-2 py-0.5 font-mono text-xs"
+                        className="rounded-md border border-[var(--border-hairline)] bg-[#f8fafc] px-2 py-0.5 font-mono text-xs"
                       >
                         {role.role_key} @ {role.campus_slug}
                       </span>
@@ -391,7 +391,7 @@ export default function RegisterAndOnboardingPage() {
                       required
                       value={campusId}
                       onChange={(e) => setCampusId(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
+                      className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-sm"
                     >
                       {campuses.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -410,7 +410,7 @@ export default function RegisterAndOnboardingPage() {
                       value={inviteToken}
                       onChange={(e) => setInviteToken(e.target.value)}
                       placeholder="Paste admin-issued invite token if applicable"
-                      className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3.5 py-2 text-xs font-mono"
+                      className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3.5 py-2 text-xs font-mono"
                     />
                   </div>
 
@@ -425,7 +425,7 @@ export default function RegisterAndOnboardingPage() {
                       value={initialFullName}
                       onChange={(e) => setInitialFullName(e.target.value)}
                       placeholder="e.g., Dr. Asha Rao"
-                      className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
+                      className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-sm"
                     />
                   </div>
 
@@ -440,7 +440,7 @@ export default function RegisterAndOnboardingPage() {
                       value={initialQualifications}
                       onChange={(e) => setInitialQualifications(e.target.value)}
                       placeholder="e.g., Ph.D. in Computer Science, M.Tech"
-                      className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
+                      className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-sm"
                     />
                   </div>
 
@@ -481,7 +481,7 @@ export default function RegisterAndOnboardingPage() {
                   {applications.map((app) => (
                     <li
                       key={app.id}
-                      className="rounded-xl border border-[var(--border-hairline)] bg-[#FAFAF8] p-4"
+                      className="rounded-xl border border-[var(--border-hairline)] bg-[#f8fafc] p-4"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium">

@@ -165,10 +165,10 @@ export function DirectoryExplorer({
                   setDepartment("");
                   setPage(1);
                 }}
-                className={`btn-press h-[34px] rounded-full border px-3.5 text-xs font-semibold ${
+                className={`btn-press h-[34px] rounded-[6px] border px-3.5 text-xs font-medium ${
                   department === ""
-                    ? "border-[#006B3F] bg-[#006B3F] text-white"
-                    : "border-[#E0E0DE] bg-white text-[#4A4A4A] hover:bg-[#EEEEEC] hover:text-[#1A1A1A]"
+                    ? "border-[#181d26] bg-[#181d26] text-white"
+                    : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc] hover:text-[#181d26]"
                 }`}
               >
                 All Departments
@@ -181,10 +181,10 @@ export function DirectoryExplorer({
                     setDepartment(d.name);
                     setPage(1);
                   }}
-                  className={`btn-press h-[34px] rounded-full border px-3.5 text-xs font-semibold ${
+                  className={`btn-press h-[34px] rounded-[6px] border px-3.5 text-xs font-medium ${
                     department === d.name
-                      ? "border-[#006B3F] bg-[#006B3F] text-white"
-                      : "border-[#E0E0DE] bg-white text-[#4A4A4A] hover:bg-[#EEEEEC]"
+                      ? "border-[#181d26] bg-[#181d26] text-white"
+                      : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc]"
                   }`}
                 >
                   {d.name}
@@ -207,10 +207,10 @@ export function DirectoryExplorer({
                       setSubject((prev) => (prev === s.name ? "" : s.name));
                       setPage(1);
                     }}
-                    className={`btn-press h-[34px] rounded-full border px-3.5 font-mono text-[11px] font-semibold ${
+                    className={`btn-press h-[34px] rounded-[6px] border px-3.5 font-mono text-[11px] font-medium ${
                       subject === s.name
-                        ? "border-[#006B3F] bg-[#006B3F] text-white"
-                        : "border-[#E0E0DE] bg-white text-[#4A4A4A] hover:bg-[#EEEEEC]"
+                        ? "border-[#181d26] bg-[#181d26] text-white"
+                        : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc]"
                     }`}
                   >
                     {s.name}
@@ -414,13 +414,13 @@ export function DirectoryExplorer({
               className="editorial-card h-56 animate-pulse rounded-xl p-6"
             >
               <div className="flex items-center gap-4">
-                <div className="h-14 w-14 rounded-full bg-[#F5F5F3]" />
+                <div className="h-14 w-14 rounded-full bg-[#f8fafc]" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-5 w-2/3 rounded bg-[#F5F5F3]" />
-                  <div className="h-3.5 w-1/2 rounded bg-[#FAFAF8]" />
+                  <div className="h-5 w-2/3 rounded bg-[#f8fafc]" />
+                  <div className="h-3.5 w-1/2 rounded bg-[#f8fafc]" />
                 </div>
               </div>
-              <div className="mt-6 h-10 rounded bg-[#FAFAF8]" />
+              <div className="mt-6 h-10 rounded bg-[#f8fafc]" />
             </div>
           ))}
         </div>

@@ -61,7 +61,7 @@ export function Navbar() {
   ].filter((item) => item.show);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-white/88 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#dddddd] bg-white/98">
       {previewMode && (
         <div className="border-b border-amber-300 bg-amber-100/90 px-4 py-1.5 text-xs text-amber-950">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
@@ -106,7 +106,7 @@ export function Navbar() {
         </div>
       )}
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-12">
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
@@ -115,16 +115,16 @@ export function Navbar() {
           <Image
             src="/campusconnect-mark.png"
             alt="CampusConnect Logo"
-            width={40}
-            height={40}
+            width={36}
+            height={36}
             priority
-            className="h-10 w-10 shrink-0 rounded-lg border border-[#E0E0DE] bg-white object-contain p-0.5 shadow-xs transition-transform duration-200 group-hover:scale-105"
+            className="h-9 w-9 shrink-0 rounded-[10px] border border-[#dddddd] bg-white object-contain p-0.5"
           />
           <div className="min-w-0">
-            <span className="font-serif text-xl font-extrabold tracking-tight text-[#1A1A1A]">
+            <span className="text-lg font-medium tracking-tight text-[#181d26]">
               CampusConnect
             </span>
-            <span className="ml-2 hidden rounded-full bg-[#F5EDDA] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A632D] xl:inline-block">
+            <span className="ml-2 hidden rounded-[6px] bg-[#f5e9d4] px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#181d26] xl:inline-block">
               Verified Atlas
             </span>
           </div>
@@ -146,10 +146,10 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+                className={`rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-[#006B3F] text-white shadow-xs"
-                    : "text-[#4A4A4A] hover:bg-[#EEEEEC] hover:text-[#1A1A1A]"
+                    ? "bg-[#181d26] text-white"
+                    : "text-[#333840] hover:bg-[#f8fafc] hover:text-[#181d26]"
                 }`}
               >
                 {link.label}
@@ -194,7 +194,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/auth/login"
-              className="btn-press ml-2 rounded-lg bg-[#006B3F] px-5 py-1.5 text-sm font-bold text-white hover:bg-[#1A8A5C] active:bg-[#004D2D]"
+              className="btn-press ml-2 rounded-[12px] bg-[#181d26] px-5 py-2 text-sm font-medium text-white hover:bg-[#0d1218] active:bg-[#0d1218]"
             >
               Sign in
             </Link>
@@ -206,7 +206,7 @@ export function Navbar() {
           {!accessToken && (
             <Link
               href="/auth/login"
-              className="btn-press rounded-lg bg-[#006B3F] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#1A8A5C]"
+              className="btn-press rounded-[12px] bg-[#181d26] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#0d1218]"
             >
               Sign in
             </Link>
@@ -243,10 +243,10 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+                  className={`rounded-[6px] px-4 py-2 text-sm font-medium ${
                     active
-                      ? "bg-[#006B3F] text-white"
-                      : "text-[#4A4A4A] hover:bg-[#EEEEEC]"
+                      ? "bg-[#181d26] text-white"
+                      : "text-[#333840] hover:bg-[#f8fafc]"
                   }`}
                 >
                   {link.label}
