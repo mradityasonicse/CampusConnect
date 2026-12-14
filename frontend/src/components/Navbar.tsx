@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen,
   FlaskConical,
   LogOut,
   Menu,
@@ -112,9 +112,14 @@ export function Navbar() {
           onClick={() => setMobileOpen(false)}
           className="group flex min-w-0 items-center gap-3"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#006B3F] text-white shadow-xs transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#1A8A5C]">
-            <BookOpen className="h-4 w-4" />
-          </span>
+          <Image
+            src="/campusconnect-mark.png"
+            alt="CampusConnect Logo"
+            width={40}
+            height={40}
+            priority
+            className="h-10 w-10 shrink-0 rounded-lg border border-[#E0E0DE] bg-white object-contain p-0.5 shadow-xs transition-transform duration-200 group-hover:scale-105"
+          />
           <div className="min-w-0">
             <span className="font-serif text-xl font-extrabold tracking-tight text-[#1A1A1A]">
               CampusConnect
