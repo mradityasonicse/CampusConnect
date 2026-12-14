@@ -31,11 +31,18 @@ ALTER TABLE campus_private.rooms
   ADD CONSTRAINT rooms_room_type_ck
   CHECK (room_type IN ('classroom', 'lab', 'office', 'other'));
 
-ALTER TABLE campus_private.rooms
-  DROP CONSTRAINT IF EXISTS rooms_id_building_campus_uq;
-
-ALTER TABLE campus_private.rooms
-  ADD CONSTRAINT rooms_id_building_campus_uq UNIQUE (id, building_id, campus_id);
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+     WHERE conrelid = 'campus_private.rooms'::regclass
+       AND conname = 'rooms_id_building_campus_uq'
+  ) THEN
+    ALTER TABLE campus_private.rooms
+      ADD CONSTRAINT rooms_id_building_campus_uq UNIQUE (id, building_id, campus_id);
+  END IF;
+END;
+$$;
 
 CREATE OR REPLACE VIEW campus_private.public_campus_catalog
 WITH (security_barrier = true) AS
@@ -351,6 +358,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON campus_private.teacher_timetable_excepti
 GRANT SELECT, INSERT ON campus_private.timetable_audit_events
   TO campusconnect_runtime;
 
+DROP POLICY IF EXISTS timetable_entries_select_owner_or_admin
+  ON campus_private.teacher_timetable_entries;
 CREATE POLICY timetable_entries_select_owner_or_admin
   ON campus_private.teacher_timetable_entries
   FOR SELECT
@@ -360,6 +369,8 @@ CREATE POLICY timetable_entries_select_owner_or_admin
     OR campus_private.is_active_campus_admin(campus_id)
   );
 
+DROP POLICY IF EXISTS timetable_entries_insert_owner
+  ON campus_private.teacher_timetable_entries;
 CREATE POLICY timetable_entries_insert_owner
   ON campus_private.teacher_timetable_entries
   FOR INSERT
@@ -369,6 +380,8 @@ CREATE POLICY timetable_entries_insert_owner
     AND created_by = campus_private.current_actor_id()
   );
 
+DROP POLICY IF EXISTS timetable_entries_update_owner
+  ON campus_private.teacher_timetable_entries;
 CREATE POLICY timetable_entries_update_owner
   ON campus_private.teacher_timetable_entries
   FOR UPDATE
@@ -376,12 +389,16 @@ CREATE POLICY timetable_entries_update_owner
   USING (campus_private.owns_teacher_profile(profile_id))
   WITH CHECK (campus_private.owns_teacher_profile(profile_id));
 
+DROP POLICY IF EXISTS timetable_entries_delete_owner
+  ON campus_private.teacher_timetable_entries;
 CREATE POLICY timetable_entries_delete_owner
   ON campus_private.teacher_timetable_entries
   FOR DELETE
   TO campusconnect_runtime
   USING (campus_private.owns_teacher_profile(profile_id));
 
+DROP POLICY IF EXISTS timetable_exceptions_select_owner_or_admin
+  ON campus_private.teacher_timetable_exceptions;
 CREATE POLICY timetable_exceptions_select_owner_or_admin
   ON campus_private.teacher_timetable_exceptions
   FOR SELECT
@@ -391,6 +408,8 @@ CREATE POLICY timetable_exceptions_select_owner_or_admin
     OR campus_private.is_active_campus_admin(campus_id)
   );
 
+DROP POLICY IF EXISTS timetable_exceptions_manage_owner
+  ON campus_private.teacher_timetable_exceptions;
 CREATE POLICY timetable_exceptions_manage_owner
   ON campus_private.teacher_timetable_exceptions
   FOR ALL
@@ -401,6 +420,8 @@ CREATE POLICY timetable_exceptions_manage_owner
     AND created_by = campus_private.current_actor_id()
   );
 
+DROP POLICY IF EXISTS timetable_audit_select_owner_or_admin
+  ON campus_private.timetable_audit_events;
 CREATE POLICY timetable_audit_select_owner_or_admin
   ON campus_private.timetable_audit_events
   FOR SELECT
@@ -410,6 +431,8 @@ CREATE POLICY timetable_audit_select_owner_or_admin
     OR campus_private.is_active_campus_admin(campus_id)
   );
 
+DROP POLICY IF EXISTS timetable_audit_insert_owner_or_admin
+  ON campus_private.timetable_audit_events;
 CREATE POLICY timetable_audit_insert_owner_or_admin
   ON campus_private.timetable_audit_events
   FOR INSERT
