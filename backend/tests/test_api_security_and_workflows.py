@@ -119,6 +119,12 @@ def test_protected_endpoints_fail_closed_without_token() -> None:
         ("GET", "/api/v1/teacher/profile"),
         ("POST", "/api/v1/teacher-registrations"),
         ("GET", "/api/v1/admin/campuses/11111111-1111-1111-1111-111111111111/registrations"),
+        ("GET", "/api/v1/admin/campuses/11111111-1111-1111-1111-111111111111/invitations"),
+        ("POST", "/api/v1/admin/campuses/11111111-1111-1111-1111-111111111111/invitations"),
+        (
+            "POST",
+            "/api/v1/admin/campuses/11111111-1111-1111-1111-111111111111/invitations/11111111-1111-1111-1111-111111111111/revoke",
+        ),
     ):
         response = client.request(method, path)
         assert response.status_code == 401
@@ -345,3 +351,230 @@ def test_build_ssl_context_modes() -> None:
     assert verify_full_ctx is not None
     assert verify_full_ctx.verify_mode == ssl.CERT_REQUIRED
     assert verify_full_ctx.check_hostname is True
+
+
+@pytest.mark.asyncio
+async def test_admin_create_invitation_hashes_token_and_logs_audit() -> None:
+    import hashlib
+
+    from app.repositories.admin_repo import AdminRepository
+    from app.schemas.portal import TeacherInvitationCreateRequest
+
+    campus_id = uuid4()
+    admin_id = uuid4()
+    inv_id = uuid4()
+    recorded: list[tuple[str, tuple[object, ...] | None]] = []
+
+    class _FakeCursor:
+        def __init__(self, rows: list[dict[str, object]]) -> None:
+            self._rows = rows
+
+        async def fetchone(self) -> dict[str, object] | None:
+            return self._rows[0] if self._rows else None
+
+        async def fetchall(self) -> list[dict[str, object]]:
+            return self._rows
+
+    class _FakeConn:
+        async def execute(self, sql: str, params=None):
+            recorded.append((sql, tuple(params) if params else None))
+            if "FROM campus_private.user_role_assignments" in sql:
+                return _FakeCursor([{"1": 1}])
+            if "INSERT INTO campus_private.teacher_invitations" in sql:
+                now = datetime.now(UTC)
+                return _FakeCursor(
+                    [
+                        {
+                            "id": inv_id,
+                            "campus_id": campus_id,
+                            "invited_email": "faculty@college.edu",
+                            "invited_full_name": "Dr. Anita Verma",
+                            "status": "pending",
+                            "notes": "Welcome",
+                            "invited_by": admin_id,
+                            "accepted_user_id": None,
+                            "accepted_application_id": None,
+                            "expires_at": now,
+                            "accepted_at": None,
+                            "revoked_at": None,
+                            "created_at": now,
+                        }
+                    ]
+                )
+            return _FakeCursor([])
+
+    repo = AdminRepository()
+    actor = AuthenticatedActor(
+        user_id=admin_id,
+        email_verified=True,
+        email_verified_at=datetime.now(UTC),
+        raw_token="admin-jwt",
+        email="admin@college.edu",
+    )
+    res = await repo.create_teacher_invitation(
+        _FakeConn(),
+        actor=actor,
+        campus_id=campus_id,
+        payload=TeacherInvitationCreateRequest(
+            invited_email="Faculty@College.Edu",
+            invited_full_name="Dr. Anita Verma",
+            expires_in_days=7,
+            notes="Welcome",
+        ),
+        request_id=uuid4(),
+    )
+    assert res.invitation.invited_email == "faculty@college.edu"
+    assert len(res.invite_token) >= 32
+    expected_hash = hashlib.sha256(res.invite_token.encode("utf-8")).hexdigest()
+    insert_call = next(
+        params for sql, params in recorded if "INSERT INTO campus_private.teacher_invitations" in sql
+    )
+    assert insert_call is not None
+    assert expected_hash in insert_call
+    assert res.invite_token not in insert_call
+    assert any("teacher_invitation_created" in sql for sql, _ in recorded)
+
+
+@pytest.mark.asyncio
+async def test_submit_registration_enforces_invite_only_and_email_match() -> None:
+    from fastapi import HTTPException
+
+    from app.repositories.portal_repo import PortalRepository
+    from app.schemas.portal import RegistrationApplicationCreate
+
+    campus_id = uuid4()
+    user_id = uuid4()
+    app_id = uuid4()
+    inv_id = uuid4()
+
+    class _FakeCursor:
+        def __init__(self, rows: list[dict[str, object]]) -> None:
+            self._rows = rows
+
+        async def fetchone(self) -> dict[str, object] | None:
+            return self._rows[0] if self._rows else None
+
+        async def fetchall(self) -> list[dict[str, object]]:
+            return self._rows
+
+    class _FakeConn:
+        def __init__(self, *, invited_email: str) -> None:
+            self.invited_email = invited_email
+            self.consumed = False
+
+        async def execute(self, sql: str, params=None):
+            if "FROM campus_private.app_users" in sql:
+                return _FakeCursor(
+                    [
+                        {
+                            "id": user_id,
+                            "display_name": "Prof. Test",
+                            "account_status": "active",
+                        }
+                    ]
+                )
+            if "FROM campus_private.user_role_assignments" in sql:
+                return _FakeCursor([])
+            if "FROM campus_private.teacher_profiles" in sql:
+                return _FakeCursor([])
+            if "FROM campus_private.teacher_registration_applications AS a" in sql:
+                return _FakeCursor([])
+            if "FROM campus_private.campuses" in sql:
+                return _FakeCursor(
+                    [
+                        {
+                            "id": campus_id,
+                            "name": "Rugta International Skills University",
+                            "teacher_invites_only": True,
+                        }
+                    ]
+                )
+            if "verify_teacher_invitation" in sql:
+                return _FakeCursor(
+                    [
+                        {
+                            "id": inv_id,
+                            "campus_id": campus_id,
+                            "campus_name": "Rugta International Skills University",
+                            "campus_slug": "rugta",
+                            "invited_email": self.invited_email,
+                            "invited_full_name": "Prof. Test",
+                            "status": "pending",
+                            "expires_at": datetime.now(UTC),
+                        }
+                    ]
+                )
+            if "INSERT INTO campus_private.teacher_registration_applications" in sql:
+                now = datetime.now(UTC)
+                return _FakeCursor(
+                    [
+                        {
+                            "id": app_id,
+                            "user_id": user_id,
+                            "campus_id": campus_id,
+                            "status": "pending_approval",
+                            "email_verified_at": now,
+                            "submitted_at": now,
+                            "initial_full_name": "Prof. Test",
+                            "initial_educational_qualifications": "Ph.D. CS",
+                            "supersedes_application_id": None,
+                            "created_at": now,
+                            "updated_at": now,
+                        }
+                    ]
+                )
+            if "consume_teacher_invitation" in sql:
+                self.consumed = True
+                return _FakeCursor([{"invitation_id": inv_id}])
+            return _FakeCursor([])
+
+    repo = PortalRepository()
+    actor = AuthenticatedActor(
+        user_id=user_id,
+        email_verified=True,
+        email_verified_at=datetime.now(UTC),
+        raw_token="user-jwt",
+        email="invited@college.edu",
+    )
+
+    # 1. Missing invite_token fails closed on invite-only campus
+    with pytest.raises(HTTPException) as exc_missing:
+        await repo.submit_registration(
+            _FakeConn(invited_email="invited@college.edu"),
+            actor,
+            RegistrationApplicationCreate(
+                campus_id=campus_id,
+                initial_full_name="Prof. Test",
+                initial_educational_qualifications="Ph.D. CS",
+            ),
+        )
+    assert exc_missing.value.status_code == 403
+
+    # 2. Mismatched invited email fails closed
+    with pytest.raises(HTTPException) as exc_mismatch:
+        await repo.submit_registration(
+            _FakeConn(invited_email="other@college.edu"),
+            actor,
+            RegistrationApplicationCreate(
+                campus_id=campus_id,
+                initial_full_name="Prof. Test",
+                initial_educational_qualifications="Ph.D. CS",
+                invite_token="valid-token-value-123456",
+            ),
+        )
+    assert exc_mismatch.value.status_code == 403
+
+    # 3. Matching invite succeeds and consumes invite atomically
+    conn = _FakeConn(invited_email="invited@college.edu")
+    created = await repo.submit_registration(
+        conn,
+        actor,
+        RegistrationApplicationCreate(
+            campus_id=campus_id,
+            initial_full_name="Prof. Test",
+            initial_educational_qualifications="Ph.D. CS",
+            invite_token="valid-token-value-123456",
+        ),
+    )
+    assert created.id == app_id
+    assert conn.consumed is True

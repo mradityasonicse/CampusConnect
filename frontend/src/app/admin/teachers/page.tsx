@@ -27,6 +27,9 @@ export default function AdminTeachersAndTaxonomyPage() {
   const [newBuilding, setNewBuilding] = useState("");
   const [newRoomCode, setNewRoomCode] = useState("");
   const [newRoomBldg, setNewRoomBldg] = useState("");
+  const [newRoomType, setNewRoomType] = useState<
+    "classroom" | "lab" | "office" | "other"
+  >("classroom");
 
   const load = useCallback(async () => {
     if (!accessToken || !selectedCampusId) return;
@@ -374,8 +377,12 @@ export default function AdminTeachersAndTaxonomyPage() {
 
           <div className="editorial-card rounded-xl p-5">
             <h2 className="font-serif text-2xl">
-              Buildings &amp; Rooms (Internal)
+              Buildings &amp; Rooms Directory
             </h2>
+            <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+              Deactivating a building or room flags affected timetable slots for
+              teacher correction without silently altering public history.
+            </p>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -402,6 +409,34 @@ export default function AdminTeachersAndTaxonomyPage() {
                 Add Building
               </button>
             </form>
+            <ul className="mt-2 divide-y divide-[var(--border-hairline)] text-xs">
+              {taxonomy.buildings.map((b) => (
+                <li
+                  key={b.id}
+                  className="flex items-center justify-between py-1.5"
+                >
+                  <span>
+                    {b.name} {b.code ? `(${b.code})` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!accessToken) return;
+                      await api.updateBuilding(
+                        accessToken,
+                        selectedCampusId,
+                        b.id,
+                        { is_active: !b.is_active }
+                      );
+                      await load();
+                    }}
+                    className="font-mono text-[11px] text-[var(--accent-cobalt)]"
+                  >
+                    {b.is_active ? "Active" : "Inactive"}
+                  </button>
+                </li>
+              ))}
+            </ul>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -409,11 +444,12 @@ export default function AdminTeachersAndTaxonomyPage() {
                 await api.createRoom(accessToken, selectedCampusId, {
                   building_id: newRoomBldg,
                   room_code: newRoomCode.trim(),
+                  room_type: newRoomType,
                 });
                 setNewRoomCode("");
                 await load();
               }}
-              className="mt-2 flex gap-2"
+              className="mt-3 flex flex-wrap gap-2"
             >
               <select
                 value={newRoomBldg}
@@ -434,6 +470,20 @@ export default function AdminTeachersAndTaxonomyPage() {
                 onChange={(e) => setNewRoomCode(e.target.value)}
                 className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-1.5 text-xs"
               />
+              <select
+                value={newRoomType}
+                onChange={(e) =>
+                  setNewRoomType(
+                    e.target.value as "classroom" | "lab" | "office" | "other"
+                  )
+                }
+                className="rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-2 py-1.5 text-xs"
+              >
+                <option value="classroom">Classroom</option>
+                <option value="lab">Lab</option>
+                <option value="office">Office</option>
+                <option value="other">Other</option>
+              </select>
               <button
                 type="submit"
                 className="rounded-lg bg-[var(--ink-primary)] px-3 py-1.5 text-xs font-medium text-white"
@@ -449,11 +499,27 @@ export default function AdminTeachersAndTaxonomyPage() {
                 >
                   <span>
                     {r.building_name} &middot;{" "}
-                    <strong className="font-mono">{r.room_code}</strong>
+                    <strong className="font-mono">{r.room_code}</strong>{" "}
+                    <span className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+                      ({r.room_type ?? "classroom"})
+                    </span>
                   </span>
-                  <span className="font-mono text-[var(--ink-muted)]">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!accessToken) return;
+                      await api.updateRoom(
+                        accessToken,
+                        selectedCampusId,
+                        r.id,
+                        { is_active: !r.is_active }
+                      );
+                      await load();
+                    }}
+                    className="font-mono text-[11px] text-[var(--accent-cobalt)]"
+                  >
                     {r.is_active ? "Active" : "Inactive"}
-                  </span>
+                  </button>
                 </li>
               ))}
             </ul>

@@ -87,6 +87,6 @@ def test_per_field_sensitive_request_rejects_non_sensitive_field() -> None:
 
 def test_production_settings_fail_closed_without_required_config() -> None:
     with pytest.raises(ValidationError):
-        Settings(ENVIRONMENT="production", DEBUG=True)
+        Settings(_env_file=None, ENVIRONMENT="production", DEBUG=True)
     with pytest.raises(ValidationError):
-        Settings(ENVIRONMENT="production", DEBUG=False)
+        Settings(_env_file=None, ENVIRONMENT="production", DEBUG=False)

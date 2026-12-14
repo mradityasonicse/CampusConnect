@@ -4,9 +4,11 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Query, Request, status
 
+from app.api.v1.endpoints.directory import get_timetable_repo
 from app.core.db import DatabaseManager, get_db_manager
 from app.core.security import AuthenticatedActor, get_current_actor
 from app.repositories.admin_repo import AdminRepository
+from app.repositories.timetable_repo import TimetableRepository
 from app.schemas.portal import (
     AdminAuditEventPage,
     AdminClosureDecisionRequest,
@@ -18,14 +20,20 @@ from app.schemas.portal import (
     AdminTeacherStateUpdateRequest,
     BuildingAdminOut,
     BuildingCreateRequest,
+    BuildingUpdateRequest,
     ClosureRequestOut,
     RegistrationApplicationOut,
     RoomCreateRequest,
     RoomOptionOut,
+    RoomUpdateRequest,
     TaxonomyCreateRequest,
     TaxonomyItemAdminOut,
     TaxonomyUpdateRequest,
+    TeacherInvitationCreateRequest,
+    TeacherInvitationCreateResponse,
+    TeacherInvitationOut,
 )
+from app.schemas.timetable import AdminTimetableOverviewOut
 
 router = APIRouter(prefix="/admin/campuses/{campus_id}")
 _default_repo = AdminRepository()
@@ -369,6 +377,32 @@ async def create_building(
         )
 
 
+@router.patch(
+    "/buildings/{building_id}",
+    response_model=BuildingAdminOut,
+    tags=["Administration"],
+    summary="Update or activate/deactivate a campus building",
+)
+async def update_building(
+    campus_id: UUID,
+    building_id: UUID,
+    payload: BuildingUpdateRequest,
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: AdminRepository = Depends(get_admin_repo),
+) -> BuildingAdminOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.update_building(
+            conn,
+            actor=actor,
+            campus_id=campus_id,
+            building_id=building_id,
+            payload=payload,
+            request_id=_request_uuid(request),
+        )
+
+
 @router.post(
     "/rooms",
     response_model=RoomOptionOut,
@@ -391,6 +425,50 @@ async def create_room(
             campus_id=campus_id,
             payload=payload,
             request_id=_request_uuid(request),
+        )
+
+
+@router.patch(
+    "/rooms/{room_id}",
+    response_model=RoomOptionOut,
+    tags=["Administration"],
+    summary="Update or activate/deactivate a campus room",
+)
+async def update_room(
+    campus_id: UUID,
+    room_id: UUID,
+    payload: RoomUpdateRequest,
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: AdminRepository = Depends(get_admin_repo),
+) -> RoomOptionOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.update_room(
+            conn,
+            actor=actor,
+            campus_id=campus_id,
+            room_id=room_id,
+            payload=payload,
+            request_id=_request_uuid(request),
+        )
+
+
+@router.get(
+    "/timetables",
+    response_model=AdminTimetableOverviewOut,
+    tags=["Administration"],
+    summary="View campus teacher timetables, room conflicts, and location review flags",
+)
+async def get_admin_timetables(
+    campus_id: UUID,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: TimetableRepository = Depends(get_timetable_repo),
+) -> AdminTimetableOverviewOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.get_admin_timetable_overview(
+            conn, actor=actor, campus_id=campus_id
         )
 
 
@@ -452,5 +530,72 @@ async def decide_closure_request(
             campus_id=campus_id,
             closure_id=closure_id,
             payload=payload,
+            request_id=_request_uuid(request),
+        )
+
+
+@router.get(
+    "/invitations",
+    response_model=list[TeacherInvitationOut],
+    tags=["Administration"],
+    summary="List teacher onboarding invitations issued for a campus",
+)
+async def list_teacher_invitations(
+    campus_id: UUID,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: AdminRepository = Depends(get_admin_repo),
+) -> list[TeacherInvitationOut]:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.list_teacher_invitations(
+            conn, actor=actor, campus_id=campus_id
+        )
+
+
+@router.post(
+    "/invitations",
+    response_model=TeacherInvitationCreateResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Administration"],
+    summary="Issue a time-limited teacher onboarding invitation link",
+)
+async def create_teacher_invitation(
+    campus_id: UUID,
+    payload: TeacherInvitationCreateRequest,
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: AdminRepository = Depends(get_admin_repo),
+) -> TeacherInvitationCreateResponse:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.create_teacher_invitation(
+            conn,
+            actor=actor,
+            campus_id=campus_id,
+            payload=payload,
+            request_id=_request_uuid(request),
+        )
+
+
+@router.post(
+    "/invitations/{invitation_id}/revoke",
+    response_model=TeacherInvitationOut,
+    tags=["Administration"],
+    summary="Revoke a pending teacher invitation",
+)
+async def revoke_teacher_invitation(
+    campus_id: UUID,
+    invitation_id: UUID,
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: AdminRepository = Depends(get_admin_repo),
+) -> TeacherInvitationOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.revoke_teacher_invitation(
+            conn,
+            actor=actor,
+            campus_id=campus_id,
+            invitation_id=invitation_id,
             request_id=_request_uuid(request),
         )

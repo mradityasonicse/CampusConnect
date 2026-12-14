@@ -105,4 +105,59 @@ describe("CampusConnect frontend API client", () => {
     await api.getMe("my-jwt-token");
     expect(capturedAuth).toBe("Bearer my-jwt-token");
   });
+
+  it("fetches public teacher timetable anonymously including building and room fields", async () => {
+    let capturedUrl = "";
+    globalThis.fetch = mock(async (input: RequestInfo | URL) => {
+      capturedUrl = String(input);
+      return new Response(
+        JSON.stringify({
+          teacher_id: "22222222-2222-2222-2222-222222222222",
+          teacher_full_name: "Dr. Asha Rao",
+          campus_id: "11111111-1111-1111-1111-111111111111",
+          campus_slug: "main-campus",
+          campus_name: "Main Campus",
+          campus_timezone: "Asia/Kolkata",
+          operating_days: ["mon", "tue", "wed", "thu", "fri", "sat"],
+          timetable_version: 2,
+          last_updated_at: "2026-12-14T08:00:00Z",
+          has_published_timetable: true,
+          slots: [
+            {
+              entry_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              day_of_week: "mon",
+              start_time: "09:00:00",
+              end_time: "10:00:00",
+              entry_type: "lecture",
+              subject_name: "Distributed Systems",
+              class_course: "B.Tech CSE",
+              class_section: "Sec A",
+              building_name: "Turing Academic Block",
+              building_code: "TAB",
+              room_code: "TAB-204",
+              room_public_label: "Lecture Hall 204",
+              room_type: "classroom",
+              effective_from: null,
+              effective_until: null,
+              needs_location_review: false,
+              exceptions: [],
+              updated_at: "2026-12-14T08:00:00Z",
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }) as unknown as typeof fetch;
+
+    const tt = await api.getTeacherTimetable(
+      "22222222-2222-2222-2222-222222222222",
+      "2026-12-14"
+    );
+    expect(capturedUrl).toContain(
+      "/api/v1/teachers/22222222-2222-2222-2222-222222222222/timetable?week_date=2026-12-14"
+    );
+    expect(tt.has_published_timetable).toBe(true);
+    expect(tt.slots[0].building_name).toBe("Turing Academic Block");
+    expect(tt.slots[0].room_code).toBe("TAB-204");
+  });
 });

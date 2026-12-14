@@ -5,9 +5,11 @@ import type {
   AdminSensitiveReviewQueueItem,
   AdminTaxonomyBundle,
   AdminTeacherProfileSummary,
+  AdminTimetableOverview,
   BuildingAdmin,
   CampusPublic,
   ClosureRequest,
+  DayOfWeek,
   MeResponse,
   NotificationEvent,
   OwnerOverview,
@@ -16,10 +18,18 @@ import type {
   PublicTaxonomyCatalog,
   PublicTeacherDirectoryItem,
   PublicTeacherDirectoryPage,
+  PublicTeacherTimetable,
   RegistrationApplication,
   RoomOption,
   TaxonomyItemAdmin,
+  TeacherInvitation,
+  TeacherInvitationCreateResponse,
+  TeacherInvitationVerify,
   TeacherPortalState,
+  TeacherTimetableEntry,
+  TeacherTimetablePortal,
+  TimetableEntryType,
+  TimetableExceptionType,
 } from "./types";
 
 export type PreviewPersona = "dual" | "teacher" | "admin" | "student" | "owner";
@@ -140,6 +150,8 @@ const sampleCampus: CampusPublic = {
   name: "Sunrise Institute of Technology (Sample)",
   slug: "sunrise-campus",
   timezone: "Asia/Kolkata",
+  teacher_invites_only: true,
+  operating_days: ["mon", "tue", "wed", "thu", "fri", "sat"],
 };
 
 const sampleTaxonomy: AdminTaxonomyBundle = {
@@ -249,7 +261,8 @@ const sampleTaxonomy: AdminTaxonomyBundle = {
       building_name: "Turing Academic Block",
       room_code: "TAB-204",
       floor_label: "2nd Floor",
-      public_label: null,
+      public_label: "Lecture Hall 204",
+      room_type: "classroom",
       is_active: true,
     },
     {
@@ -258,7 +271,8 @@ const sampleTaxonomy: AdminTaxonomyBundle = {
       building_name: "Turing Academic Block",
       room_code: "TAB-305",
       floor_label: "3rd Floor",
-      public_label: null,
+      public_label: "Systems Lab 305",
+      room_type: "lab",
       is_active: true,
     },
   ],
@@ -566,11 +580,125 @@ let sampleAuditEvents: AdminAuditEvent[] = [
   },
 ];
 
+let sampleTimetableVersion = 3;
+let sampleTimetableEntries: TeacherTimetableEntry[] = [
+  {
+    id: "f1000000-0000-4000-8000-000000000001",
+    profile_id: TEACHER_PROFILE_ID,
+    campus_id: CAMPUS_ID,
+    day_of_week: "mon",
+    start_time: "09:00:00",
+    end_time: "10:00:00",
+    entry_type: "lecture",
+    subject_id: SUBJ_DS_ID,
+    subject_name: "Distributed Systems",
+    subject_label: null,
+    class_course: "B.Tech CSE",
+    class_section: "Sem 6 · Sec A",
+    building_id: BLDG_MAIN_ID,
+    building_name: "Turing Academic Block",
+    building_code: "TAB",
+    room_id: ROOM_204_ID,
+    room_code: "TAB-204",
+    room_public_label: "Lecture Hall 204",
+    room_type: "classroom",
+    effective_from: null,
+    effective_until: null,
+    status: "published",
+    needs_location_review: false,
+    internal_notes: "Bring Raft consensus slides",
+    entry_version: 1,
+    exceptions: [],
+    created_at: "2026-12-10T09:00:00Z",
+    updated_at: "2026-12-14T08:00:00Z",
+  },
+  {
+    id: "f1000000-0000-4000-8000-000000000002",
+    profile_id: TEACHER_PROFILE_ID,
+    campus_id: CAMPUS_ID,
+    day_of_week: "wed",
+    start_time: "14:00:00",
+    end_time: "16:00:00",
+    entry_type: "lab",
+    subject_id: SUBJ_ALGO_ID,
+    subject_name: "Algorithms & Complexity",
+    subject_label: null,
+    class_course: "B.Tech CSE",
+    class_section: "Batch B2",
+    building_id: BLDG_MAIN_ID,
+    building_name: "Turing Academic Block",
+    building_code: "TAB",
+    room_id: ROOM_305_ID,
+    room_code: "TAB-305",
+    room_public_label: "Systems Lab 305",
+    room_type: "lab",
+    effective_from: null,
+    effective_until: null,
+    status: "published",
+    needs_location_review: false,
+    internal_notes: null,
+    entry_version: 1,
+    exceptions: [],
+    created_at: "2026-12-10T09:15:00Z",
+    updated_at: "2026-12-14T08:00:00Z",
+  },
+  {
+    id: "f1000000-0000-4000-8000-000000000003",
+    profile_id: TEACHER_PROFILE_ID,
+    campus_id: CAMPUS_ID,
+    day_of_week: "fri",
+    start_time: "11:00:00",
+    end_time: "12:00:00",
+    entry_type: "office_hour",
+    subject_id: SUBJ_DS_ID,
+    subject_name: "Distributed Systems",
+    subject_label: "Student Office Hours",
+    class_course: "B.Tech / M.Tech",
+    class_section: "Open Consultation",
+    building_id: BLDG_MAIN_ID,
+    building_name: "Turing Academic Block",
+    building_code: "TAB",
+    room_id: ROOM_204_ID,
+    room_code: "TAB-204",
+    room_public_label: "Lecture Hall 204",
+    room_type: "classroom",
+    effective_from: null,
+    effective_until: null,
+    status: "published",
+    needs_location_review: false,
+    internal_notes: null,
+    entry_version: 1,
+    exceptions: [],
+    created_at: "2026-12-10T09:20:00Z",
+    updated_at: "2026-12-14T08:00:00Z",
+  },
+];
+
+let sampleInvitations: TeacherInvitation[] = [
+  {
+    id: "f2000000-0000-4000-8000-000000000001",
+    campus_id: CAMPUS_ID,
+    invited_email: "new.faculty@sunrise.edu.in",
+    invited_full_name: "Dr. Vikram Patel",
+    status: "pending",
+    notes: "Department of Computer Science — Spring term",
+    invited_by: TEACHER_USER_ID,
+    accepted_user_id: null,
+    accepted_application_id: null,
+    expires_at: "2026-12-25T23:59:59Z",
+    accepted_at: null,
+    revoked_at: null,
+    created_at: "2026-12-13T10:00:00Z",
+  },
+];
+
 export const sampleMe: MeResponse = {
   user_id: TEACHER_USER_ID,
   display_name: "Dr. Kavita Deshmukh (Sample Preview)",
   account_status: "active",
   email_verified: true,
+  mfa_verified: true,
+  aal: "aal2",
   roles: [
     {
       id: "e1000000-0000-4000-8000-000000000001",
@@ -1028,13 +1156,17 @@ export const previewApi = {
     return sampleTaxonomy.subjects.find((s) => s.id === id)!;
   },
 
-  createBuilding: async (body: { name: string }): Promise<BuildingAdmin> => {
+  createBuilding: async (body: {
+    name: string;
+    code?: string | null;
+    address?: string | null;
+  }): Promise<BuildingAdmin> => {
     const created: BuildingAdmin = {
       id: crypto.randomUUID(),
       campus_id: CAMPUS_ID,
       name: body.name,
-      code: null,
-      address: null,
+      code: body.code ?? null,
+      address: body.address ?? null,
       latitude: null,
       longitude: null,
       is_active: true,
@@ -1043,9 +1175,27 @@ export const previewApi = {
     return created;
   },
 
+  updateBuilding: async (
+    buildingId: string,
+    body: { is_active?: boolean; name?: string; code?: string | null }
+  ): Promise<BuildingAdmin> => {
+    sampleTaxonomy.buildings = sampleTaxonomy.buildings.map((b) =>
+      b.id === buildingId ? { ...b, ...body } : b
+    );
+    if (body.is_active === false) {
+      sampleTimetableEntries = sampleTimetableEntries.map((e) =>
+        e.building_id === buildingId ? { ...e, needs_location_review: true } : e
+      );
+    }
+    return sampleTaxonomy.buildings.find((b) => b.id === buildingId)!;
+  },
+
   createRoom: async (body: {
     building_id: string;
     room_code: string;
+    floor_label?: string | null;
+    public_label?: string | null;
+    room_type?: "classroom" | "lab" | "office" | "other";
   }): Promise<RoomOption> => {
     const b = sampleTaxonomy.buildings.find((x) => x.id === body.building_id);
     const created: RoomOption = {
@@ -1053,12 +1203,92 @@ export const previewApi = {
       building_id: body.building_id,
       building_name: b?.name ?? "",
       room_code: body.room_code,
-      floor_label: null,
-      public_label: null,
+      floor_label: body.floor_label ?? null,
+      public_label: body.public_label ?? null,
+      room_type: body.room_type ?? "classroom",
       is_active: true,
     };
     sampleTaxonomy.rooms = [...sampleTaxonomy.rooms, created];
     return created;
+  },
+
+  updateRoom: async (
+    roomId: string,
+    body: {
+      is_active?: boolean;
+      room_type?: "classroom" | "lab" | "office" | "other";
+      public_label?: string | null;
+    }
+  ): Promise<RoomOption> => {
+    sampleTaxonomy.rooms = sampleTaxonomy.rooms.map((r) =>
+      r.id === roomId ? { ...r, ...body } : r
+    );
+    if (body.is_active === false) {
+      sampleTimetableEntries = sampleTimetableEntries.map((e) =>
+        e.room_id === roomId ? { ...e, needs_location_review: true } : e
+      );
+    }
+    return sampleTaxonomy.rooms.find((r) => r.id === roomId)!;
+  },
+
+  listTeacherInvitations: async (): Promise<TeacherInvitation[]> =>
+    sampleInvitations,
+
+  createTeacherInvitation: async (body: {
+    invited_email: string;
+    invited_full_name?: string | null;
+    expires_in_days?: number;
+    notes?: string | null;
+  }): Promise<TeacherInvitationCreateResponse> => {
+    const token = `sample-invite-${crypto.randomUUID().slice(0, 12)}`;
+    const inv: TeacherInvitation = {
+      id: crypto.randomUUID(),
+      campus_id: CAMPUS_ID,
+      invited_email: body.invited_email,
+      invited_full_name: body.invited_full_name ?? null,
+      status: "pending",
+      notes: body.notes ?? null,
+      invited_by: TEACHER_USER_ID,
+      accepted_user_id: null,
+      accepted_application_id: null,
+      expires_at: new Date(
+        Date.now() + (body.expires_in_days ?? 7) * 86_400_000
+      ).toISOString(),
+      accepted_at: null,
+      revoked_at: null,
+      created_at: new Date().toISOString(),
+    };
+    sampleInvitations = [inv, ...sampleInvitations];
+    return { invitation: inv, invite_token: token };
+  },
+
+  revokeTeacherInvitation: async (
+    invitationId: string
+  ): Promise<TeacherInvitation> => {
+    sampleInvitations = sampleInvitations.map((inv) =>
+      inv.id === invitationId
+        ? { ...inv, status: "revoked", revoked_at: new Date().toISOString() }
+        : inv
+    );
+    return sampleInvitations.find((inv) => inv.id === invitationId)!;
+  },
+
+  verifyTeacherInvitation: async (
+    token: string
+  ): Promise<TeacherInvitationVerify> => {
+    if (!token.trim()) {
+      throw new Error("Invitation token is required.");
+    }
+    return {
+      id: sampleInvitations[0].id,
+      campus_id: CAMPUS_ID,
+      campus_name: sampleCampus.name,
+      campus_slug: sampleCampus.slug,
+      invited_email: sampleInvitations[0].invited_email,
+      invited_full_name: sampleInvitations[0].invited_full_name,
+      status: "pending",
+      expires_at: sampleInvitations[0].expires_at,
+    };
   },
 
   listAuditEvents: async (page = 1, pageSize = 25): Promise<AdminAuditEventPage> => ({
@@ -1323,4 +1553,264 @@ export const previewApi = {
     };
     return sampleOwnerOverview;
   },
+
+  getTeacherTimetable: async (
+    teacherId: string
+  ): Promise<PublicTeacherTimetable> => {
+    const teacher = sampleDirectoryItems.find((t) => t.id === teacherId);
+    if (!teacher) {
+      throw new Error("Teacher not found");
+    }
+    const entries =
+      teacherId === TEACHER_PROFILE_ID
+        ? sampleTimetableEntries.filter((e) => e.status === "published")
+        : [];
+    return {
+      teacher_id: teacher.id,
+      teacher_full_name: teacher.full_name,
+      campus_id: CAMPUS_ID,
+      campus_slug: sampleCampus.slug,
+      campus_name: sampleCampus.name,
+      campus_timezone: sampleCampus.timezone,
+      operating_days: ["mon", "tue", "wed", "thu", "fri", "sat"],
+      timetable_version: sampleTimetableVersion,
+      last_updated_at: "2026-12-14T08:00:00Z",
+      has_published_timetable: entries.length > 0,
+      slots: entries.map((e) => ({
+        entry_id: e.id,
+        day_of_week: e.day_of_week,
+        start_time: e.start_time,
+        end_time: e.end_time,
+        entry_type: e.entry_type,
+        subject_name: e.subject_name,
+        class_course: e.class_course,
+        class_section: e.class_section,
+        building_name: e.building_name,
+        building_code: e.building_code,
+        room_code: e.room_code,
+        room_public_label: e.room_public_label,
+        room_type: e.room_type,
+        effective_from: e.effective_from,
+        effective_until: e.effective_until,
+        needs_location_review: e.needs_location_review,
+        exceptions: e.exceptions,
+        updated_at: e.updated_at,
+      })),
+    };
+  },
+
+  getMyTimetable: async (): Promise<TeacherTimetablePortal> => ({
+    profile_id: TEACHER_PROFILE_ID,
+    campus_id: CAMPUS_ID,
+    campus_name: sampleCampus.name,
+    campus_timezone: sampleCampus.timezone,
+    operating_days: ["mon", "tue", "wed", "thu", "fri", "sat"],
+    timetable_version: sampleTimetableVersion,
+    last_updated_at: new Date().toISOString(),
+    entries: sampleTimetableEntries,
+    room_conflicts: [],
+    available_buildings: sampleTaxonomy.buildings.map((b) => ({
+      id: b.id,
+      name: b.name,
+      code: b.code,
+      is_active: b.is_active,
+    })),
+    available_rooms: sampleTaxonomy.rooms,
+    available_subjects: sampleTaxonomy.subjects.map((s) => ({
+      id: s.id,
+      campus_id: s.campus_id,
+      name: s.name,
+      code: s.code,
+      department_id: s.department_id,
+    })),
+    audit_history: [],
+  }),
+
+  createTimetableEntry: async (body: {
+    day_of_week: DayOfWeek;
+    start_time: string;
+    end_time: string;
+    entry_type: TimetableEntryType;
+    subject_id?: string | null;
+    subject_label?: string | null;
+    class_course?: string | null;
+    class_section?: string | null;
+    building_id?: string | null;
+    room_id?: string | null;
+    effective_from?: string | null;
+    effective_until?: string | null;
+    status: "draft" | "published";
+    internal_notes?: string | null;
+  }): Promise<TeacherTimetablePortal> => {
+    const b = sampleTaxonomy.buildings.find((x) => x.id === body.building_id);
+    const r = sampleTaxonomy.rooms.find((x) => x.id === body.room_id);
+    const s = sampleTaxonomy.subjects.find((x) => x.id === body.subject_id);
+    const now = new Date().toISOString();
+    const created: TeacherTimetableEntry = {
+      id: crypto.randomUUID(),
+      profile_id: TEACHER_PROFILE_ID,
+      campus_id: CAMPUS_ID,
+      day_of_week: body.day_of_week,
+      start_time: body.start_time,
+      end_time: body.end_time,
+      entry_type: body.entry_type,
+      subject_id: body.subject_id ?? null,
+      subject_name: s?.name ?? body.subject_label ?? null,
+      subject_label: body.subject_label ?? null,
+      class_course: body.class_course ?? null,
+      class_section: body.class_section ?? null,
+      building_id: body.building_id ?? null,
+      building_name: b?.name ?? null,
+      building_code: b?.code ?? null,
+      room_id: body.room_id ?? null,
+      room_code: r?.room_code ?? null,
+      room_public_label: r?.public_label ?? null,
+      room_type: r?.room_type ?? null,
+      effective_from: body.effective_from ?? null,
+      effective_until: body.effective_until ?? null,
+      status: body.status,
+      needs_location_review: false,
+      internal_notes: body.internal_notes ?? null,
+      entry_version: 1,
+      exceptions: [],
+      created_at: now,
+      updated_at: now,
+    };
+    sampleTimetableEntries = [...sampleTimetableEntries, created];
+    sampleTimetableVersion += 1;
+    return previewApi.getMyTimetable();
+  },
+
+  updateTimetableEntry: async (
+    entryId: string,
+    body: {
+      day_of_week: DayOfWeek;
+      start_time: string;
+      end_time: string;
+      entry_type: TimetableEntryType;
+      subject_id?: string | null;
+      subject_label?: string | null;
+      class_course?: string | null;
+      class_section?: string | null;
+      building_id?: string | null;
+      room_id?: string | null;
+      effective_from?: string | null;
+      effective_until?: string | null;
+      status: "draft" | "published";
+      internal_notes?: string | null;
+    }
+  ): Promise<TeacherTimetablePortal> => {
+    const b = sampleTaxonomy.buildings.find((x) => x.id === body.building_id);
+    const r = sampleTaxonomy.rooms.find((x) => x.id === body.room_id);
+    const s = sampleTaxonomy.subjects.find((x) => x.id === body.subject_id);
+    sampleTimetableEntries = sampleTimetableEntries.map((e) =>
+      e.id === entryId
+        ? {
+            ...e,
+            ...body,
+            subject_name: s?.name ?? body.subject_label ?? null,
+            building_name: b?.name ?? null,
+            building_code: b?.code ?? null,
+            room_code: r?.room_code ?? null,
+            room_public_label: r?.public_label ?? null,
+            room_type: r?.room_type ?? null,
+            needs_location_review: false,
+            entry_version: e.entry_version + 1,
+            updated_at: new Date().toISOString(),
+          }
+        : e
+    );
+    sampleTimetableVersion += 1;
+    return previewApi.getMyTimetable();
+  },
+
+  deleteTimetableEntry: async (
+    entryId: string
+  ): Promise<TeacherTimetablePortal> => {
+    sampleTimetableEntries = sampleTimetableEntries.filter(
+      (e) => e.id !== entryId
+    );
+    sampleTimetableVersion += 1;
+    return previewApi.getMyTimetable();
+  },
+
+  publishTeacherTimetable: async (): Promise<TeacherTimetablePortal> => {
+    sampleTimetableEntries = sampleTimetableEntries.map((e) => ({
+      ...e,
+      status: "published",
+      updated_at: new Date().toISOString(),
+    }));
+    sampleTimetableVersion += 1;
+    return previewApi.getMyTimetable();
+  },
+
+  createTimetableException: async (
+    entryId: string,
+    body: {
+      exception_date: string;
+      exception_type: TimetableExceptionType;
+      public_note?: string | null;
+    }
+  ): Promise<TeacherTimetablePortal> => {
+    sampleTimetableEntries = sampleTimetableEntries.map((e) =>
+      e.id === entryId
+        ? {
+            ...e,
+            exceptions: [
+              ...e.exceptions,
+              {
+                exception_id: crypto.randomUUID(),
+                entry_id: entryId,
+                exception_date: body.exception_date,
+                exception_type: body.exception_type,
+                replacement_building_name: null,
+                replacement_building_code: null,
+                replacement_room_code: null,
+                replacement_room_public_label: null,
+                replacement_start_time: null,
+                replacement_end_time: null,
+                public_note: body.public_note ?? null,
+              },
+            ],
+          }
+        : e
+    );
+    return previewApi.getMyTimetable();
+  },
+
+  deleteTimetableException: async (
+    exceptionId: string
+  ): Promise<TeacherTimetablePortal> => {
+    sampleTimetableEntries = sampleTimetableEntries.map((e) => ({
+      ...e,
+      exceptions: e.exceptions.filter((ex) => ex.exception_id !== exceptionId),
+    }));
+    return previewApi.getMyTimetable();
+  },
+
+  getAdminTimetables: async (): Promise<AdminTimetableOverview> => ({
+    campus_id: CAMPUS_ID,
+    campus_name: sampleCampus.name,
+    campus_timezone: sampleCampus.timezone,
+    operating_days: ["mon", "tue", "wed", "thu", "fri", "sat"],
+    teacher_timetables: [
+      {
+        profile_id: TEACHER_PROFILE_ID,
+        teacher_full_name: "Dr. Kavita Deshmukh",
+        publication_state: "published",
+        timetable_version: sampleTimetableVersion,
+        last_updated_at: new Date().toISOString(),
+        published_count: sampleTimetableEntries.filter(
+          (e) => e.status === "published"
+        ).length,
+        draft_count: sampleTimetableEntries.filter((e) => e.status === "draft")
+          .length,
+        needs_location_review_count: sampleTimetableEntries.filter(
+          (e) => e.needs_location_review
+        ).length,
+        slots: sampleTimetableEntries,
+      },
+    ],
+    room_conflicts: [],
+  }),
 };

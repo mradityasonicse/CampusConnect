@@ -40,7 +40,8 @@ export default function AdminSensitiveChangesPage() {
 
   const decide = async (
     revisionId: string,
-    decision: "approved" | "rejected" | "changes_requested"
+    decision: "approved" | "rejected" | "changes_requested",
+    expectedVersion?: number
   ) => {
     if (!accessToken || !selectedCampusId) return;
     setError(null);
@@ -50,6 +51,7 @@ export default function AdminSensitiveChangesPage() {
         decision,
         teacher_message: messages[revisionId]?.trim() || null,
         internal_notes: notes[revisionId]?.trim() || null,
+        expected_request_version: expectedVersion ?? null,
       });
       setNotice(`Sensitive change marked ${decision}.`);
       await load();
@@ -96,7 +98,8 @@ export default function AdminSensitiveChangesPage() {
             <div key={item.revision_id} className="editorial-card rounded-xl p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
                 <span className="font-mono text-xs text-[var(--accent-cobalt)]">
-                  Changed fields: {item.changed_sensitive_fields.join(", ")}
+                  Changed fields: {item.changed_sensitive_fields.join(", ")} &middot; v
+                  {item.request_version ?? 1}
                 </span>
                 <span className="font-mono text-[11px] text-[var(--ink-muted)]">
                   Profile {item.profile_id}
@@ -166,7 +169,9 @@ export default function AdminSensitiveChangesPage() {
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => decide(item.revision_id, "approved")}
+                      onClick={() =>
+                        decide(item.revision_id, "approved", item.request_version)
+                      }
                       className="btn-press rounded-md bg-[var(--accent-emerald)] px-3.5 py-1.5 text-xs font-medium text-white"
                     >
                       Approve &amp; Merge
@@ -174,7 +179,11 @@ export default function AdminSensitiveChangesPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        decide(item.revision_id, "changes_requested")
+                        decide(
+                          item.revision_id,
+                          "changes_requested",
+                          item.request_version
+                        )
                       }
                       className="btn-press rounded-md bg-amber-600 px-3.5 py-1.5 text-xs font-medium text-white"
                     >
@@ -182,7 +191,9 @@ export default function AdminSensitiveChangesPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => decide(item.revision_id, "rejected")}
+                      onClick={() =>
+                        decide(item.revision_id, "rejected", item.request_version)
+                      }
                       className="btn-press rounded-md bg-red-700 px-3.5 py-1.5 text-xs font-medium text-white"
                     >
                       Reject

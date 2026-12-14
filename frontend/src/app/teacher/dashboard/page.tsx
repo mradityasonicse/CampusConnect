@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, Eye, EyeOff, FileDiff, ShieldAlert, UserCog } from "lucide-react";
+import { Bell, Calendar, Eye, EyeOff, FileDiff, ShieldAlert, UserCog } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
 import { StatusBadge, TeacherPortalShell } from "@/components/PortalShells";
@@ -139,7 +139,7 @@ export default function TeacherDashboardPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
             <Link
               href="/teacher/profile"
-              className="editorial-card editorial-card-interactive rounded-2xl p-6 md:col-span-6"
+              className="editorial-card editorial-card-interactive rounded-2xl p-6 md:col-span-4"
             >
               <span className="inline-flex items-center gap-2 font-mono text-xs uppercase text-[var(--accent-cobalt)]">
                 <UserCog className="h-4 w-4" />
@@ -150,13 +150,30 @@ export default function TeacherDashboardPage() {
               </h2>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
                 Non-sensitive updates publish directly. Also manage your
-                internal office room and private contact record.
+                private contact record.
+              </p>
+            </Link>
+
+            <Link
+              href="/teacher/timetable"
+              className="editorial-card editorial-card-interactive rounded-2xl p-6 md:col-span-4"
+            >
+              <span className="inline-flex items-center gap-2 font-mono text-xs uppercase text-[var(--accent-emerald)]">
+                <Calendar className="h-4 w-4" />
+                Public Weekly Timetable
+              </span>
+              <h2 className="mt-2 font-serif text-2xl">
+                Manage Classes, Buildings &amp; Rooms
+              </h2>
+              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                Edit your weekly schedule, preview drafts, mark breaks or
+                cancellations, and publish room locations.
               </p>
             </Link>
 
             <Link
               href="/teacher/changes"
-              className="editorial-card editorial-card-interactive rounded-2xl p-6 md:col-span-6"
+              className="editorial-card editorial-card-interactive rounded-2xl p-6 md:col-span-4"
             >
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 font-mono text-xs uppercase text-[var(--accent-terracotta)]">

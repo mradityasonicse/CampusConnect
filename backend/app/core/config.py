@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     SUPABASE_JWKS_URL: str | None = None
     SUPABASE_JWT_ISSUER: str | None = None
     SUPABASE_JWT_AUDIENCE: str = "authenticated"
+    REQUIRE_PRIVILEGED_MFA: bool = False
 
     # Direct PostgreSQL over TLS (dedicated least-privilege runtime principals)
     SUPABASE_DATABASE_URL: str | None = None

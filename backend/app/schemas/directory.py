@@ -1,6 +1,7 @@
 """Schemas for public teacher directory, campuses, and public taxonomy."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -18,6 +19,10 @@ class CampusPublicOut(BaseModel):
     name: str
     slug: str
     timezone: str
+    teacher_invites_only: bool = True
+    operating_days: list[Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]] = Field(
+        default_factory=lambda: ["mon", "tue", "wed", "thu", "fri", "sat"]
+    )
 
 
 class TaxonomyItemPublicOut(BaseModel):

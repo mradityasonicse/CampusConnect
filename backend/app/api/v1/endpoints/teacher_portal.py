@@ -1,13 +1,15 @@
-"""Authenticated Teacher Portal endpoints for profile editing and sensitive requests."""
+"""Authenticated Teacher Portal endpoints for profile editing, timetables, and sensitive requests."""
 
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request, status
 
 from app.api.v1.endpoints.auth import get_portal_repo
+from app.api.v1.endpoints.directory import get_timetable_repo
 from app.core.db import DatabaseManager, get_db_manager
 from app.core.security import AuthenticatedActor, get_current_actor
 from app.repositories.portal_repo import PortalRepository
+from app.repositories.timetable_repo import TimetableRepository
 from app.schemas.portal import (
     DirectPublicationRequest,
     PerFieldSensitiveRequestUpsert,
@@ -19,8 +21,23 @@ from app.schemas.portal import (
     SensitiveChangeRequestUpsert,
     TeacherPortalStateOut,
 )
+from app.schemas.timetable import (
+    TeacherTimetablePortalOut,
+    TimetableEntryUpsertRequest,
+    TimetableExceptionCreateRequest,
+)
 
 router = APIRouter(prefix="/teacher")
+
+
+def _request_uuid(request: Request) -> UUID:
+    raw = getattr(request.state, "request_id", None)
+    if isinstance(raw, str):
+        try:
+            return UUID(raw)
+        except ValueError:
+            pass
+    return uuid4()
 
 
 @router.get(
@@ -164,3 +181,146 @@ async def update_private_contact(
 ) -> PrivateContactOut:
     async with db.runtime_transaction(actor.user_id) as conn:
         return await repo.update_private_contact(conn, actor, payload)
+
+
+@router.get(
+    "/timetable",
+    response_model=TeacherTimetablePortalOut,
+    tags=["Teacher Portal"],
+    summary="Get teacher's timetable editor workspace, drafts, conflicts, and audit history",
+)
+async def get_teacher_timetable(
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: TimetableRepository = Depends(get_timetable_repo),
+) -> TeacherTimetablePortalOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.get_teacher_timetable_portal(conn, actor)
+
+
+@router.post(
+    "/timetable/entries",
+    response_model=TeacherTimetablePortalOut,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Teacher Portal"],
+    summary="Create a new timetable entry (draft or published)",
+)
+async def create_timetable_entry(
+    payload: TimetableEntryUpsertRequest,
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: TimetableRepository = Depends(get_timetable_repo),
+) -> TeacherTimetablePortalOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.create_timetable_entry(
+            conn, actor=actor, payload=payload, request_id=_request_uuid(request)
+        )
+
+
+@router.put(
+    "/timetable/entries/{entry_id}",
+    response_model=TeacherTimetablePortalOut,
+    tags=["Teacher Portal"],
+    summary="Update an existing timetable entry",
+)
+async def update_timetable_entry(
+    entry_id: UUID,
+    payload: TimetableEntryUpsertRequest,
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: TimetableRepository = Depends(get_timetable_repo),
+) -> TeacherTimetablePortalOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.update_timetable_entry(
+            conn,
+            actor=actor,
+            entry_id=entry_id,
+            payload=payload,
+            request_id=_request_uuid(request),
+        )
+
+
+@router.delete(
+    "/timetable/entries/{entry_id}",
+    response_model=TeacherTimetablePortalOut,
+    tags=["Teacher Portal"],
+    summary="Delete a timetable entry",
+)
+async def delete_timetable_entry(
+    entry_id: UUID,
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: TimetableRepository = Depends(get_timetable_repo),
+) -> TeacherTimetablePortalOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.delete_timetable_entry(
+            conn, actor=actor, entry_id=entry_id, request_id=_request_uuid(request)
+        )
+
+
+@router.post(
+    "/timetable/publish",
+    response_model=TeacherTimetablePortalOut,
+    tags=["Teacher Portal"],
+    summary="Publish all draft timetable entries to the public timetable",
+)
+async def publish_teacher_timetable(
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: TimetableRepository = Depends(get_timetable_repo),
+) -> TeacherTimetablePortalOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.publish_all_drafts(
+            conn, actor=actor, request_id=_request_uuid(request)
+        )
+
+
+@router.post(
+    "/timetable/entries/{entry_id}/exceptions",
+    response_model=TeacherTimetablePortalOut,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Teacher Portal"],
+    summary="Add a holiday, cancellation, substitution, or reschedule exception",
+)
+async def create_timetable_exception(
+    entry_id: UUID,
+    payload: TimetableExceptionCreateRequest,
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: TimetableRepository = Depends(get_timetable_repo),
+) -> TeacherTimetablePortalOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.create_timetable_exception(
+            conn,
+            actor=actor,
+            entry_id=entry_id,
+            payload=payload,
+            request_id=_request_uuid(request),
+        )
+
+
+@router.delete(
+    "/timetable/exceptions/{exception_id}",
+    response_model=TeacherTimetablePortalOut,
+    tags=["Teacher Portal"],
+    summary="Delete a timetable exception",
+)
+async def delete_timetable_exception(
+    exception_id: UUID,
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: TimetableRepository = Depends(get_timetable_repo),
+) -> TeacherTimetablePortalOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.delete_timetable_exception(
+            conn,
+            actor=actor,
+            exception_id=exception_id,
+            request_id=_request_uuid(request),
+        )

@@ -1,11 +1,15 @@
 """Repository for campus administrator queues, lifecycle controls, taxonomy, and audit."""
 
+import hashlib
 import json
+import secrets
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pg8000.dbapi
 from fastapi import HTTPException, status
 
+from app.core.config import settings
 from app.core.db import AsyncDBConnection
 from app.core.security import AuthenticatedActor
 from app.schemas.portal import (
@@ -20,13 +24,18 @@ from app.schemas.portal import (
     AdminTeacherStateUpdateRequest,
     BuildingAdminOut,
     BuildingCreateRequest,
+    BuildingUpdateRequest,
     ClosureRequestOut,
     RegistrationApplicationOut,
     RoomCreateRequest,
     RoomOptionOut,
+    RoomUpdateRequest,
     TaxonomyCreateRequest,
     TaxonomyItemAdminOut,
     TaxonomyUpdateRequest,
+    TeacherInvitationCreateRequest,
+    TeacherInvitationCreateResponse,
+    TeacherInvitationOut,
 )
 from app.utils.notifications import record_notification
 from app.utils.pagination import build_pagination_metadata
@@ -37,8 +46,18 @@ class AdminRepository:
     """Campus-scoped administrative operations with mandatory audit trail."""
 
     async def _assert_campus_admin(
-        self, conn: AsyncDBConnection, *, actor_id: UUID, campus_id: UUID
+        self,
+        conn: AsyncDBConnection,
+        *,
+        actor_id: UUID,
+        campus_id: UUID,
+        mfa_verified: bool = True,
     ) -> None:
+        if settings.REQUIRE_PRIVILEGED_MFA and not mfa_verified:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="MFA verification (AAL2) is required for campus administrator actions.",
+            )
         cur = await conn.execute(
             """
             SELECT 1
@@ -348,6 +367,7 @@ class AdminRepository:
                    p.user_id AS profile_owner_user_id,
                    r.campus_id,
                    r.changed_sensitive_fields,
+                   r.request_version,
                    COALESCE(pub.full_name, base.full_name) AS current_full_name,
                    r.full_name AS requested_full_name,
                    COALESCE(pub.educational_qualifications, base.educational_qualifications)
@@ -383,7 +403,7 @@ class AdminRepository:
         request_id: UUID,
     ) -> dict[str, object]:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn, actor_id=actor.user_id, campus_id=campus_id, mfa_verified=actor.mfa_verified
         )
 
         if payload.decision in {"rejected", "changes_requested"} and (
@@ -399,6 +419,7 @@ class AdminRepository:
                 """
                 SELECT r.id, r.profile_id, r.campus_id, r.revision_kind,
                        r.review_status, r.changed_sensitive_fields,
+                       r.request_version,
                        r.full_name, r.educational_qualifications,
                        r.base_published_revision_id,
                        p.user_id AS owner_user_id,
@@ -431,6 +452,14 @@ class AdminRepository:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail="Only pending sensitive change requests can be reviewed.",
+                )
+            if (
+                payload.expected_request_version is not None
+                and int(req_rev.get("request_version") or 1) != payload.expected_request_version
+            ):
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This sensitive change request was edited concurrently. Reload before deciding.",
                 )
 
             merged_rev_id: UUID | None = None
@@ -867,7 +896,7 @@ class AdminRepository:
         room_cur = await conn.execute(
             """
             SELECT r.id, r.building_id, b.name AS building_name,
-                   r.room_code, r.floor_label, r.public_label, r.is_active
+                   r.room_code, r.floor_label, r.public_label, r.room_type, r.is_active
               FROM campus_private.rooms AS r
               JOIN campus_private.buildings AS b ON b.id = r.building_id
              WHERE r.campus_id = %s
@@ -1222,6 +1251,57 @@ class AdminRepository:
             raise translate_pg_error(exc) from exc
         return BuildingAdminOut.model_validate(row)
 
+    async def update_building(
+        self,
+        conn: AsyncDBConnection,
+        *,
+        actor: AuthenticatedActor,
+        campus_id: UUID,
+        building_id: UUID,
+        payload: BuildingUpdateRequest,
+        request_id: UUID,
+    ) -> BuildingAdminOut:
+        await self._assert_campus_admin(
+            conn, actor_id=actor.user_id, campus_id=campus_id, mfa_verified=actor.mfa_verified
+        )
+        try:
+            cur = await conn.execute(
+                """
+                UPDATE campus_private.buildings
+                   SET name = COALESCE(%s, name),
+                       code = COALESCE(%s, code),
+                       address = COALESCE(%s, address),
+                       is_active = COALESCE(%s, is_active),
+                       updated_at = now()
+                 WHERE id = %s AND campus_id = %s
+                RETURNING id, campus_id, name, code, address, latitude, longitude, is_active
+                """,
+                (
+                    payload.name,
+                    payload.code,
+                    payload.address,
+                    payload.is_active,
+                    building_id,
+                    campus_id,
+                ),
+            )
+            row = await cur.fetchone()
+            if not row:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND, detail="Building not found."
+                )
+            await self._record_taxonomy_audit(
+                conn,
+                actor_id=actor.user_id,
+                campus_id=campus_id,
+                entity_id=row["id"],
+                request_id=request_id,
+                detail={"kind": "building", "op": "update", "is_active": row["is_active"]},
+            )
+        except pg8000.dbapi.Error as exc:
+            raise translate_pg_error(exc) from exc
+        return BuildingAdminOut.model_validate(row)
+
     async def create_room(
         self,
         conn: AsyncDBConnection,
@@ -1232,15 +1312,15 @@ class AdminRepository:
         request_id: UUID,
     ) -> RoomOptionOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn, actor_id=actor.user_id, campus_id=campus_id, mfa_verified=actor.mfa_verified
         )
         try:
             cur = await conn.execute(
                 """
                 INSERT INTO campus_private.rooms (
-                  campus_id, building_id, room_code, floor_label, public_label
-                ) VALUES (%s, %s, %s, %s, %s)
-                RETURNING id, building_id, room_code, floor_label, public_label, is_active
+                  campus_id, building_id, room_code, floor_label, public_label, room_type
+                ) VALUES (%s, %s, %s, %s, %s, %s)
+                RETURNING id, building_id, room_code, floor_label, public_label, room_type, is_active
                 """,
                 (
                     campus_id,
@@ -1248,6 +1328,7 @@ class AdminRepository:
                     payload.room_code,
                     payload.floor_label,
                     payload.public_label,
+                    payload.room_type,
                 ),
             )
             row = await cur.fetchone()
@@ -1264,6 +1345,66 @@ class AdminRepository:
                 entity_id=row["id"],
                 request_id=request_id,
                 detail={"kind": "room", "op": "create", "room_code": payload.room_code},
+            )
+        except pg8000.dbapi.Error as exc:
+            raise translate_pg_error(exc) from exc
+        data = dict(row)
+        data["building_name"] = b_row["name"] if b_row else ""
+        return RoomOptionOut.model_validate(data)
+
+    async def update_room(
+        self,
+        conn: AsyncDBConnection,
+        *,
+        actor: AuthenticatedActor,
+        campus_id: UUID,
+        room_id: UUID,
+        payload: RoomUpdateRequest,
+        request_id: UUID,
+    ) -> RoomOptionOut:
+        await self._assert_campus_admin(
+            conn, actor_id=actor.user_id, campus_id=campus_id, mfa_verified=actor.mfa_verified
+        )
+        try:
+            cur = await conn.execute(
+                """
+                UPDATE campus_private.rooms
+                   SET room_code = COALESCE(%s, room_code),
+                       floor_label = COALESCE(%s, floor_label),
+                       public_label = COALESCE(%s, public_label),
+                       room_type = COALESCE(%s, room_type),
+                       is_active = COALESCE(%s, is_active),
+                       updated_at = now()
+                 WHERE id = %s AND campus_id = %s
+                RETURNING id, building_id, room_code, floor_label, public_label, room_type, is_active
+                """,
+                (
+                    payload.room_code,
+                    payload.floor_label,
+                    payload.public_label,
+                    payload.room_type,
+                    payload.is_active,
+                    room_id,
+                    campus_id,
+                ),
+            )
+            row = await cur.fetchone()
+            if not row:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND, detail="Room not found."
+                )
+            b_cur = await conn.execute(
+                "SELECT name FROM campus_private.buildings WHERE id = %s",
+                (row["building_id"],),
+            )
+            b_row = await b_cur.fetchone()
+            await self._record_taxonomy_audit(
+                conn,
+                actor_id=actor.user_id,
+                campus_id=campus_id,
+                entity_id=row["id"],
+                request_id=request_id,
+                detail={"kind": "room", "op": "update", "is_active": row["is_active"]},
             )
         except pg8000.dbapi.Error as exc:
             raise translate_pg_error(exc) from exc
@@ -1442,6 +1583,20 @@ class AdminRepository:
                 )
                 await conn.execute(
                     """
+                    SELECT campus_private.revoke_campus_admin_on_closure(
+                      %s, %s, %s, %s, %s
+                    )
+                    """,
+                    (
+                        req["user_id"],
+                        actor.user_id,
+                        campus_id,
+                        payload.reviewer_message,
+                        request_id,
+                    ),
+                )
+                await conn.execute(
+                    """
                     UPDATE campus_private.app_users
                        SET account_status = 'closed',
                            display_name = 'Closed account',
@@ -1485,3 +1640,180 @@ class AdminRepository:
 
         assert updated is not None
         return ClosureRequestOut.model_validate(updated)
+
+    async def list_teacher_invitations(
+        self,
+        conn: AsyncDBConnection,
+        *,
+        actor: AuthenticatedActor,
+        campus_id: UUID,
+    ) -> list[TeacherInvitationOut]:
+        await self._assert_campus_admin(
+            conn, actor_id=actor.user_id, campus_id=campus_id
+        )
+        cur = await conn.execute(
+            """
+            SELECT id, campus_id, invited_email, invited_full_name,
+                   CASE
+                     WHEN status = 'pending' AND expires_at <= now() THEN 'expired'
+                     ELSE status
+                   END AS status,
+                   notes, invited_by, accepted_user_id, accepted_application_id,
+                   expires_at, accepted_at, revoked_at, created_at
+              FROM campus_private.teacher_invitations
+             WHERE campus_id = %s
+             ORDER BY created_at DESC
+             LIMIT 100
+            """,
+            (campus_id,),
+        )
+        return [TeacherInvitationOut.model_validate(row) for row in await cur.fetchall()]
+
+    async def create_teacher_invitation(
+        self,
+        conn: AsyncDBConnection,
+        *,
+        actor: AuthenticatedActor,
+        campus_id: UUID,
+        payload: TeacherInvitationCreateRequest,
+        request_id: UUID,
+    ) -> TeacherInvitationCreateResponse:
+        await self._assert_campus_admin(
+            conn, actor_id=actor.user_id, campus_id=campus_id
+        )
+        raw_token = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        expires_at = datetime.now(UTC) + timedelta(days=payload.expires_in_days)
+
+        try:
+            # Supersede any prior active pending invite for the same email cleanly.
+            await conn.execute(
+                """
+                UPDATE campus_private.teacher_invitations
+                   SET status = 'revoked',
+                       revoked_at = now(),
+                       revoked_by = %s,
+                       updated_at = now()
+                 WHERE campus_id = %s
+                   AND lower(btrim(invited_email)) = %s
+                   AND status = 'pending'
+                """,
+                (actor.user_id, campus_id, payload.invited_email),
+            )
+            cur = await conn.execute(
+                """
+                INSERT INTO campus_private.teacher_invitations (
+                  campus_id, invited_email, invited_full_name, token_hash,
+                  status, notes, invited_by, expires_at
+                ) VALUES (
+                  %s, %s, %s, %s, 'pending', %s, %s, %s
+                )
+                RETURNING id, campus_id, invited_email, invited_full_name, status,
+                          notes, invited_by, accepted_user_id,
+                          accepted_application_id, expires_at, accepted_at,
+                          revoked_at, created_at
+                """,
+                (
+                    campus_id,
+                    payload.invited_email,
+                    payload.invited_full_name,
+                    token_hash,
+                    payload.notes,
+                    actor.user_id,
+                    expires_at,
+                ),
+            )
+            row = await cur.fetchone()
+            assert row is not None
+
+            await conn.execute(
+                """
+                INSERT INTO campus_private.admin_audit_events (
+                  actor_user_id, campus_id, action, entity_type, entity_id,
+                  request_id, after_data, reason
+                ) VALUES (
+                  %s, %s, 'teacher_invitation_created', 'teacher_invitation', %s,
+                  %s, %s::jsonb, %s
+                )
+                """,
+                (
+                    actor.user_id,
+                    campus_id,
+                    row["id"],
+                    request_id,
+                    json.dumps(
+                        {
+                            "invited_email": payload.invited_email,
+                            "expires_in_days": payload.expires_in_days,
+                        }
+                    ),
+                    payload.notes,
+                ),
+            )
+        except pg8000.dbapi.Error as exc:
+            raise translate_pg_error(exc) from exc
+
+        return TeacherInvitationCreateResponse(
+            invitation=TeacherInvitationOut.model_validate(row),
+            invite_token=raw_token,
+        )
+
+    async def revoke_teacher_invitation(
+        self,
+        conn: AsyncDBConnection,
+        *,
+        actor: AuthenticatedActor,
+        campus_id: UUID,
+        invitation_id: UUID,
+        request_id: UUID,
+    ) -> TeacherInvitationOut:
+        await self._assert_campus_admin(
+            conn, actor_id=actor.user_id, campus_id=campus_id
+        )
+        try:
+            cur = await conn.execute(
+                """
+                UPDATE campus_private.teacher_invitations
+                   SET status = 'revoked',
+                       revoked_at = now(),
+                       revoked_by = %s,
+                       updated_at = now()
+                 WHERE id = %s
+                   AND campus_id = %s
+                   AND status = 'pending'
+                RETURNING id, campus_id, invited_email, invited_full_name, status,
+                          notes, invited_by, accepted_user_id,
+                          accepted_application_id, expires_at, accepted_at,
+                          revoked_at, created_at
+                """,
+                (actor.user_id, invitation_id, campus_id),
+            )
+            row = await cur.fetchone()
+            if not row:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Pending teacher invitation not found for this campus.",
+                )
+
+            await conn.execute(
+                """
+                INSERT INTO campus_private.admin_audit_events (
+                  actor_user_id, campus_id, action, entity_type, entity_id,
+                  request_id, after_data
+                ) VALUES (
+                  %s, %s, 'teacher_invitation_revoked', 'teacher_invitation', %s,
+                  %s, %s::jsonb
+                )
+                """,
+                (
+                    actor.user_id,
+                    campus_id,
+                    row["id"],
+                    request_id,
+                    json.dumps({"invited_email": row["invited_email"]}),
+                ),
+            )
+        except pg8000.dbapi.Error as exc:
+            raise translate_pg_error(exc) from exc
+
+        return TeacherInvitationOut.model_validate(row)

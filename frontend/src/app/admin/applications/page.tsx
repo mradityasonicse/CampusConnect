@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check, Copy, MailPlus, X } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
 import { AdminPortalShell, StatusBadge } from "@/components/PortalShells";
 import { api, ApiClientError } from "@/lib/api";
 import { useAdminCampus } from "@/lib/useAdminCampus";
-import type { RegistrationApplication } from "@/lib/types";
+import type { RegistrationApplication, TeacherInvitation } from "@/lib/types";
 
 export default function AdminApplicationsPage() {
   const { me } = useAuth();
@@ -16,6 +16,11 @@ export default function AdminApplicationsPage() {
   const [applications, setApplications] = useState<RegistrationApplication[]>(
     []
   );
+  const [invitations, setInvitations] = useState<TeacherInvitation[]>([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteName, setInviteName] = useState("");
+  const [inviteNotes, setInviteNotes] = useState("");
+  const [createdToken, setCreatedToken] = useState<string | null>(null);
   const [messages, setMessages] = useState<Record<string, string>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -24,9 +29,12 @@ export default function AdminApplicationsPage() {
   const load = useCallback(async () => {
     if (!accessToken || !selectedCampusId) return;
     try {
-      setApplications(
-        await api.listAdminRegistrations(accessToken, selectedCampusId)
-      );
+      const [apps, invs] = await Promise.all([
+        api.listAdminRegistrations(accessToken, selectedCampusId),
+        api.listTeacherInvitations(accessToken, selectedCampusId),
+      ]);
+      setApplications(apps);
+      setInvitations(invs);
       setError(null);
     } catch (err) {
       setError(
@@ -164,6 +172,140 @@ export default function AdminApplicationsPage() {
           ))
         )}
       </div>
+
+      {/* Teacher Onboarding Invitations */}
+      <section className="mt-10 space-y-4">
+        <h2 className="font-serif text-3xl text-[var(--ink-primary)]">
+          Teacher Onboarding Invitations
+        </h2>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!accessToken || !selectedCampusId || !inviteEmail.trim()) return;
+            setError(null);
+            setNotice(null);
+            try {
+              const res = await api.createTeacherInvitation(
+                accessToken,
+                selectedCampusId,
+                {
+                  invited_email: inviteEmail.trim(),
+                  invited_full_name: inviteName.trim() || null,
+                  notes: inviteNotes.trim() || null,
+                }
+              );
+              setCreatedToken(res.invite_token);
+              setInviteEmail("");
+              setInviteName("");
+              setInviteNotes("");
+              setNotice("Teacher invitation created.");
+              await load();
+            } catch (err) {
+              setError(
+                err instanceof ApiClientError
+                  ? err.message
+                  : "Unable to create teacher invitation."
+              );
+            }
+          }}
+          className="editorial-card grid grid-cols-1 gap-3 rounded-xl p-5 sm:grid-cols-4"
+        >
+          <input
+            type="email"
+            required
+            placeholder="Invited institutional email"
+            value={inviteEmail}
+            onChange={(e) => setInviteEmail(e.target.value)}
+            className="rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-xs"
+          />
+          <input
+            type="text"
+            placeholder="Full name (optional)"
+            value={inviteName}
+            onChange={(e) => setInviteName(e.target.value)}
+            className="rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-xs"
+          />
+          <input
+            type="text"
+            placeholder="Notes (optional)"
+            value={inviteNotes}
+            onChange={(e) => setInviteNotes(e.target.value)}
+            className="rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-xs"
+          />
+          <button
+            type="submit"
+            className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--ink-primary)] px-4 py-2 text-xs font-medium text-white"
+          >
+            <MailPlus className="h-3.5 w-3.5" />
+            Issue Invite
+          </button>
+        </form>
+
+        {createdToken && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-xs text-emerald-950">
+            <span>
+              Invite token (shown once):{" "}
+              <code className="font-mono font-semibold">{createdToken}</code>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                const url = `${window.location.origin}/auth/register?invite=${encodeURIComponent(createdToken)}`;
+                navigator.clipboard?.writeText(url);
+                setNotice("Invite registration URL copied to clipboard.");
+              }}
+              className="inline-flex items-center gap-1 rounded-md border border-emerald-400 bg-white px-2.5 py-1 font-medium"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Copy Link
+            </button>
+          </div>
+        )}
+
+        <div className="space-y-2">
+          {invitations.map((inv) => (
+            <div
+              key={inv.id}
+              className="editorial-card flex flex-wrap items-center justify-between gap-3 rounded-xl px-5 py-3.5 text-xs"
+            >
+              <div>
+                <span className="font-semibold text-[var(--ink-primary)]">
+                  {inv.invited_email}
+                </span>
+                {inv.invited_full_name && (
+                  <span className="ml-2 text-[var(--ink-secondary)]">
+                    ({inv.invited_full_name})
+                  </span>
+                )}
+                <p className="mt-0.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                  Expires {new Date(inv.expires_at).toLocaleDateString()}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <StatusBadge status={inv.status} />
+                {inv.status === "pending" && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!accessToken || !selectedCampusId) return;
+                      await api.revokeTeacherInvitation(
+                        accessToken,
+                        selectedCampusId,
+                        inv.id
+                      );
+                      setNotice("Invitation revoked.");
+                      await load();
+                    }}
+                    className="rounded-md border border-red-200 bg-white px-2.5 py-1 text-red-700 hover:bg-red-50"
+                  >
+                    Revoke
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </AdminPortalShell>
   );
 }

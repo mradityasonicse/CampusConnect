@@ -27,6 +27,9 @@ class AuthenticatedActor:
     email_verified: bool
     email_verified_at: datetime | None
     raw_token: str
+    email: str | None = None
+    aal: str | None = None
+    mfa_verified: bool = False
 
 
 class TokenVerifier(Protocol):
@@ -80,23 +83,49 @@ class SupabaseTokenVerifier:
                 headers={"WWW-Authenticate": "Bearer"},
             ) from exc
 
-        email_verified, email_verified_at = await self._fetch_auth_verification(
+        email_verified, email_verified_at, email = await self._fetch_auth_verification(
             token, payload
         )
+        raw_aal = payload.get("aal")
+        aal = raw_aal.strip().lower() if isinstance(raw_aal, str) and raw_aal.strip() else None
+        raw_amr = payload.get("amr")
+        amr_mfa = False
+        if isinstance(raw_amr, list):
+            for entry in raw_amr:
+                method = (
+                    entry.get("method")
+                    if isinstance(entry, dict)
+                    else entry
+                    if isinstance(entry, str)
+                    else None
+                )
+                if isinstance(method, str) and method.lower() in {"totp", "webauthn", "mfa"}:
+                    amr_mfa = True
+                    break
+        mfa_verified = aal == "aal2" or amr_mfa
         return AuthenticatedActor(
             user_id=user_id,
             email_verified=email_verified,
             email_verified_at=email_verified_at,
             raw_token=token,
+            email=email,
+            aal=aal,
+            mfa_verified=mfa_verified,
         )
 
     async def _fetch_auth_verification(
         self, token: str, payload: dict[str, object]
-    ) -> tuple[bool, datetime | None]:
+    ) -> tuple[bool, datetime | None, str | None]:
         """Confirm email verification directly with Supabase Auth when available.
 
         Never relies on user-editable user_metadata claims.
         """
+        raw_jwt_email = payload.get("email")
+        fallback_email = (
+            raw_jwt_email.strip().lower()
+            if isinstance(raw_jwt_email, str) and raw_jwt_email.strip()
+            else None
+        )
 
         if settings.SUPABASE_URL and settings.SUPABASE_ANON_KEY:
             url = f"{settings.SUPABASE_URL.rstrip('/')}/auth/v1/user"
@@ -115,6 +144,12 @@ class SupabaseTokenVerifier:
                     )
                 if response.status_code == 200:
                     data = response.json()
+                    raw_email = data.get("email")
+                    auth_email = (
+                        raw_email.strip().lower()
+                        if isinstance(raw_email, str) and raw_email.strip()
+                        else fallback_email
+                    )
                     confirmed_raw = data.get("email_confirmed_at") or data.get(
                         "confirmed_at"
                     )
@@ -122,8 +157,8 @@ class SupabaseTokenVerifier:
                         parsed = datetime.fromisoformat(
                             confirmed_raw
                         )
-                        return True, parsed
-                    return False, None
+                        return True, parsed, auth_email
+                    return False, None, auth_email
             except HTTPException:
                 raise
             except httpx.HTTPError as exc:
@@ -136,8 +171,8 @@ class SupabaseTokenVerifier:
         # Fallback only if Auth REST check is not configured: inspect top-level
         # Auth-issued claim if present, never user_metadata.
         if payload.get("email_verified") is True:
-            return True, None
-        return False, None
+            return True, None, fallback_email
+        return False, None, fallback_email
 
 
 _default_verifier = SupabaseTokenVerifier()

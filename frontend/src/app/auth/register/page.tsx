@@ -14,7 +14,11 @@ import { useAuth } from "@/components/AuthProvider";
 import { StatusBadge } from "@/components/PortalShells";
 import { api, ApiClientError } from "@/lib/api";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
-import type { CampusPublic, RegistrationApplication } from "@/lib/types";
+import type {
+  CampusPublic,
+  RegistrationApplication,
+  TeacherInvitationVerify,
+} from "@/lib/types";
 
 export default function RegisterAndOnboardingPage() {
   const { configured, loading, accessToken, userEmail, me, authError, refreshMe } =
@@ -29,6 +33,11 @@ export default function RegisterAndOnboardingPage() {
   const [campuses, setCampuses] = useState<CampusPublic[]>([]);
   const [applications, setApplications] = useState<RegistrationApplication[]>([]);
   const [campusId, setCampusId] = useState("");
+  const [inviteToken, setInviteToken] = useState("");
+  const [inviteInfo, setInviteInfo] = useState<TeacherInvitationVerify | null>(
+    null
+  );
+  const [inviteError, setInviteError] = useState<string | null>(null);
   const [initialFullName, setInitialFullName] = useState("");
   const [initialQualifications, setInitialQualifications] = useState("");
   const [regError, setRegError] = useState<string | null>(null);
@@ -36,11 +45,42 @@ export default function RegisterAndOnboardingPage() {
   const [submittingReg, setSubmittingReg] = useState(false);
 
   useEffect(() => {
+    const rawInvite =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("invite")
+        : null;
+    if (rawInvite && rawInvite.trim().length >= 16) {
+      const cleaned = rawInvite.trim();
+      setInviteToken(cleaned);
+      api
+        .verifyTeacherInvitation(cleaned)
+        .then((info) => {
+          setInviteInfo(info);
+          setCampusId(info.campus_id);
+          if (info.invited_full_name) {
+            setInitialFullName((prev) => prev || info.invited_full_name || "");
+          }
+          setEmail((prev) => prev || info.invited_email);
+          setInviteError(null);
+        })
+        .catch((err) => {
+          setInviteError(
+            err instanceof ApiClientError
+              ? err.message
+              : "Invitation link is invalid or expired."
+          );
+        });
+    }
+  }, []);
+
+  useEffect(() => {
     api
       .listCampuses()
       .then((list) => {
         setCampuses(list);
-        if (list.length > 0) setCampusId(list[0].id);
+        if (list.length > 0) {
+          setCampusId((prev) => prev || list[0].id);
+        }
       })
       .catch(() => {
         // Optional when backend is unconfigured
@@ -107,6 +147,7 @@ export default function RegisterAndOnboardingPage() {
         initial_full_name: initialFullName.trim(),
         initial_educational_qualifications: initialQualifications.trim(),
         supersedes_application_id: latestRejected?.id ?? null,
+        invite_token: inviteToken.trim() || null,
       });
       setRegSuccess(
         "Registration application submitted. A campus administrator will review your credentials."
@@ -150,6 +191,23 @@ export default function RegisterAndOnboardingPage() {
           </Link>
         )}
       </div>
+
+      {inviteInfo && (
+        <div className="mb-6 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-xs text-emerald-950">
+          <p className="font-semibold">
+            Verified Campus Invitation &middot; {inviteInfo.campus_name}
+          </p>
+          <p className="mt-1">
+            Issued for <strong>{inviteInfo.invited_email}</strong> &middot; Status:{" "}
+            <span className="font-mono uppercase">{inviteInfo.status}</span>
+          </p>
+        </div>
+      )}
+      {inviteError && (
+        <div className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-xs text-red-900">
+          {inviteError}
+        </div>
+      )}
 
       {!configured && (
         <div className="mb-8 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
@@ -341,6 +399,19 @@ export default function RegisterAndOnboardingPage() {
                         </option>
                       ))}
                     </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+                      Invitation Token (Required for invite-only campuses)
+                    </label>
+                    <input
+                      type="text"
+                      value={inviteToken}
+                      onChange={(e) => setInviteToken(e.target.value)}
+                      placeholder="Paste admin-issued invite token if applicable"
+                      className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3.5 py-2 text-xs font-mono"
+                    />
                   </div>
 
                   <div>

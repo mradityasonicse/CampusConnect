@@ -57,7 +57,7 @@ class DirectoryRepository:
     ) -> list[CampusPublicOut]:
         cur = await conn.execute(
             """
-            SELECT id, name, slug, timezone
+            SELECT id, name, slug, timezone, teacher_invites_only, operating_days
               FROM campus_private.public_campus_catalog
              ORDER BY lower(btrim(name)) ASC
             """
@@ -71,7 +71,7 @@ class DirectoryRepository:
         if campus_slug:
             campus_cur = await conn.execute(
                 """
-                SELECT id, name, slug, timezone
+                SELECT id, name, slug, timezone, teacher_invites_only, operating_days
                   FROM campus_private.public_campus_catalog
                  WHERE slug = %s
                  LIMIT 1
@@ -81,7 +81,7 @@ class DirectoryRepository:
         else:
             campus_cur = await conn.execute(
                 """
-                SELECT id, name, slug, timezone
+                SELECT id, name, slug, timezone, teacher_invites_only, operating_days
                   FROM campus_private.public_campus_catalog
                  ORDER BY lower(btrim(name)) ASC
                  LIMIT 1

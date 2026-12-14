@@ -1,25 +1,33 @@
-"""Public directory and active campus catalog endpoints."""
+"""Public directory, active campus catalog, and public teacher timetable endpoints."""
 
+from datetime import date
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 
 from app.core.db import DatabaseManager, get_db_manager
 from app.core.rate_limit import enforce_directory_rate_limit
 from app.repositories.directory_repo import DirectoryRepository
+from app.repositories.timetable_repo import TimetableRepository
 from app.schemas.directory import (
     CampusPublicOut,
     PublicTaxonomyCatalogOut,
     PublicTeacherDirectoryItem,
     PublicTeacherDirectoryPage,
 )
+from app.schemas.timetable import PublicTeacherTimetableOut
 
 router = APIRouter()
 _default_repo = DirectoryRepository()
+_default_timetable_repo = TimetableRepository()
 
 
 def get_directory_repo(request: Request) -> DirectoryRepository:
     return getattr(request.app.state, "directory_repo", _default_repo)
+
+
+def get_timetable_repo(request: Request) -> TimetableRepository:
+    return getattr(request.app.state, "timetable_repo", _default_timetable_repo)
 
 
 @router.get(
@@ -67,10 +75,15 @@ async def list_teachers(
     designation: str | None = Query(default=None, max_length=200),
     subject: str | None = Query(default=None, max_length=200),
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=20, ge=1, le=100),
+    page_size: int = Query(default=20, ge=1, le=20),
     db: DatabaseManager = Depends(get_db_manager),
     repo: DirectoryRepository = Depends(get_directory_repo),
 ) -> PublicTeacherDirectoryPage:
+    if q is not None and 0 < len(q.strip()) < 2:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Search query must contain at least 2 characters.",
+        )
     async with db.directory_transaction() as conn:
         return await repo.search_teachers(
             conn,
@@ -98,3 +111,24 @@ async def get_teacher(
 ) -> PublicTeacherDirectoryItem:
     async with db.directory_transaction() as conn:
         return await repo.get_teacher_by_id(conn, teacher_id=teacher_id)
+
+
+@router.get(
+    "/teachers/{teacher_id}/timetable",
+    response_model=PublicTeacherTimetableOut,
+    tags=["Teachers"],
+    summary="Get a teacher's published weekly timetable (public allowlist incl. building & room)",
+    dependencies=[Depends(enforce_directory_rate_limit)],
+)
+async def get_teacher_timetable(
+    teacher_id: UUID,
+    response: Response,
+    week_date: date | None = Query(default=None),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: TimetableRepository = Depends(get_timetable_repo),
+) -> PublicTeacherTimetableOut:
+    response.headers["Cache-Control"] = "no-store"
+    async with db.directory_transaction() as conn:
+        return await repo.get_public_teacher_timetable(
+            conn, teacher_id=teacher_id, week_date=week_date
+        )

@@ -13,11 +13,28 @@ export interface APIErrorResponse {
   details?: Record<string, unknown> | Array<Record<string, unknown>> | null;
 }
 
+export type DayOfWeek = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+export type TimetableEntryType =
+  | "lecture"
+  | "lab"
+  | "tutorial"
+  | "office_hour"
+  | "free_period"
+  | "break"
+  | "other";
+export type TimetableExceptionType =
+  | "holiday"
+  | "cancelled"
+  | "substitution"
+  | "rescheduled";
+
 export interface CampusPublic {
   id: string;
   name: string;
   slug: string;
   timezone: string;
+  teacher_invites_only?: boolean;
+  operating_days?: DayOfWeek[];
 }
 
 export interface TaxonomyItemPublic {
@@ -86,6 +103,8 @@ export interface MeResponse {
   display_name: string;
   account_status: "active" | "suspended" | "closed";
   email_verified: boolean;
+  mfa_verified?: boolean;
+  aal?: string | null;
   roles: RoleAssignment[];
   teacher_profile_id: string | null;
   latest_registration: RegistrationApplication | null;
@@ -117,6 +136,7 @@ export interface RevisionSnapshot {
     | "cancelled";
   base_published_revision_id: string | null;
   changed_sensitive_fields: string[];
+  request_version?: number;
   full_name: string;
   educational_qualifications: string | null;
   biography: string | null;
@@ -152,6 +172,7 @@ export interface RoomOption {
   room_code: string;
   floor_label: string | null;
   public_label: string | null;
+  room_type?: "classroom" | "lab" | "office" | "other";
   is_active: boolean;
 }
 
@@ -254,6 +275,7 @@ export interface AdminSensitiveReviewQueueItem {
   profile_owner_user_id: string;
   campus_id: string;
   changed_sensitive_fields: string[];
+  request_version?: number;
   current_full_name: string;
   requested_full_name: string;
   current_educational_qualifications: string | null;
@@ -322,4 +344,183 @@ export interface AdminAuditEvent {
 export interface AdminAuditEventPage {
   items: AdminAuditEvent[];
   pagination: PaginationMetadata;
+}
+
+export interface TeacherInvitation {
+  id: string;
+  campus_id: string;
+  invited_email: string;
+  invited_full_name: string | null;
+  status: "pending" | "accepted" | "revoked" | "expired";
+  notes: string | null;
+  invited_by: string;
+  accepted_user_id: string | null;
+  accepted_application_id: string | null;
+  expires_at: string;
+  accepted_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export interface TeacherInvitationCreateResponse {
+  invitation: TeacherInvitation;
+  invite_token: string;
+}
+
+export interface TeacherInvitationVerify {
+  id: string;
+  campus_id: string;
+  campus_name: string;
+  campus_slug: string;
+  invited_email: string;
+  invited_full_name: string | null;
+  status: "pending" | "accepted" | "revoked" | "expired";
+  expires_at: string;
+}
+
+export interface BuildingOption {
+  id: string;
+  name: string;
+  code: string | null;
+  is_active: boolean;
+}
+
+export interface PublicTimetableException {
+  exception_id: string;
+  entry_id: string;
+  exception_date: string;
+  exception_type: TimetableExceptionType;
+  replacement_building_name: string | null;
+  replacement_building_code: string | null;
+  replacement_room_code: string | null;
+  replacement_room_public_label: string | null;
+  replacement_start_time: string | null;
+  replacement_end_time: string | null;
+  public_note: string | null;
+}
+
+export interface PublicTimetableSlot {
+  entry_id: string;
+  day_of_week: DayOfWeek;
+  start_time: string;
+  end_time: string;
+  entry_type: TimetableEntryType;
+  subject_name: string | null;
+  class_course: string | null;
+  class_section: string | null;
+  building_name: string | null;
+  building_code: string | null;
+  room_code: string | null;
+  room_public_label: string | null;
+  room_type: "classroom" | "lab" | "office" | "other" | null;
+  effective_from: string | null;
+  effective_until: string | null;
+  needs_location_review: boolean;
+  exceptions: PublicTimetableException[];
+  updated_at: string;
+}
+
+export interface PublicTeacherTimetable {
+  teacher_id: string;
+  teacher_full_name: string;
+  campus_id: string;
+  campus_slug: string;
+  campus_name: string;
+  campus_timezone: string;
+  operating_days: DayOfWeek[];
+  timetable_version: number;
+  last_updated_at: string | null;
+  has_published_timetable: boolean;
+  slots: PublicTimetableSlot[];
+}
+
+export interface TimetableConflictWarning {
+  entry_id: string;
+  day_of_week: DayOfWeek;
+  start_time: string;
+  end_time: string;
+  building_name: string;
+  room_code: string;
+  other_teacher_name: string;
+  other_entry_id: string;
+  message: string;
+}
+
+export interface TeacherTimetableEntry {
+  id: string;
+  profile_id: string;
+  campus_id: string;
+  day_of_week: DayOfWeek;
+  start_time: string;
+  end_time: string;
+  entry_type: TimetableEntryType;
+  subject_id: string | null;
+  subject_name: string | null;
+  subject_label: string | null;
+  class_course: string | null;
+  class_section: string | null;
+  building_id: string | null;
+  building_name: string | null;
+  building_code: string | null;
+  room_id: string | null;
+  room_code: string | null;
+  room_public_label: string | null;
+  room_type: "classroom" | "lab" | "office" | "other" | null;
+  effective_from: string | null;
+  effective_until: string | null;
+  status: "draft" | "published";
+  needs_location_review: boolean;
+  internal_notes: string | null;
+  entry_version: number;
+  exceptions: PublicTimetableException[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TimetableAuditEvent {
+  id: string;
+  actor_user_id: string;
+  timetable_entry_id: string | null;
+  action: string;
+  timetable_version: number;
+  before_data: Record<string, unknown> | null;
+  after_data: Record<string, unknown> | null;
+  occurred_at: string;
+}
+
+export interface TeacherTimetablePortal {
+  profile_id: string;
+  campus_id: string;
+  campus_name: string;
+  campus_timezone: string;
+  operating_days: DayOfWeek[];
+  timetable_version: number;
+  last_updated_at: string | null;
+  entries: TeacherTimetableEntry[];
+  room_conflicts: TimetableConflictWarning[];
+  available_buildings: BuildingOption[];
+  available_rooms: RoomOption[];
+  available_subjects: TaxonomyItemPublic[];
+  audit_history: TimetableAuditEvent[];
+}
+
+export interface AdminTeacherTimetableSummary {
+  profile_id: string;
+  teacher_full_name: string;
+  publication_state: string;
+  timetable_version: number;
+  last_updated_at: string | null;
+  published_count: number;
+  draft_count: number;
+  needs_location_review_count: number;
+  slots: TeacherTimetableEntry[];
+}
+
+export interface AdminTimetableOverview {
+  campus_id: string;
+  campus_name: string;
+  campus_timezone: string;
+  operating_days: DayOfWeek[];
+  teacher_timetables: AdminTeacherTimetableSummary[];
+  room_conflicts: TimetableConflictWarning[];
 }

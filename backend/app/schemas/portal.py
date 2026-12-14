@@ -47,6 +47,7 @@ class RegistrationApplicationCreate(BaseModel):
     initial_full_name: str = Field(min_length=1, max_length=200)
     initial_educational_qualifications: str = Field(min_length=1, max_length=10_000)
     supersedes_application_id: UUID | None = None
+    invite_token: str | None = Field(default=None, min_length=16, max_length=256)
 
     @field_validator("initial_full_name", "initial_educational_qualifications")
     @classmethod
@@ -63,6 +64,8 @@ class MeResponse(BaseModel):
     display_name: str
     account_status: Literal["active", "suspended", "closed"]
     email_verified: bool
+    mfa_verified: bool = False
+    aal: str | None = None
     roles: list[RoleAssignmentOut] = Field(default_factory=list)
     teacher_profile_id: UUID | None = None
     latest_registration: RegistrationApplicationOut | None = None
@@ -106,6 +109,7 @@ class RevisionSnapshotOut(BaseModel):
     ]
     base_published_revision_id: UUID | None = None
     changed_sensitive_fields: list[str] = Field(default_factory=list)
+    request_version: int = 1
     full_name: str
     educational_qualifications: str | None = None
     biography: str | None = None
@@ -156,6 +160,7 @@ class RoomOptionOut(BaseModel):
     room_code: str
     floor_label: str | None = None
     public_label: str | None = None
+    room_type: Literal["classroom", "lab", "office", "other"] = "classroom"
     is_active: bool
 
 
@@ -367,6 +372,7 @@ class AdminSensitiveReviewQueueItem(BaseModel):
     profile_owner_user_id: UUID
     campus_id: UUID
     changed_sensitive_fields: list[str]
+    request_version: int = 1
     current_full_name: str
     requested_full_name: str
     current_educational_qualifications: str | None = None
@@ -380,6 +386,7 @@ class AdminProfileReviewDecisionRequest(BaseModel):
     decision: Literal["approved", "rejected", "changes_requested"]
     teacher_message: str | None = Field(default=None, max_length=2000)
     internal_notes: str | None = Field(default=None, max_length=4000)
+    expected_request_version: int | None = Field(default=None, ge=1)
 
 
 class AdminTeacherProfileSummary(BaseModel):
@@ -469,6 +476,15 @@ class BuildingCreateRequest(BaseModel):
     longitude: float | None = Field(default=None, ge=-180, le=180)
 
 
+class BuildingUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    code: str | None = Field(default=None, min_length=1, max_length=50)
+    address: str | None = Field(default=None, max_length=500)
+    is_active: bool | None = None
+
+
 class RoomCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -476,6 +492,17 @@ class RoomCreateRequest(BaseModel):
     room_code: str = Field(min_length=1, max_length=50)
     floor_label: str | None = Field(default=None, max_length=100)
     public_label: str | None = Field(default=None, max_length=100)
+    room_type: Literal["classroom", "lab", "office", "other"] = "classroom"
+
+
+class RoomUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    room_code: str | None = Field(default=None, min_length=1, max_length=50)
+    floor_label: str | None = Field(default=None, max_length=100)
+    public_label: str | None = Field(default=None, max_length=100)
+    room_type: Literal["classroom", "lab", "office", "other"] | None = None
+    is_active: bool | None = None
 
 
 class AdminAuditEventOut(BaseModel):
@@ -499,3 +526,59 @@ class AdminAuditEventPage(BaseModel):
 
     items: list[AdminAuditEventOut]
     pagination: PaginationMetadata
+
+
+class TeacherInvitationCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    invited_email: str = Field(min_length=5, max_length=320)
+    invited_full_name: str | None = Field(default=None, min_length=1, max_length=200)
+    expires_in_days: int = Field(default=7, ge=1, le=30)
+    notes: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("invited_email")
+    @classmethod
+    def validate_invited_email(cls, value: str) -> str:
+        normalized = value.strip().lower()
+        local, sep, domain = normalized.partition("@")
+        if not sep or not local or "." not in domain or any(ch.isspace() for ch in normalized):
+            raise ValueError("Enter a valid institutional email address")
+        return normalized
+
+
+class TeacherInvitationOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    campus_id: UUID
+    invited_email: str
+    invited_full_name: str | None = None
+    status: Literal["pending", "accepted", "revoked", "expired"]
+    notes: str | None = None
+    invited_by: UUID
+    accepted_user_id: UUID | None = None
+    accepted_application_id: UUID | None = None
+    expires_at: datetime
+    accepted_at: datetime | None = None
+    revoked_at: datetime | None = None
+    created_at: datetime
+
+
+class TeacherInvitationCreateResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    invitation: TeacherInvitationOut
+    invite_token: str
+
+
+class TeacherInvitationVerifyOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    campus_id: UUID
+    campus_name: str
+    campus_slug: str
+    invited_email: str
+    invited_full_name: str | None = None
+    status: Literal["pending", "accepted", "revoked", "expired"]
+    expires_at: datetime

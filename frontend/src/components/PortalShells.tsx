@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Calendar,
   ClipboardCheck,
   FileDiff,
   FlaskConical,
@@ -132,6 +133,11 @@ export function TeacherPortalShell({
       icon: <UserCog className="h-4 w-4" />,
     },
     {
+      href: "/teacher/timetable",
+      label: "Timetable",
+      icon: <Calendar className="h-4 w-4" />,
+    },
+    {
       href: "/teacher/changes",
       label: "Sensitive Changes",
       icon: <FileDiff className="h-4 w-4" />,
@@ -249,6 +255,11 @@ export function AdminPortalShell({
       href: "/admin/teachers",
       label: "Teachers & Taxonomy",
       icon: <Users className="h-4 w-4" />,
+    },
+    {
+      href: "/admin/timetables",
+      label: "Timetables",
+      icon: <Calendar className="h-4 w-4" />,
     },
     {
       href: "/admin/closures",

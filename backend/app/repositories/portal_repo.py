@@ -1,5 +1,7 @@
 """Repository for authenticated user context, teacher registration, and teacher portal."""
 
+import hashlib
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -29,6 +31,7 @@ from app.schemas.portal import (
     RoomOptionOut,
     SensitiveChangeRequestUpsert,
     SubjectLinkOut,
+    TeacherInvitationVerifyOut,
     TeacherPortalStateOut,
 )
 from app.utils.notifications import record_notification
@@ -120,10 +123,26 @@ class PortalRepository:
             display_name=user_row["display_name"],
             account_status=user_row["account_status"],
             email_verified=actor.email_verified,
+            mfa_verified=actor.mfa_verified,
+            aal=actor.aal,
             roles=roles,
             teacher_profile_id=teacher_profile_id,
             latest_registration=latest_reg,
         )
+
+    async def _assert_active_user(
+        self, conn: AsyncDBConnection, actor: AuthenticatedActor
+    ) -> None:
+        cur = await conn.execute(
+            "SELECT account_status FROM campus_private.app_users WHERE id = %s",
+            (actor.user_id,),
+        )
+        row = await cur.fetchone()
+        if row and row["account_status"] != "active":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This account is suspended or closed.",
+            )
 
     async def update_display_name(
         self,
@@ -239,11 +258,38 @@ class PortalRepository:
             for row in await cur.fetchall()
         ]
 
+    async def verify_teacher_invitation(
+        self, conn: AsyncDBConnection, raw_token: str
+    ) -> TeacherInvitationVerifyOut:
+        cleaned = raw_token.strip()
+        if len(cleaned) < 16 or len(cleaned) > 256:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Teacher invitation not found.",
+            )
+        token_hash = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()
+        cur = await conn.execute(
+            """
+            SELECT id, campus_id, campus_name, campus_slug, invited_email,
+                   invited_full_name, status, expires_at
+              FROM campus_private.verify_teacher_invitation(%s)
+            """,
+            (token_hash,),
+        )
+        row = await cur.fetchone()
+        if not row:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Teacher invitation not found or campus inactive.",
+            )
+        return TeacherInvitationVerifyOut.model_validate(row)
+
     async def submit_registration(
         self,
         conn: AsyncDBConnection,
         actor: AuthenticatedActor,
         payload: RegistrationApplicationCreate,
+        request_id: UUID | None = None,
     ) -> RegistrationApplicationOut:
         if not actor.email_verified:
             raise HTTPException(
@@ -255,7 +301,7 @@ class PortalRepository:
 
         campus_cur = await conn.execute(
             """
-            SELECT id, name
+            SELECT id, name, teacher_invites_only
               FROM campus_private.campuses
              WHERE id = %s AND is_active = true
             """,
@@ -266,6 +312,43 @@ class PortalRepository:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Active campus not found.",
+            )
+
+        invite_token_hash: str | None = None
+        if payload.invite_token:
+            invite = await self.verify_teacher_invitation(conn, payload.invite_token)
+            if invite.campus_id != payload.campus_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="This invitation belongs to a different campus.",
+                )
+            if invite.status == "revoked":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="This teacher invitation has been revoked by an administrator.",
+                )
+            if invite.status == "expired":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="This teacher invitation has expired. Ask your campus administrator for a new invite.",
+                )
+            if invite.status == "accepted":
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This teacher invitation has already been claimed.",
+                )
+            if not actor.email or actor.email.strip().lower() != invite.invited_email.strip().lower():
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"Sign in with the invited email ({invite.invited_email}) to use this invitation.",
+                )
+            invite_token_hash = hashlib.sha256(
+                payload.invite_token.strip().encode("utf-8")
+            ).hexdigest()
+        elif campus_row.get("teacher_invites_only", True):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="An administrator invitation is required to apply as a teacher for this campus.",
             )
 
         existing_profile = await conn.execute(
@@ -305,10 +388,45 @@ class PortalRepository:
                 ),
             )
             row = await cur.fetchone()
+            assert row is not None
+            if invite_token_hash is not None:
+                consume_cur = await conn.execute(
+                    """
+                    SELECT campus_private.consume_teacher_invitation(
+                      %s, %s, %s, %s, %s
+                    ) AS invitation_id
+                    """,
+                    (
+                        invite_token_hash,
+                        payload.campus_id,
+                        actor.user_id,
+                        actor.email,
+                        row["id"],
+                    ),
+                )
+                consumed = await consume_cur.fetchone()
+                invitation_id = consumed["invitation_id"] if consumed else None
+                await conn.execute(
+                    """
+                    INSERT INTO campus_private.admin_audit_events (
+                      actor_user_id, campus_id, action, entity_type, entity_id,
+                      request_id, after_data
+                    ) VALUES (
+                      %s, %s, 'teacher_invitation_accepted', 'teacher_invitation',
+                      %s, %s, %s::jsonb
+                    )
+                    """,
+                    (
+                        actor.user_id,
+                        payload.campus_id,
+                        invitation_id,
+                        request_id or uuid4(),
+                        json.dumps({"application_id": str(row["id"])}),
+                    ),
+                )
         except pg8000.dbapi.Error as exc:
             raise translate_pg_error(exc) from exc
 
-        assert row is not None
         row_dict = dict(row)
         row_dict["campus_name"] = campus_row["name"]
         return RegistrationApplicationOut.model_validate(row_dict)
@@ -320,7 +438,7 @@ class PortalRepository:
             """
             SELECT id, profile_id, campus_id, revision_no, revision_kind,
                    review_status, base_published_revision_id,
-                   changed_sensitive_fields, full_name, educational_qualifications,
+                   changed_sensitive_fields, request_version, full_name, educational_qualifications,
                    biography, employment_information, teaching_interests,
                    profile_photo_object_key, office_room_id, department_id,
                    designation_id, submitted_at, created_at
@@ -351,6 +469,7 @@ class PortalRepository:
     async def get_teacher_portal_state(
         self, conn: AsyncDBConnection, actor: AuthenticatedActor
     ) -> TeacherPortalStateOut:
+        await self._assert_active_user(conn, actor)
         profile_cur = await conn.execute(
             """
             SELECT p.id AS profile_id, p.campus_id, c.name AS campus_name,
@@ -464,7 +583,7 @@ class PortalRepository:
         rooms_cur = await conn.execute(
             """
             SELECT r.id, r.building_id, b.name AS building_name,
-                   r.room_code, r.floor_label, r.public_label, r.is_active
+                   r.room_code, r.floor_label, r.public_label, r.room_type, r.is_active
               FROM campus_private.rooms AS r
               JOIN campus_private.buildings AS b ON b.id = r.building_id
              WHERE r.campus_id = %s
@@ -502,6 +621,7 @@ class PortalRepository:
         actor: AuthenticatedActor,
         payload: DirectPublicationRequest,
     ) -> TeacherPortalStateOut:
+        await self._assert_active_user(conn, actor)
         try:
             profile_cur = await conn.execute(
                 """
@@ -630,6 +750,7 @@ class PortalRepository:
         actor: AuthenticatedActor,
         target_state: str,
     ) -> TeacherPortalStateOut:
+        await self._assert_active_user(conn, actor)
         try:
             profile_cur = await conn.execute(
                 """
@@ -893,6 +1014,7 @@ class PortalRepository:
         actor: AuthenticatedActor,
         payload: PrivateContactUpdate,
     ) -> PrivateContactOut:
+        await self._assert_active_user(conn, actor)
         try:
             profile_cur = await conn.execute(
                 """
@@ -939,6 +1061,7 @@ class PortalRepository:
         actor: AuthenticatedActor,
         payload: PerFieldSensitiveRequestUpsert,
     ) -> TeacherPortalStateOut:
+        await self._assert_active_user(conn, actor)
         try:
             profile_cur = await conn.execute(
                 """
@@ -1023,9 +1146,11 @@ class PortalRepository:
                            full_name = %s,
                            educational_qualifications = %s,
                            review_status = %s,
+                           request_version = request_version + 1,
                            submitted_by = CASE WHEN %s THEN %s ELSE NULL END,
                            submitted_at = CASE WHEN %s THEN now() ELSE NULL END
                      WHERE id = %s
+                       AND review_status IN ('draft', 'pending_review')
                     """,
                     (
                         payload.base_published_revision_id,
@@ -1110,6 +1235,7 @@ class PortalRepository:
         actor: AuthenticatedActor,
         revision_id: UUID,
     ) -> TeacherPortalStateOut:
+        await self._assert_active_user(conn, actor)
         try:
             cur = await conn.execute(
                 """
@@ -1189,6 +1315,7 @@ class PortalRepository:
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Verified email confirmation is required to request account closure.",
             )
+        await self._assert_active_user(conn, actor)
 
         profile_cur = await conn.execute(
             """

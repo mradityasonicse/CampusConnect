@@ -5,9 +5,11 @@ import type {
   AdminSensitiveReviewQueueItem,
   AdminTaxonomyBundle,
   AdminTeacherProfileSummary,
+  AdminTimetableOverview,
   BuildingAdmin,
   CampusPublic,
   ClosureRequest,
+  DayOfWeek,
   MeResponse,
   NotificationEvent,
   OwnerOverview,
@@ -16,10 +18,17 @@ import type {
   PublicTaxonomyCatalog,
   PublicTeacherDirectoryItem,
   PublicTeacherDirectoryPage,
+  PublicTeacherTimetable,
   RegistrationApplication,
   RoomOption,
   TaxonomyItemAdmin,
+  TeacherInvitation,
+  TeacherInvitationCreateResponse,
+  TeacherInvitationVerify,
   TeacherPortalState,
+  TeacherTimetablePortal,
+  TimetableEntryType,
+  TimetableExceptionType,
 } from "./types";
 
 const API_BASE_URL = (
@@ -136,6 +145,23 @@ export const api = {
           `/teachers/${encodeURIComponent(teacherId)}`
         ),
 
+  getTeacherTimetable: (teacherId: string, weekDate?: string) => {
+    if (isSamplePreviewActive()) {
+      return previewApi.getTeacherTimetable(teacherId);
+    }
+    const qs = weekDate ? `?week_date=${encodeURIComponent(weekDate)}` : "";
+    return apiFetch<PublicTeacherTimetable>(
+      `/teachers/${encodeURIComponent(teacherId)}/timetable${qs}`
+    );
+  },
+
+  verifyTeacherInvitation: (token: string) =>
+    isSamplePreviewActive()
+      ? previewApi.verifyTeacherInvitation(token)
+      : apiFetch<TeacherInvitationVerify>(
+          `/teacher-invitations/verify?token=${encodeURIComponent(token)}`
+        ),
+
   // Authenticated account & registration
   getMe: (token: string) =>
     isSamplePreviewActive()
@@ -170,6 +196,7 @@ export const api = {
       initial_full_name: string;
       initial_educational_qualifications: string;
       supersedes_application_id?: string | null;
+      invite_token?: string | null;
     }
   ) =>
     apiFetch<RegistrationApplication>("/teacher-registrations", {
@@ -300,6 +327,7 @@ export const api = {
       decision: "approved" | "rejected" | "changes_requested";
       teacher_message?: string | null;
       internal_notes?: string | null;
+      expected_request_version?: number | null;
     }
   ) =>
     isSamplePreviewActive()
@@ -435,16 +463,103 @@ export const api = {
           { method: "POST", token, body }
         ),
 
+  updateBuilding: (
+    token: string,
+    campusId: string,
+    buildingId: string,
+    body: { is_active?: boolean; name?: string; code?: string | null }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.updateBuilding(buildingId, body)
+      : apiFetch<BuildingAdmin>(
+          `/admin/campuses/${encodeURIComponent(campusId)}/buildings/${encodeURIComponent(
+            buildingId
+          )}`,
+          { method: "PATCH", token, body }
+        ),
+
   createRoom: (
     token: string,
     campusId: string,
-    body: { building_id: string; room_code: string; floor_label?: string | null }
+    body: {
+      building_id: string;
+      room_code: string;
+      floor_label?: string | null;
+      public_label?: string | null;
+      room_type?: "classroom" | "lab" | "office" | "other";
+    }
   ) =>
     isSamplePreviewActive()
       ? previewApi.createRoom(body)
       : apiFetch<RoomOption>(
           `/admin/campuses/${encodeURIComponent(campusId)}/rooms`,
           { method: "POST", token, body }
+        ),
+
+  updateRoom: (
+    token: string,
+    campusId: string,
+    roomId: string,
+    body: {
+      is_active?: boolean;
+      room_type?: "classroom" | "lab" | "office" | "other";
+      public_label?: string | null;
+    }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.updateRoom(roomId, body)
+      : apiFetch<RoomOption>(
+          `/admin/campuses/${encodeURIComponent(campusId)}/rooms/${encodeURIComponent(
+            roomId
+          )}`,
+          { method: "PATCH", token, body }
+        ),
+
+  listTeacherInvitations: (token: string, campusId: string) =>
+    isSamplePreviewActive()
+      ? previewApi.listTeacherInvitations()
+      : apiFetch<TeacherInvitation[]>(
+          `/admin/campuses/${encodeURIComponent(campusId)}/invitations`,
+          { token }
+        ),
+
+  createTeacherInvitation: (
+    token: string,
+    campusId: string,
+    body: {
+      invited_email: string;
+      invited_full_name?: string | null;
+      expires_in_days?: number;
+      notes?: string | null;
+    }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.createTeacherInvitation(body)
+      : apiFetch<TeacherInvitationCreateResponse>(
+          `/admin/campuses/${encodeURIComponent(campusId)}/invitations`,
+          { method: "POST", token, body }
+        ),
+
+  revokeTeacherInvitation: (
+    token: string,
+    campusId: string,
+    invitationId: string
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.revokeTeacherInvitation(invitationId)
+      : apiFetch<TeacherInvitation>(
+          `/admin/campuses/${encodeURIComponent(campusId)}/invitations/${encodeURIComponent(
+            invitationId
+          )}/revoke`,
+          { method: "POST", token }
+        ),
+
+  getAdminTimetables: (token: string, campusId: string) =>
+    isSamplePreviewActive()
+      ? previewApi.getAdminTimetables()
+      : apiFetch<AdminTimetableOverview>(
+          `/admin/campuses/${encodeURIComponent(campusId)}/timetables`,
+          { token }
         ),
 
   listAuditEvents: (token: string, campusId: string, page = 1, pageSize = 25) =>
@@ -591,5 +706,109 @@ export const api = {
       : apiFetch<OwnerOverview>(
           `/owner/proposals/${encodeURIComponent(proposalId)}/vote`,
           { method: "POST", token, body }
+        ),
+
+  // Teacher Timetable Editor
+  getMyTimetable: (token: string) =>
+    isSamplePreviewActive()
+      ? previewApi.getMyTimetable()
+      : apiFetch<TeacherTimetablePortal>("/teacher/timetable", { token }),
+
+  createTimetableEntry: (
+    token: string,
+    body: {
+      day_of_week: DayOfWeek;
+      start_time: string;
+      end_time: string;
+      entry_type: TimetableEntryType;
+      subject_id?: string | null;
+      subject_label?: string | null;
+      class_course?: string | null;
+      class_section?: string | null;
+      building_id?: string | null;
+      room_id?: string | null;
+      effective_from?: string | null;
+      effective_until?: string | null;
+      status: "draft" | "published";
+      internal_notes?: string | null;
+    }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.createTimetableEntry(body)
+      : apiFetch<TeacherTimetablePortal>("/teacher/timetable/entries", {
+          method: "POST",
+          token,
+          body,
+        }),
+
+  updateTimetableEntry: (
+    token: string,
+    entryId: string,
+    body: {
+      day_of_week: DayOfWeek;
+      start_time: string;
+      end_time: string;
+      entry_type: TimetableEntryType;
+      subject_id?: string | null;
+      subject_label?: string | null;
+      class_course?: string | null;
+      class_section?: string | null;
+      building_id?: string | null;
+      room_id?: string | null;
+      effective_from?: string | null;
+      effective_until?: string | null;
+      status: "draft" | "published";
+      internal_notes?: string | null;
+    }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.updateTimetableEntry(entryId, body)
+      : apiFetch<TeacherTimetablePortal>(
+          `/teacher/timetable/entries/${encodeURIComponent(entryId)}`,
+          { method: "PUT", token, body }
+        ),
+
+  deleteTimetableEntry: (token: string, entryId: string) =>
+    isSamplePreviewActive()
+      ? previewApi.deleteTimetableEntry(entryId)
+      : apiFetch<TeacherTimetablePortal>(
+          `/teacher/timetable/entries/${encodeURIComponent(entryId)}`,
+          { method: "DELETE", token }
+        ),
+
+  publishTeacherTimetable: (token: string) =>
+    isSamplePreviewActive()
+      ? previewApi.publishTeacherTimetable()
+      : apiFetch<TeacherTimetablePortal>("/teacher/timetable/publish", {
+          method: "POST",
+          token,
+        }),
+
+  createTimetableException: (
+    token: string,
+    entryId: string,
+    body: {
+      exception_date: string;
+      exception_type: TimetableExceptionType;
+      replacement_building_id?: string | null;
+      replacement_room_id?: string | null;
+      replacement_start_time?: string | null;
+      replacement_end_time?: string | null;
+      public_note?: string | null;
+    }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.createTimetableException(entryId, body)
+      : apiFetch<TeacherTimetablePortal>(
+          `/teacher/timetable/entries/${encodeURIComponent(entryId)}/exceptions`,
+          { method: "POST", token, body }
+        ),
+
+  deleteTimetableException: (token: string, exceptionId: string) =>
+    isSamplePreviewActive()
+      ? previewApi.deleteTimetableException(exceptionId)
+      : apiFetch<TeacherTimetablePortal>(
+          `/teacher/timetable/exceptions/${encodeURIComponent(exceptionId)}`,
+          { method: "DELETE", token }
         ),
 };

@@ -7,6 +7,7 @@ from uuid import UUID
 import pg8000.dbapi
 from fastapi import HTTPException, status
 
+from app.core.config import settings
 from app.core.db import AsyncDBConnection
 from app.core.security import AuthenticatedActor
 from app.schemas.portal import (
@@ -26,8 +27,13 @@ class OwnerGovernanceRepository:
     """Three-owner voting and campus-administrator appointment/revocation repository."""
 
     async def _require_active_owner(
-        self, conn: AsyncDBConnection, *, actor_id: UUID
+        self, conn: AsyncDBConnection, *, actor_id: UUID, mfa_verified: bool = True
     ) -> dict[str, object]:
+        if settings.REQUIRE_PRIVILEGED_MFA and not mfa_verified:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="MFA verification (AAL2) is required for Project Owner governance actions.",
+            )
         cur = await conn.execute(
             """
             SELECT po.id, po.user_id, po.display_name, po.mfa_verified_at, po.status
@@ -51,7 +57,9 @@ class OwnerGovernanceRepository:
     async def get_overview(
         self, conn: AsyncDBConnection, *, actor: AuthenticatedActor
     ) -> OwnerOverviewOut:
-        await self._require_active_owner(conn, actor_id=actor.user_id)
+        await self._require_active_owner(
+            conn, actor_id=actor.user_id, mfa_verified=actor.mfa_verified
+        )
 
         owners_cur = await conn.execute(
             """
@@ -120,7 +128,9 @@ class OwnerGovernanceRepository:
         payload: OwnerProposalCreate,
         request_id: UUID,
     ) -> OwnerOverviewOut:
-        owner = await self._require_active_owner(conn, actor_id=actor.user_id)
+        owner = await self._require_active_owner(
+            conn, actor_id=actor.user_id, mfa_verified=actor.mfa_verified
+        )
 
         if payload.proposal_type in {"appoint_campus_admin", "revoke_campus_admin"} and not payload.campus_id:
             raise HTTPException(
@@ -186,7 +196,9 @@ class OwnerGovernanceRepository:
         payload: OwnerVoteRequest,
         request_id: UUID,
     ) -> OwnerOverviewOut:
-        owner = await self._require_active_owner(conn, actor_id=actor.user_id)
+        owner = await self._require_active_owner(
+            conn, actor_id=actor.user_id, mfa_verified=actor.mfa_verified
+        )
 
         try:
             prop_cur = await conn.execute(
