@@ -2,8 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const BACKGROUND_VIDEO_URL =
-  "https://www.shutterstock.com/shutterstock/videos/3885537283/preview/stock-footage-dynamic-red-and-white-star-vortex-a-shimmering-spiral-motion-graphic-loop-a-high-energy-design.webm";
+const BACKGROUND_VIDEO_URL = "/ocean-waves-bg.mp4";
 
 export function VideoBackground() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -42,11 +41,11 @@ export function VideoBackground() {
         muted
         playsInline
         preload="auto"
-        className="h-full w-full object-cover opacity-55"
+        className="h-full w-full object-cover opacity-50"
       >
-        <source src={BACKGROUND_VIDEO_URL} type="video/webm" />
+        <source src={BACKGROUND_VIDEO_URL} type="video/mp4" />
       </video>
-      <div className="absolute inset-0 bg-[#FAFAF8]/45" />
+      <div className="absolute inset-0 bg-[#FAFAF8]/60" />
     </div>
   );
 }
