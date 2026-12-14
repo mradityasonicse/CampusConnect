@@ -181,16 +181,6 @@ class AdminRepository:
             resulting_revision_id: UUID | None = None
 
             if payload.decision == "approved":
-                await conn.execute(
-                    """
-                    UPDATE campus_private.teacher_registration_applications
-                       SET status = 'approved',
-                           updated_at = now()
-                     WHERE id = %s
-                    """,
-                    (application_id,),
-                )
-
                 profile_cur = await conn.execute(
                     """
                     INSERT INTO campus_private.teacher_profiles (
@@ -240,31 +230,8 @@ class AdminRepository:
                     """,
                     (resulting_revision_id, resulting_profile_id),
                 )
-
-                await conn.execute(
-                    """
-                    INSERT INTO campus_private.user_role_assignments (
-                      user_id, role_key, campus_id, assigned_by, assignment_reason
-                    ) VALUES (
-                      %s, 'teacher', %s, %s, 'Approved teacher registration application'
-                    )
-                    ON CONFLICT (user_id, role_key, campus_id)
-                      WHERE revoked_at IS NULL AND campus_id IS NOT NULL
-                    DO NOTHING
-                    """,
-                    (application["user_id"], campus_id, actor.user_id),
-                )
                 audit_action = "teacher_registration_approved"
             else:
-                await conn.execute(
-                    """
-                    UPDATE campus_private.teacher_registration_applications
-                       SET status = 'rejected',
-                           updated_at = now()
-                     WHERE id = %s
-                    """,
-                    (application_id,),
-                )
                 audit_action = "teacher_registration_rejected"
 
             await conn.execute(
@@ -319,6 +286,31 @@ class AdminRepository:
                     resulting_revision_id,
                 ),
             )
+
+            await conn.execute(
+                """
+                UPDATE campus_private.teacher_registration_applications
+                   SET status = %s,
+                       updated_at = now()
+                 WHERE id = %s
+                """,
+                (payload.decision, application_id),
+            )
+
+            if payload.decision == "approved":
+                await conn.execute(
+                    """
+                    INSERT INTO campus_private.user_role_assignments (
+                      user_id, role_key, campus_id, assigned_by, assignment_reason
+                    ) VALUES (
+                      %s, 'teacher', %s, %s, 'Approved teacher registration application'
+                    )
+                    ON CONFLICT (user_id, role_key, campus_id)
+                      WHERE revoked_at IS NULL AND campus_id IS NOT NULL
+                    DO NOTHING
+                    """,
+                    (application["user_id"], campus_id, actor.user_id),
+                )
             await record_notification(
                 conn,
                 recipient_user_id=application["user_id"],
@@ -592,15 +584,6 @@ class AdminRepository:
                     (next_rev_no, merged_rev_id, req_rev["profile_id"]),
                 )
 
-            await conn.execute(
-                """
-                UPDATE campus_private.teacher_profile_revisions
-                   SET review_status = %s
-                 WHERE id = %s
-                """,
-                (payload.decision, revision_id),
-            )
-
             audit_action = {
                 "approved": "profile_review_approved",
                 "rejected": "profile_review_rejected",
@@ -656,6 +639,15 @@ class AdminRepository:
                     request_id,
                     merged_rev_id,
                 ),
+            )
+
+            await conn.execute(
+                """
+                UPDATE campus_private.teacher_profile_revisions
+                   SET review_status = %s
+                 WHERE id = %s
+                """,
+                (payload.decision, revision_id),
             )
             await record_notification(
                 conn,

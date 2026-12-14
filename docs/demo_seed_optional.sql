@@ -156,18 +156,9 @@ BEGIN
       ARRAY[]::text[], 'Dr. Aarav Mehta', 'Ph.D. in Distributed Systems, M.Tech Computer Science'
     ) RETURNING id INTO v_rev1_id;
 
-    UPDATE campus_private.teacher_registration_applications
-       SET status = 'approved', updated_at = now()
-     WHERE id = v_app_id;
-
     UPDATE campus_private.teacher_profiles
        SET publication_state = 'published', published_revision_id = v_rev1_id, updated_at = now()
      WHERE id = v_prof_id;
-
-    INSERT INTO campus_private.user_role_assignments (
-      user_id, role_key, campus_id, assigned_by, assignment_reason
-    ) VALUES (v_uid, 'teacher', v_campus_id, v_admin_user_id, 'Demo seed approval')
-    ON CONFLICT DO NOTHING;
 
     v_req_id := gen_random_uuid();
     INSERT INTO campus_private.admin_audit_events (
@@ -184,6 +175,15 @@ BEGIN
       v_app_id, v_uid, v_campus_id, v_admin_user_id,
       'approved', 'Welcome to CampusConnect.', v_req_id, v_prof_id, v_rev1_id
     );
+
+    UPDATE campus_private.teacher_registration_applications
+       SET status = 'approved', updated_at = now()
+     WHERE id = v_app_id;
+
+    INSERT INTO campus_private.user_role_assignments (
+      user_id, role_key, campus_id, assigned_by, assignment_reason
+    ) VALUES (v_uid, 'teacher', v_campus_id, v_admin_user_id, 'Demo seed approval')
+    ON CONFLICT DO NOTHING;
 
     -- Enforce deferred registration audit check before direct publication revision
     SET CONSTRAINTS ALL IMMEDIATE;
@@ -276,18 +276,9 @@ BEGIN
       ARRAY[]::text[], 'Prof. Nisha Iyer', 'Ph.D. Machine Learning, M.Sc. Applied Mathematics'
     ) RETURNING id INTO v_rev1_id;
 
-    UPDATE campus_private.teacher_registration_applications
-       SET status = 'approved', updated_at = now()
-     WHERE id = v_app_id;
-
     UPDATE campus_private.teacher_profiles
        SET publication_state = 'published', published_revision_id = v_rev1_id, updated_at = now()
      WHERE id = v_prof_id;
-
-    INSERT INTO campus_private.user_role_assignments (
-      user_id, role_key, campus_id, assigned_by, assignment_reason
-    ) VALUES (v_uid, 'teacher', v_campus_id, v_admin_user_id, 'Demo seed approval')
-    ON CONFLICT DO NOTHING;
 
     v_req_id := gen_random_uuid();
     INSERT INTO campus_private.admin_audit_events (
@@ -304,6 +295,15 @@ BEGIN
       v_app_id, v_uid, v_campus_id, v_admin_user_id,
       'approved', 'Welcome to CampusConnect.', v_req_id, v_prof_id, v_rev1_id
     );
+
+    UPDATE campus_private.teacher_registration_applications
+       SET status = 'approved', updated_at = now()
+     WHERE id = v_app_id;
+
+    INSERT INTO campus_private.user_role_assignments (
+      user_id, role_key, campus_id, assigned_by, assignment_reason
+    ) VALUES (v_uid, 'teacher', v_campus_id, v_admin_user_id, 'Demo seed approval')
+    ON CONFLICT DO NOTHING;
 
     SET CONSTRAINTS ALL IMMEDIATE;
 
@@ -377,18 +377,9 @@ BEGIN
       ARRAY[]::text[], 'Prof. Kabir Deshpande', 'MBA Operations & Analytics, B.E. Industrial Engineering'
     ) RETURNING id INTO v_rev1_id;
 
-    UPDATE campus_private.teacher_registration_applications
-       SET status = 'approved', updated_at = now()
-     WHERE id = v_app_id;
-
     UPDATE campus_private.teacher_profiles
        SET publication_state = 'published', published_revision_id = v_rev1_id, updated_at = now()
      WHERE id = v_prof_id;
-
-    INSERT INTO campus_private.user_role_assignments (
-      user_id, role_key, campus_id, assigned_by, assignment_reason
-    ) VALUES (v_uid, 'teacher', v_campus_id, v_admin_user_id, 'Demo seed approval')
-    ON CONFLICT DO NOTHING;
 
     v_req_id := gen_random_uuid();
     INSERT INTO campus_private.admin_audit_events (
@@ -405,6 +396,15 @@ BEGIN
       v_app_id, v_uid, v_campus_id, v_admin_user_id,
       'approved', 'Welcome to CampusConnect.', v_req_id, v_prof_id, v_rev1_id
     );
+
+    UPDATE campus_private.teacher_registration_applications
+       SET status = 'approved', updated_at = now()
+     WHERE id = v_app_id;
+
+    INSERT INTO campus_private.user_role_assignments (
+      user_id, role_key, campus_id, assigned_by, assignment_reason
+    ) VALUES (v_uid, 'teacher', v_campus_id, v_admin_user_id, 'Demo seed approval')
+    ON CONFLICT DO NOTHING;
 
     SET CONSTRAINTS ALL IMMEDIATE;
 
