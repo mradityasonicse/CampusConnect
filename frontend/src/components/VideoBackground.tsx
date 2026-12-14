@@ -44,11 +44,11 @@ export function VideoBackground() {
         poster="/ocean-waves-poster.jpg"
         disablePictureInPicture
         disableRemotePlayback
-        className="h-full w-full transform-gpu object-cover opacity-45 will-change-transform"
+        className="h-full w-full transform-gpu object-cover opacity-55 will-change-transform"
       >
         <source src={BACKGROUND_VIDEO_URL} type="video/mp4" />
       </video>
-      <div className="pointer-events-none absolute inset-0 bg-white/75" />
+      <div className="pointer-events-none absolute inset-0 bg-white/60" />
     </div>
   );
 }

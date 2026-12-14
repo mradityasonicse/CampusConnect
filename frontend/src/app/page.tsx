@@ -158,7 +158,7 @@ export default function HomePage() {
               <h3 className="mt-4 text-[28px] font-normal leading-tight text-white">
                 Discover faculty by department &amp; course
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-white/85">
+              <p className="mt-3 text-sm leading-relaxed text-white/95">
                 Quick department browsing, subject filters, and clean academic
                 profiles designed for students finding instructors on mobile or
                 desktop.
@@ -215,7 +215,7 @@ export default function HomePage() {
               <h3 className="mt-4 text-[28px] font-normal leading-tight text-white">
                 Manage profile &amp; sensitive requests
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-white/90">
+              <p className="mt-3 text-sm leading-relaxed text-white/95">
                 Publish direct updates to biography, subjects, and department
                 immediately, or submit Full Name &amp; Qualification changes for
                 approval.
@@ -244,7 +244,7 @@ export default function HomePage() {
               <h3 className="mt-4 text-[28px] font-normal leading-tight text-white">
                 Verify registrations &amp; audit changes
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-white/85">
+              <p className="mt-3 text-sm leading-relaxed text-white/95">
                 Review pending faculty onboarding, approve sensitive identity
                 merges, manage lifecycle states, and inspect immutable audit logs.
               </p>

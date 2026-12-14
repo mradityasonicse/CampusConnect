@@ -57,42 +57,44 @@
   --border-input: #dddddd;
 }
 
-html,
-body {
-  max-width: 100%;
-  overflow-x: clip;
-  background-color: var(--bg-canvas);
-  color: var(--ink-secondary);
-  font-family: var(--font-sans);
-  line-height: 1.4;
-  -webkit-font-smoothing: antialiased;
-}
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    background-color: var(--bg-canvas);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-display);
-  color: var(--ink-primary);
-  font-weight: 500;
-  line-height: 1.2;
-}
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--ink-primary);
+    font-weight: 500;
+    line-height: 1.2;
+  }
 
-input:not([type="checkbox"]):not([type="radio"]),
-select,
-textarea {
-  border-color: var(--border-input);
-  border-radius: 6px;
-  transition: border-color 150ms ease, box-shadow 150ms ease,
-    background-color 150ms ease;
-}
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    border-color: var(--border-input);
+    border-radius: 6px;
+    transition: border-color 150ms ease, box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
 
-input:not([type="checkbox"]):not([type="radio"]):focus,
-select:focus,
-textarea:focus {
-  border-color: var(--at-info-border);
-  box-shadow: 0 0 0 2px rgba(69, 143, 255, 0.25);
-  outline: none;
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--at-info-border);
+    box-shadow: 0 0 0 2px rgba(69, 143, 255, 0.25);
+    outline: none;
+  }
 }
 
 .editorial-card {
