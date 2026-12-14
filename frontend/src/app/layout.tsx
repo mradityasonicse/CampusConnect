@@ -3,7 +3,7 @@ import { Nunito_Sans, Space_Mono } from "next/font/google";
 
 import { AuthProvider } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
-import { XRayWaveBackground } from "@/components/XRayWaveBackground";
+import { VideoBackground } from "@/components/VideoBackground";
 
 import "./globals.css";
 
@@ -40,7 +40,7 @@ export default function RootLayout({
       className={`${nunitoSans.variable} ${spaceMono.variable}`}
     >
       <body className="min-h-screen flex flex-col overflow-x-clip bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-        <XRayWaveBackground />
+        <VideoBackground />
         <AuthProvider>
           <Navbar />
           <main className="relative z-10 min-w-0 w-full flex-1">{children}</main>
