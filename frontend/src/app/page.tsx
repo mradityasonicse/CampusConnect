@@ -45,37 +45,38 @@ export default function HomePage() {
       {/* Asymmetrical Search-First Hero */}
       <section className="grid grid-cols-1 gap-8 border-b border-[var(--border-hairline)] pb-12 lg:grid-cols-12 lg:items-center">
         <div className="min-w-0 lg:col-span-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent-cobalt)] sm:text-xs sm:tracking-[0.18em]">
+          <p className="inline-flex items-center gap-2 rounded-full bg-[#ECFEFF] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#0891B2]">
+            <span className="h-2 w-2 rounded-full bg-[#FACC15]" />
             CampusConnect &middot; Verified Academic Faculty Platform
           </p>
-          <h1 className="mt-3 font-serif text-4xl leading-[1.02] tracking-tight text-[var(--ink-primary)] sm:text-5xl lg:text-6xl">
-            Find your campus faculty by subject, department, and credentials.
+          <h1 className="mt-4 font-serif text-4xl font-extrabold leading-[1.1] tracking-[0.02em] text-[var(--ink-primary)] sm:text-5xl lg:text-[56px]">
+            Find your campus faculty by subject, department, and timetable.
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-4 max-w-2xl text-lg leading-[1.6] text-[var(--ink-secondary)]">
             An authoritative college faculty directory where every profile is
             email-verified and administrator-approved before public release.
-            Students and visitors explore freely; educators manage profiles
-            under strict governance.
+            Students and visitors explore freely; educators manage profiles and
+            room schedules under strict governance.
           </p>
 
           <form
             onSubmit={handleHeroSearch}
-            className="mt-7 flex flex-col gap-2.5 sm:flex-row"
+            className="mt-7 flex flex-col gap-3 sm:flex-row"
           >
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search faculty by name, department, designation, or subject..."
                 aria-label="Search campus faculty"
-                className="w-full rounded-xl border border-[var(--border-hairline)] bg-white py-3.5 pl-10 pr-4 text-sm text-[var(--ink-primary)] shadow-xs placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
+                className="h-[50px] w-full rounded-xl border-[1.5px] border-[#D4D4D4] bg-white pl-11 pr-4 text-base text-[var(--ink-primary)] placeholder:text-[#A3A3A3]"
               />
             </div>
             <button
               type="submit"
-              className="btn-press inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--ink-primary)] px-6 py-3.5 text-sm font-medium text-white hover:bg-[#232936]"
+              className="btn-press sv-btn-primary inline-flex h-[50px] items-center justify-center gap-2 px-8 text-[15px] shadow-sm"
             >
               Search Directory
               <ArrowRight className="h-4 w-4" />
@@ -91,7 +92,7 @@ export default function HomePage() {
                 <Link
                   key={dept.id}
                   href={`/directory?department=${encodeURIComponent(dept.name)}`}
-                  className="rounded-full border border-[var(--border-hairline)] bg-white px-3 py-1 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--accent-cobalt)] hover:text-[var(--accent-cobalt)]"
+                  className="rounded-full border-[1.5px] border-[#D4D4D4] bg-white px-3.5 py-1 text-xs font-semibold text-[var(--ink-secondary)] hover:border-[#D946EF] hover:bg-[#FDF4FF] hover:text-[#D946EF]"
                 >
                   {dept.name}
                 </Link>
@@ -101,7 +102,7 @@ export default function HomePage() {
         </div>
 
         <aside className="editorial-card min-w-0 rounded-2xl p-6 lg:col-span-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-emerald)]">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF9C3] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#854D0E]">
             Privacy &amp; Trust Guarantee
           </p>
           <h2 className="mt-2 font-serif text-3xl text-[var(--ink-primary)]">
@@ -144,7 +145,7 @@ export default function HomePage() {
             className="editorial-card editorial-card-interactive rounded-2xl p-6 md:col-span-7"
           >
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--accent-cobalt)]">
+              <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#0891B2]">
                 <GraduationCap className="h-4 w-4" />
                 Student Portal
               </span>
@@ -167,7 +168,7 @@ export default function HomePage() {
             className="editorial-card editorial-card-interactive rounded-2xl p-6 md:col-span-5"
           >
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--accent-emerald)]">
+              <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#0891B2]">
                 <Compass className="h-4 w-4" />
                 Public Directory
               </span>
@@ -212,7 +213,7 @@ export default function HomePage() {
             className="editorial-card editorial-card-interactive rounded-2xl p-6 md:col-span-6"
           >
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--accent-terracotta)]">
+              <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#0891B2]">
                 <ShieldCheck className="h-4 w-4" />
                 Administrator Portal
               </span>

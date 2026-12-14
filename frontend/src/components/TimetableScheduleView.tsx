@@ -74,7 +74,7 @@ function SlotCard({ slot }: { slot: PublicTimetableSlot }) {
         isCancelled
           ? "border-red-200 bg-red-50/70"
           : isNonTeaching
-            ? "border-dashed border-[var(--border-hairline)] bg-[#f7f5f0]/80"
+            ? "border-dashed border-[var(--border-hairline)] bg-[#FAFAFA]/80"
             : "border-[var(--border-hairline)] bg-white"
       }`}
     >
@@ -114,7 +114,7 @@ function SlotCard({ slot }: { slot: PublicTimetableSlot }) {
       )}
 
       {!isNonTeaching && (buildingLabel || roomLabel) && (
-        <div className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-2.5 py-1.5 text-xs text-[var(--ink-primary)]">
+        <div className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-2.5 py-1.5 text-xs text-[var(--ink-primary)]">
           <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-terracotta)]" />
           <div>
             <span className="font-medium">{buildingLabel}</span>
@@ -212,9 +212,9 @@ export function TimetableScheduleView({
       aria-label="Published Weekly Timetable"
       className="editorial-card mt-6 overflow-hidden rounded-2xl"
     >
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-hairline)] bg-[#f1eee7]/70 px-6 py-5 sm:flex-row sm:items-center sm:px-8">
+      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-hairline)] bg-[#FAFAFA] px-6 py-5 sm:flex-row sm:items-center sm:px-8">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-cobalt)]">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0891B2]">
             Public Weekly Timetable &middot; {timetable.campus_timezone}
           </p>
           <h2 className="mt-1 font-serif text-2xl text-[var(--ink-primary)]">
@@ -237,9 +237,9 @@ export function TimetableScheduleView({
             type="button"
             onClick={() => setViewMode("grid")}
             aria-pressed={viewMode === "grid"}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold ${
               viewMode === "grid"
-                ? "bg-[var(--ink-primary)] text-white"
+                ? "bg-[#D946EF] text-white"
                 : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             }`}
           >
@@ -250,9 +250,9 @@ export function TimetableScheduleView({
             type="button"
             onClick={() => setViewMode("list")}
             aria-pressed={viewMode === "list"}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold ${
               viewMode === "list"
-                ? "bg-[var(--ink-primary)] text-white"
+                ? "bg-[#D946EF] text-white"
                 : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             }`}
           >
@@ -276,9 +276,9 @@ export function TimetableScheduleView({
               role="tab"
               aria-selected={selectedDay === d}
               onClick={() => setSelectedDay(d)}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-bold ${
                 selectedDay === d
-                  ? "border-[var(--ink-primary)] bg-[var(--ink-primary)] text-white"
+                  ? "border-[#D946EF] bg-[#D946EF] text-white"
                   : "border-[var(--border-hairline)] bg-white text-[var(--ink-secondary)]"
               }`}
             >
@@ -311,7 +311,7 @@ export function TimetableScheduleView({
           {days.map((d) => (
             <div
               key={d}
-              className="flex flex-col rounded-xl border border-[var(--border-hairline)] bg-[#f7f5f0]/60 p-3"
+              className="flex flex-col rounded-xl border border-[var(--border-hairline)] bg-[#FAFAFA]/60 p-3"
             >
               <div className="mb-3 flex items-center justify-between border-b border-[var(--border-hairline)] pb-2">
                 <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)]">

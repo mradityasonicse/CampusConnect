@@ -86,7 +86,7 @@ export default function TeacherDetailPage() {
       ) : (
         <>
           <article className="editorial-card mt-6 overflow-hidden rounded-2xl">
-            <div className="border-b border-[var(--border-hairline)] bg-[#f1eee7]/70 px-6 py-8 sm:px-8">
+            <div className="border-b border-[var(--border-hairline)] bg-[#F5F5F5]/70 px-6 py-8 sm:px-8">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-5">
                   {teacher.photo_url ? (
@@ -146,7 +146,7 @@ export default function TeacherDetailPage() {
                       teacher.subjects.map((subj) => (
                         <span
                           key={subj}
-                          className="rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)]"
+                          className="rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)]"
                         >
                           {subj}
                         </span>
@@ -161,7 +161,7 @@ export default function TeacherDetailPage() {
               </div>
 
               <aside className="space-y-5 md:col-span-5">
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-[#f7f5f0] p-5">
+                <div className="rounded-xl border border-[var(--border-hairline)] bg-[#FAFAFA] p-5">
                   <h2 className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
                     <GraduationCap className="h-3.5 w-3.5 text-[var(--accent-emerald)]" />
                     Educational Qualifications

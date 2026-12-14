@@ -163,7 +163,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="faculty@campus.edu"
-                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3.5 py-2.5 text-sm focus:border-[var(--accent-cobalt)] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3.5 py-2.5 text-sm focus:border-[var(--accent-cobalt)] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -177,7 +177,7 @@ export default function LoginPage() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3.5 py-2.5 text-sm focus:border-[var(--accent-cobalt)] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3.5 py-2.5 text-sm focus:border-[var(--accent-cobalt)] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -235,7 +235,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="faculty@campus.edu"
-                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3.5 py-2.5 text-sm"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3.5 py-2.5 text-sm"
               />
             </div>
 
@@ -284,7 +284,7 @@ export default function LoginPage() {
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3.5 py-2.5 text-sm"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3.5 py-2.5 text-sm"
               />
             </div>
 

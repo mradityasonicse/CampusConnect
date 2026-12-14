@@ -108,7 +108,7 @@ export default function AdminTimetablesOversightPage() {
                         className={`rounded-xl border p-3.5 text-xs ${
                           slot.needs_location_review
                             ? "border-amber-400 bg-amber-50"
-                            : "border-[var(--border-hairline)] bg-[#f7f5f0]"
+                            : "border-[var(--border-hairline)] bg-[#FAFAFA]"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">

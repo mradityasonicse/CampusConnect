@@ -137,7 +137,7 @@ export default function AdminClosureRequestsPage() {
                             [req.id]: e.target.value,
                           }))
                         }
-                        className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-1.5 text-xs"
+                        className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-1.5 text-xs"
                       />
                       <div className="flex gap-2">
                         <button

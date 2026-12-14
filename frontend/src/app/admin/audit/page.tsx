@@ -56,7 +56,7 @@ export default function AdminAuditLogPage() {
 
       <div className="editorial-card mt-6 overflow-x-auto rounded-xl">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[var(--border-hairline)] bg-[#f7f5f0] font-mono uppercase text-[var(--ink-muted)]">
+          <thead className="border-b border-[var(--border-hairline)] bg-[#FAFAFA] font-mono uppercase text-[var(--ink-muted)]">
             <tr>
               <th className="px-4 py-3">Timestamp</th>
               <th className="px-4 py-3">Action</th>

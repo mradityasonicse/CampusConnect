@@ -274,7 +274,7 @@ export default function TeacherProfileEditorPage() {
                   value={departmentId}
                   onChange={(e) => setDepartmentId(e.target.value)}
                   disabled={locked}
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
                 >
                   <option value="">Select department</option>
                   {taxonomy?.departments.map((d) => (
@@ -293,7 +293,7 @@ export default function TeacherProfileEditorPage() {
                   value={designationId}
                   onChange={(e) => setDesignationId(e.target.value)}
                   disabled={locked}
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
                 >
                   <option value="">Select designation</option>
                   {taxonomy?.designations.map((g) => (
@@ -314,7 +314,7 @@ export default function TeacherProfileEditorPage() {
                 disabled={locked}
                 value={biography}
                 onChange={(e) => setBiography(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-sm"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
               />
             </div>
 
@@ -335,7 +335,7 @@ export default function TeacherProfileEditorPage() {
                         className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
                           selected
                             ? "border-[var(--ink-primary)] bg-[var(--ink-primary)] text-white"
-                            : "border-[var(--border-hairline)] bg-[#f7f5f0] text-[var(--ink-secondary)]"
+                            : "border-[var(--border-hairline)] bg-[#FAFAFA] text-[var(--ink-secondary)]"
                         }`}
                       >
                         {subj.name}
@@ -368,7 +368,7 @@ export default function TeacherProfileEditorPage() {
                   value={officeRoomId}
                   onChange={(e) => setOfficeRoomId(e.target.value)}
                   disabled={locked}
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
                 >
                   <option value="">Unassigned</option>
                   {portal.available_rooms.map((r) => (
@@ -382,7 +382,7 @@ export default function TeacherProfileEditorPage() {
                 <label className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
                   Profile Photo Staging (JPEG/PNG/WebP &le; 2MB)
                 </label>
-                <label className="mt-1.5 flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-dashed border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-xs text-[var(--ink-secondary)] hover:border-[var(--accent-cobalt)]">
+                <label className="mt-1.5 flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-dashed border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-xs text-[var(--ink-secondary)] hover:border-[var(--accent-cobalt)]">
                   <span className="inline-flex items-center gap-1.5 truncate">
                     <UploadCloud className="h-4 w-4 shrink-0" />
                     {stagingPhoto
@@ -410,7 +410,7 @@ export default function TeacherProfileEditorPage() {
                   disabled={locked}
                   value={employmentInfo}
                   onChange={(e) => setEmploymentInfo(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -422,7 +422,7 @@ export default function TeacherProfileEditorPage() {
                   disabled={locked}
                   value={teachingInterests}
                   onChange={(e) => setTeachingInterests(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -454,7 +454,7 @@ export default function TeacherProfileEditorPage() {
                   type="email"
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -465,7 +465,7 @@ export default function TeacherProfileEditorPage() {
                   type="text"
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f7f5f0] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
                 />
               </div>
               <button

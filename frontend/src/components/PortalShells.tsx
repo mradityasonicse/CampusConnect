@@ -19,19 +19,22 @@ import { useAuth } from "@/components/AuthProvider";
 
 export function StatusBadge({ status }: { status: string }) {
   const palette: Record<string, string> = {
-    published: "bg-emerald-50 text-emerald-900 border-emerald-200",
-    approved: "bg-emerald-50 text-emerald-900 border-emerald-200",
-    pending_approval: "bg-amber-50 text-amber-900 border-amber-200",
-    pending_review: "bg-amber-50 text-amber-900 border-amber-200",
-    changes_requested: "bg-orange-50 text-orange-900 border-orange-200",
-    unpublished: "bg-slate-100 text-slate-800 border-slate-200",
-    draft: "bg-slate-100 text-slate-800 border-slate-200",
-    suspended: "bg-red-50 text-red-900 border-red-200",
-    rejected: "bg-red-50 text-red-900 border-red-200",
+    published: "bg-[#DCFCE7] text-[#166534] border-emerald-200",
+    approved: "bg-[#DCFCE7] text-[#166534] border-emerald-200",
+    pending_approval: "bg-[#FEF9C3] text-[#854D0E] border-amber-200",
+    pending_review: "bg-[#FEF9C3] text-[#854D0E] border-amber-200",
+    pending: "bg-[#FEF9C3] text-[#854D0E] border-amber-200",
+    changes_requested: "bg-[#FEF9C3] text-[#854D0E] border-amber-200",
+    unpublished: "bg-[#F5F5F5] text-[#525252] border-[#E5E5E5]",
+    draft: "bg-[#F5F5F5] text-[#525252] border-[#E5E5E5]",
+    suspended: "bg-[#FEE2E2] text-[#991B1B] border-red-200",
+    rejected: "bg-[#FEE2E2] text-[#991B1B] border-red-200",
+    revoked: "bg-[#FEE2E2] text-[#991B1B] border-red-200",
+    expired: "bg-[#FEE2E2] text-[#991B1B] border-red-200",
     archived: "bg-zinc-200 text-zinc-900 border-zinc-300",
   };
   const cls =
-    palette[status] ?? "bg-[#efeae1] text-[var(--ink-primary)] border-[var(--border-hairline)]";
+    palette[status] ?? "bg-[#F5F5F5] text-[var(--ink-primary)] border-[var(--border-hairline)]";
   return (
     <span
       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider ${cls}`}
@@ -154,10 +157,10 @@ export function TeacherPortalShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`btn-press inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium ${
+                className={`btn-press inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold ${
                   active
-                    ? "border-[var(--ink-primary)] bg-[var(--ink-primary)] text-white"
-                    : "border-[var(--border-hairline)] bg-white text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    ? "border-[#D946EF] bg-[#D946EF] text-white shadow-xs"
+                    : "border-[#D4D4D4] bg-white text-[var(--ink-secondary)] hover:bg-[#F5F5F5] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 {item.icon}
@@ -283,10 +286,10 @@ export function AdminPortalShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`btn-press inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium ${
+                className={`btn-press inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold ${
                   active
-                    ? "border-[var(--ink-primary)] bg-[var(--ink-primary)] text-white"
-                    : "border-[var(--border-hairline)] bg-white text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    ? "border-[#D946EF] bg-[#D946EF] text-white shadow-xs"
+                    : "border-[#D4D4D4] bg-white text-[var(--ink-secondary)] hover:bg-[#F5F5F5] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 {item.icon}
