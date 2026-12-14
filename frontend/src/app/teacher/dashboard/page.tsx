@@ -251,7 +251,7 @@ export default function TeacherDashboardPage() {
                   {portal.recent_reviews.map((rev) => (
                     <li
                       key={rev.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAFAFA] px-4 py-3 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAFAF8] px-4 py-3 text-xs"
                     >
                       <div>
                         <StatusBadge status={rev.decision} />
@@ -284,7 +284,7 @@ export default function TeacherDashboardPage() {
                   {notifications.slice(0, 6).map((n) => (
                     <li
                       key={n.id}
-                      className="rounded-xl bg-[#FAFAFA] px-4 py-3 text-xs"
+                      className="rounded-xl bg-[#FAFAF8] px-4 py-3 text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold text-[var(--ink-primary)]">

@@ -21,8 +21,8 @@ const WAVE_LAYERS: WaveLayer[] = [
     wavelength: 0.0032,
     speed: 0.42,
     phaseOffset: 0.0,
-    strokeColor: "rgba(8, 145, 178, 0.30)",
-    fillTop: "rgba(34, 211, 238, 0.11)",
+    strokeColor: "rgba(0, 107, 63, 0.24)",
+    fillTop: "rgba(0, 107, 63, 0.09)",
     lineWidth: 1.5,
     meshStep: 28,
   },
@@ -32,8 +32,8 @@ const WAVE_LAYERS: WaveLayer[] = [
     wavelength: 0.0025,
     speed: -0.31,
     phaseOffset: 1.4,
-    strokeColor: "rgba(14, 165, 233, 0.28)",
-    fillTop: "rgba(56, 189, 248, 0.10)",
+    strokeColor: "rgba(26, 138, 92, 0.22)",
+    fillTop: "rgba(230, 245, 239, 0.45)",
     lineWidth: 1.4,
     meshStep: 34,
   },
@@ -43,8 +43,8 @@ const WAVE_LAYERS: WaveLayer[] = [
     wavelength: 0.0038,
     speed: 0.52,
     phaseOffset: 2.7,
-    strokeColor: "rgba(34, 211, 238, 0.36)",
-    fillTop: "rgba(34, 211, 238, 0.12)",
+    strokeColor: "rgba(0, 107, 63, 0.28)",
+    fillTop: "rgba(26, 138, 92, 0.10)",
     lineWidth: 1.7,
     meshStep: 24,
   },
@@ -54,8 +54,8 @@ const WAVE_LAYERS: WaveLayer[] = [
     wavelength: 0.0022,
     speed: -0.26,
     phaseOffset: 4.1,
-    strokeColor: "rgba(6, 182, 212, 0.26)",
-    fillTop: "rgba(14, 165, 233, 0.09)",
+    strokeColor: "rgba(197, 163, 77, 0.26)",
+    fillTop: "rgba(245, 237, 218, 0.35)",
     lineWidth: 1.3,
     meshStep: 36,
   },
@@ -65,8 +65,8 @@ const WAVE_LAYERS: WaveLayer[] = [
     wavelength: 0.0035,
     speed: 0.38,
     phaseOffset: 5.3,
-    strokeColor: "rgba(59, 130, 246, 0.22)",
-    fillTop: "rgba(59, 130, 246, 0.08)",
+    strokeColor: "rgba(0, 77, 45, 0.20)",
+    fillTop: "rgba(0, 107, 63, 0.07)",
     lineWidth: 1.2,
     meshStep: 32,
   },
@@ -76,8 +76,8 @@ const WAVE_LAYERS: WaveLayer[] = [
     wavelength: 0.0042,
     speed: -0.44,
     phaseOffset: 0.8,
-    strokeColor: "rgba(8, 145, 178, 0.24)",
-    fillTop: "rgba(34, 211, 238, 0.09)",
+    strokeColor: "rgba(166, 135, 61, 0.22)",
+    fillTop: "rgba(197, 163, 77, 0.08)",
     lineWidth: 1.3,
     meshStep: 30,
   },
@@ -134,8 +134,8 @@ export function XRayWaveBackground() {
       const t = timeMs * 0.001;
       ctx.clearRect(0, 0, width, height);
 
-      // Clean ShopVibe #FAFAFA base with subtle radiographic cyan aura
-      ctx.fillStyle = "#FAFAFA";
+      // Flora.ds warm neutral50 base (#FAFAF8) with subtle botanical aura
+      ctx.fillStyle = "#FAFAF8";
       ctx.fillRect(0, 0, width, height);
 
       const radial = ctx.createRadialGradient(
@@ -146,9 +146,9 @@ export function XRayWaveBackground() {
         height * 0.45,
         Math.max(width, height) * 0.78
       );
-      radial.addColorStop(0, "rgba(34, 211, 238, 0.13)");
-      radial.addColorStop(0.5, "rgba(56, 189, 248, 0.05)");
-      radial.addColorStop(1, "rgba(250, 250, 250, 0)");
+      radial.addColorStop(0, "rgba(230, 245, 239, 0.55)");
+      radial.addColorStop(0.5, "rgba(245, 237, 218, 0.22)");
+      radial.addColorStop(1, "rgba(250, 250, 248, 0)");
       ctx.fillStyle = radial;
       ctx.fillRect(0, 0, width, height);
 
@@ -160,7 +160,6 @@ export function XRayWaveBackground() {
           points.push({ x, y: sampleY(layer, x, t) });
         }
 
-        // Translucent X-Ray density ribbon fill
         const grad = ctx.createLinearGradient(
           0,
           height * layer.baseYRatio - layer.amplitude,
@@ -168,7 +167,7 @@ export function XRayWaveBackground() {
           height * layer.baseYRatio + layer.amplitude * 3.2
         );
         grad.addColorStop(0, layer.fillTop);
-        grad.addColorStop(1, "rgba(250, 250, 250, 0)");
+        grad.addColorStop(1, "rgba(250, 250, 248, 0)");
 
         ctx.beginPath();
         ctx.moveTo(points[0].x, points[0].y);
@@ -181,7 +180,7 @@ export function XRayWaveBackground() {
         ctx.fillStyle = grad;
         ctx.fill();
 
-        // Fine radiographic wireframe contour echo lines
+        // Fine radiographic contour echo lines
         for (let echo = 1; echo <= 3; echo++) {
           const offset = echo * 7;
           ctx.beginPath();
@@ -193,19 +192,19 @@ export function XRayWaveBackground() {
             if (i === 0) ctx.moveTo(points[i].x, py);
             else ctx.lineTo(points[i].x, py);
           }
-          ctx.strokeStyle = `rgba(34, 211, 238, ${0.14 - echo * 0.032})`;
+          ctx.strokeStyle = `rgba(0, 107, 63, ${0.12 - echo * 0.028})`;
           ctx.lineWidth = 0.85;
           ctx.stroke();
         }
 
-        // Crisp vertical X-ray scan ticks along wave crest
+        // Crisp vertical scan ticks along wave crest
         ctx.beginPath();
         for (let x = 0; x <= width; x += layer.meshStep) {
           const yTop = sampleY(layer, x, t);
           ctx.moveTo(x, yTop);
           ctx.lineTo(x, yTop + 18);
         }
-        ctx.strokeStyle = "rgba(8, 145, 178, 0.09)";
+        ctx.strokeStyle = "rgba(0, 107, 63, 0.07)";
         ctx.lineWidth = 1;
         ctx.stroke();
 

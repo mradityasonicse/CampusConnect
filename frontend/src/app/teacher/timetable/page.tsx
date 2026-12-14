@@ -445,7 +445,7 @@ export default function TeacherTimetableEditorPage() {
                 <select
                   value={dayOfWeek}
                   onChange={(e) => setDayOfWeek(e.target.value as DayOfWeek)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                 >
                   {data.operating_days.map((d) => (
                     <option key={d} value={d}>
@@ -464,7 +464,7 @@ export default function TeacherTimetableEditorPage() {
                   required
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                 />
               </label>
 
@@ -477,7 +477,7 @@ export default function TeacherTimetableEditorPage() {
                   required
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                 />
               </label>
 
@@ -490,7 +490,7 @@ export default function TeacherTimetableEditorPage() {
                   onChange={(e) =>
                     setEntryType(e.target.value as TimetableEntryType)
                   }
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                 >
                   <option value="lecture">Lecture</option>
                   <option value="lab">Lab</option>
@@ -512,7 +512,7 @@ export default function TeacherTimetableEditorPage() {
                   <select
                     value={subjectId}
                     onChange={(e) => setSubjectId(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                   >
                     <option value="">Custom / Select subject...</option>
                     {data.available_subjects.map((s) => (
@@ -533,7 +533,7 @@ export default function TeacherTimetableEditorPage() {
                     placeholder="e.g. Distributed Systems"
                     value={subjectLabel}
                     onChange={(e) => setSubjectLabel(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                   />
                 </label>
 
@@ -547,7 +547,7 @@ export default function TeacherTimetableEditorPage() {
                     placeholder="e.g. B.Tech CSE"
                     value={classCourse}
                     onChange={(e) => setClassCourse(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                   />
                 </label>
 
@@ -560,7 +560,7 @@ export default function TeacherTimetableEditorPage() {
                     placeholder="e.g. Sem 6 · Sec A"
                     value={classSection}
                     onChange={(e) => setClassSection(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                   />
                 </label>
 
@@ -572,7 +572,7 @@ export default function TeacherTimetableEditorPage() {
                     required
                     value={buildingId}
                     onChange={(e) => handleBuildingChange(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                   >
                     <option value="">Select building...</option>
                     {data.available_buildings.map((b) => (
@@ -591,7 +591,7 @@ export default function TeacherTimetableEditorPage() {
                     required
                     value={roomId}
                     onChange={(e) => setRoomId(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                   >
                     <option value="">Select room...</option>
                     {roomsForBuilding.map((r) => (
@@ -614,7 +614,7 @@ export default function TeacherTimetableEditorPage() {
                   placeholder="Optional label"
                   value={subjectLabel}
                   onChange={(e) => setSubjectLabel(e.target.value)}
-                  className="mt-1 w-full max-w-md rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                  className="mt-1 w-full max-w-md rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                 />
               </label>
             )}
@@ -628,7 +628,7 @@ export default function TeacherTimetableEditorPage() {
                   type="date"
                   value={effectiveFrom}
                   onChange={(e) => setEffectiveFrom(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                 />
               </label>
 
@@ -640,7 +640,7 @@ export default function TeacherTimetableEditorPage() {
                   type="date"
                   value={effectiveUntil}
                   onChange={(e) => setEffectiveUntil(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                 />
               </label>
 
@@ -653,7 +653,7 @@ export default function TeacherTimetableEditorPage() {
                   onChange={(e) =>
                     setSlotStatus(e.target.value as "draft" | "published")
                   }
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                 >
                   <option value="published">Publish Immediately</option>
                   <option value="draft">Save as Draft</option>
@@ -669,7 +669,7 @@ export default function TeacherTimetableEditorPage() {
                   placeholder="Never exposed publicly"
                   value={internalNotes}
                   onChange={(e) => setInternalNotes(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAFA] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-hairline)] bg-[#FAFAF8] px-3 py-2 text-sm"
                 />
               </label>
             </div>
@@ -717,7 +717,7 @@ export default function TeacherTimetableEditorPage() {
                             {entry.end_time.slice(0, 5)}
                           </span>
                           <StatusBadge status={entry.status} />
-                          <span className="rounded-full border border-[var(--border-hairline)] bg-[#FAFAFA] px-2 py-0.5 font-mono text-[10px] uppercase">
+                          <span className="rounded-full border border-[var(--border-hairline)] bg-[#FAFAF8] px-2 py-0.5 font-mono text-[10px] uppercase">
                             {entry.entry_type.replace("_", " ")}
                           </span>
                           {entry.needs_location_review && (
@@ -816,7 +816,7 @@ export default function TeacherTimetableEditorPage() {
                     {exceptionEntryId === entry.id && (
                       <form
                         onSubmit={handleAddException}
-                        className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-hairline)] bg-[#FAFAFA] p-4 sm:grid-cols-4"
+                        className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-hairline)] bg-[#FAFAF8] p-4 sm:grid-cols-4"
                       >
                         <input
                           type="date"

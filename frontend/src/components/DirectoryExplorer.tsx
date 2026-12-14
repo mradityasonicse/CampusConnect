@@ -165,10 +165,10 @@ export function DirectoryExplorer({
                   setDepartment("");
                   setPage(1);
                 }}
-                className={`btn-press h-[34px] rounded-full border-[1.5px] px-3.5 text-xs font-semibold ${
+                className={`btn-press h-[34px] rounded-full border px-3.5 text-xs font-semibold ${
                   department === ""
-                    ? "border-[#D946EF] bg-[#D946EF] text-white"
-                    : "border-[#D4D4D4] bg-white text-[var(--ink-secondary)] hover:bg-[#F5F5F5] hover:text-[var(--ink-primary)]"
+                    ? "border-[#006B3F] bg-[#006B3F] text-white"
+                    : "border-[#E0E0DE] bg-white text-[#4A4A4A] hover:bg-[#EEEEEC] hover:text-[#1A1A1A]"
                 }`}
               >
                 All Departments
@@ -181,10 +181,10 @@ export function DirectoryExplorer({
                     setDepartment(d.name);
                     setPage(1);
                   }}
-                  className={`btn-press h-[34px] rounded-full border-[1.5px] px-3.5 text-xs font-semibold ${
+                  className={`btn-press h-[34px] rounded-full border px-3.5 text-xs font-semibold ${
                     department === d.name
-                      ? "border-[#D946EF] bg-[#D946EF] text-white"
-                      : "border-[#D4D4D4] bg-white text-[var(--ink-secondary)] hover:bg-[#F5F5F5]"
+                      ? "border-[#006B3F] bg-[#006B3F] text-white"
+                      : "border-[#E0E0DE] bg-white text-[#4A4A4A] hover:bg-[#EEEEEC]"
                   }`}
                 >
                   {d.name}
@@ -207,10 +207,10 @@ export function DirectoryExplorer({
                       setSubject((prev) => (prev === s.name ? "" : s.name));
                       setPage(1);
                     }}
-                    className={`btn-press h-[34px] rounded-full border-[1.5px] px-3.5 font-mono text-[11px] font-semibold ${
+                    className={`btn-press h-[34px] rounded-full border px-3.5 font-mono text-[11px] font-semibold ${
                       subject === s.name
-                        ? "border-[#D946EF] bg-[#D946EF] text-white"
-                        : "border-[#D4D4D4] bg-white text-[var(--ink-secondary)] hover:bg-[#F5F5F5]"
+                        ? "border-[#006B3F] bg-[#006B3F] text-white"
+                        : "border-[#E0E0DE] bg-white text-[#4A4A4A] hover:bg-[#EEEEEC]"
                     }`}
                   >
                     {s.name}
@@ -240,7 +240,7 @@ export function DirectoryExplorer({
                   : "Search name, department, designation, or subject..."
               }
               aria-label="Search faculty directory"
-              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#D4D4D4] bg-white pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[#A3A3A3]"
+              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#BDBDBB] bg-white pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[#9E9E9C]"
             />
           </div>
 
@@ -252,7 +252,7 @@ export function DirectoryExplorer({
                 setPage(1);
               }}
               aria-label="Filter by department"
-              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#D4D4D4] bg-white px-3 text-sm text-[var(--ink-primary)]"
+              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#BDBDBB] bg-white px-3 text-sm text-[var(--ink-primary)]"
             >
               <option value="">All Departments</option>
               {taxonomy?.departments.map((d) => (
@@ -271,7 +271,7 @@ export function DirectoryExplorer({
                 setPage(1);
               }}
               aria-label="Filter by designation"
-              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#D4D4D4] bg-white px-3 text-sm text-[var(--ink-primary)]"
+              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#BDBDBB] bg-white px-3 text-sm text-[var(--ink-primary)]"
             >
               <option value="">All Designations</option>
               {taxonomy?.designations.map((g) => (
@@ -290,7 +290,7 @@ export function DirectoryExplorer({
                 setPage(1);
               }}
               aria-label="Filter by subject"
-              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#D4D4D4] bg-white px-3 text-sm text-[var(--ink-primary)]"
+              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#BDBDBB] bg-white px-3 text-sm text-[var(--ink-primary)]"
             >
               <option value="">All Subjects</option>
               {taxonomy?.subjects.map((s) => (
@@ -343,22 +343,22 @@ export function DirectoryExplorer({
                 </label>
               )}
               {query && (
-                <span className="rounded-full bg-[#F5F5F5] px-2.5 py-1 font-mono text-[11px]">
+                <span className="rounded-full bg-[#F5F5F3] px-2.5 py-1 font-mono text-[11px]">
                   q: &ldquo;{query}&rdquo;
                 </span>
               )}
               {department && (
-                <span className="rounded-full bg-[#F5F5F5] px-2.5 py-1 font-mono text-[11px]">
+                <span className="rounded-full bg-[#F5F5F3] px-2.5 py-1 font-mono text-[11px]">
                   dept: {department}
                 </span>
               )}
               {designation && (
-                <span className="rounded-full bg-[#F5F5F5] px-2.5 py-1 font-mono text-[11px]">
+                <span className="rounded-full bg-[#F5F5F3] px-2.5 py-1 font-mono text-[11px]">
                   title: {designation}
                 </span>
               )}
               {subject && (
-                <span className="rounded-full bg-[#F5F5F5] px-2.5 py-1 font-mono text-[11px]">
+                <span className="rounded-full bg-[#F5F5F3] px-2.5 py-1 font-mono text-[11px]">
                   subject: {subject}
                 </span>
               )}
@@ -414,13 +414,13 @@ export function DirectoryExplorer({
               className="editorial-card h-56 animate-pulse rounded-xl p-6"
             >
               <div className="flex items-center gap-4">
-                <div className="h-14 w-14 rounded-full bg-[#F5F5F5]" />
+                <div className="h-14 w-14 rounded-full bg-[#F5F5F3]" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-5 w-2/3 rounded bg-[#F5F5F5]" />
-                  <div className="h-3.5 w-1/2 rounded bg-[#FAFAFA]" />
+                  <div className="h-5 w-2/3 rounded bg-[#F5F5F3]" />
+                  <div className="h-3.5 w-1/2 rounded bg-[#FAFAF8]" />
                 </div>
               </div>
-              <div className="mt-6 h-10 rounded bg-[#FAFAFA]" />
+              <div className="mt-6 h-10 rounded bg-[#FAFAF8]" />
             </div>
           ))}
         </div>

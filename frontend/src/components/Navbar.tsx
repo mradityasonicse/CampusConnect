@@ -112,14 +112,14 @@ export function Navbar() {
           onClick={() => setMobileOpen(false)}
           className="group flex min-w-0 items-center gap-3"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D946EF] text-white shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#C026D3]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#006B3F] text-white shadow-xs transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#1A8A5C]">
             <BookOpen className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <span className="font-serif text-xl font-extrabold tracking-tight text-[var(--ink-primary)]">
+            <span className="font-serif text-xl font-extrabold tracking-tight text-[#1A1A1A]">
               CampusConnect
             </span>
-            <span className="ml-2 hidden rounded-full bg-[#ECFEFF] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0891B2] xl:inline-block">
+            <span className="ml-2 hidden rounded-full bg-[#F5EDDA] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A632D] xl:inline-block">
               Verified Atlas
             </span>
           </div>
@@ -141,10 +141,10 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+                className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                   active
-                    ? "bg-[#D946EF] text-white shadow-xs"
-                    : "text-[var(--ink-secondary)] hover:bg-[#F5F5F5] hover:text-[#171717]"
+                    ? "bg-[#006B3F] text-white shadow-xs"
+                    : "text-[#4A4A4A] hover:bg-[#EEEEEC] hover:text-[#1A1A1A]"
                 }`}
               >
                 {link.label}
@@ -189,7 +189,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/auth/login"
-              className="btn-press ml-2 rounded-full bg-[#D946EF] px-5 py-1.5 text-sm font-bold text-white hover:bg-[#C026D3] active:bg-[#A21CAF]"
+              className="btn-press ml-2 rounded-lg bg-[#006B3F] px-5 py-1.5 text-sm font-bold text-white hover:bg-[#1A8A5C] active:bg-[#004D2D]"
             >
               Sign in
             </Link>
@@ -201,7 +201,7 @@ export function Navbar() {
           {!accessToken && (
             <Link
               href="/auth/login"
-              className="btn-press rounded-full bg-[#D946EF] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#C026D3]"
+              className="btn-press rounded-lg bg-[#006B3F] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#1A8A5C]"
             >
               Sign in
             </Link>
@@ -238,10 +238,10 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold ${
+                  className={`rounded-lg px-4 py-2 text-sm font-semibold ${
                     active
-                      ? "bg-[#D946EF] text-white"
-                      : "text-[var(--ink-secondary)] hover:bg-[#F5F5F5]"
+                      ? "bg-[#006B3F] text-white"
+                      : "text-[#4A4A4A] hover:bg-[#EEEEEC]"
                   }`}
                 >
                   {link.label}
