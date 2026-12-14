@@ -61,7 +61,7 @@ export function Navbar() {
   ].filter((item) => item.show);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-white/88 backdrop-blur-md">
       {previewMode && (
         <div className="border-b border-amber-300 bg-amber-100/90 px-4 py-1.5 text-xs text-amber-950">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
