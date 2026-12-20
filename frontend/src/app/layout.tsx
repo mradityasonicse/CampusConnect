@@ -3,7 +3,7 @@ import { Inter, Space_Mono } from "next/font/google";
 
 import { AuthProvider } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
-import { VideoBackground } from "@/components/VideoBackground";
+import { FluidCursorBackground } from "@/components/FluidCursorBackground";
 
 import "./globals.css";
 
@@ -39,19 +39,19 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${spaceMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col overflow-x-clip bg-[var(--bg-canvas)] text-[var(--ink-secondary)]">
-        <VideoBackground />
+      <body className="min-h-screen flex flex-col overflow-x-clip bg-[#050507] text-[var(--ink-secondary)]">
+        <FluidCursorBackground />
         <AuthProvider>
           <Navbar />
           <main className="relative z-10 min-w-0 w-full flex-1">{children}</main>
-          <footer className="relative z-10 border-t border-[#dddddd] bg-white py-10 text-[#333840]">
+          <footer className="relative z-10 border-t border-white/10 bg-[#08090e]/90 py-10 text-zinc-300 backdrop-blur-sm">
             <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 text-sm sm:flex-row sm:items-center sm:px-6 lg:px-12">
-              <p className="max-w-2xl leading-relaxed text-[#41454d]">
+              <p className="max-w-2xl leading-relaxed text-zinc-400">
                 CampusConnect &middot; Public directory discloses only approved
                 faculty identity, academic credentials, department, designation,
                 subjects, biography, and published timetable locations.
               </p>
-              <p className="font-mono text-xs text-[#1b61c9]">
+              <p className="font-mono text-xs text-[#ffb700]">
                 RLS-Enforced &middot; Zero Private PII
               </p>
             </div>

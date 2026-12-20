@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   FlaskConical,
   LogOut,
@@ -17,8 +17,8 @@ import { useAuth } from "@/components/AuthProvider";
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const {
-    configured,
     previewMode,
     previewPersona,
     enablePreviewMode,
@@ -30,6 +30,14 @@ export function Navbar() {
   } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const DEMO_HOME: Record<string, string> = {
+    student: "/student",
+    teacher: "/teacher/dashboard",
+    admin: "/admin/dashboard",
+    owner: "/owner",
+    dual: "/",
+  };
+
   const isTeacher = Boolean(
     me?.roles.some((r) => r.role_key === "teacher") || me?.teacher_profile_id
   );
@@ -38,27 +46,18 @@ export function Navbar() {
     previewMode && (previewPersona === "owner" || previewPersona === "dual")
   );
 
+  const isSignedIn = Boolean(accessToken || previewMode);
+  const isStudent = isSignedIn && !isTeacher && !isAdmin && !isOwner;
+
   const navLinks = [
     { href: "/", label: "Home", show: true },
-    { href: "/directory", label: "Directory", show: true },
-    { href: "/free-slots", label: "Free Slots", show: true },
-    { href: "/timetables", label: "Timetables", show: true },
-    { href: "/student", label: "Student", show: true },
-    {
-      href: "/teacher/dashboard",
-      label: "Teacher",
-      show: !accessToken || isTeacher,
-    },
-    {
-      href: "/admin/dashboard",
-      label: "Admin",
-      show: isAdmin,
-    },
-    {
-      href: "/owner",
-      label: "Owner",
-      show: isOwner || !accessToken,
-    },
+    { href: "/directory", label: "Directory", show: isSignedIn },
+    { href: "/free-slots", label: "Free Slots", show: isSignedIn },
+    { href: "/timetables", label: "Timetables", show: isSignedIn },
+    { href: "/student", label: "Student", show: isStudent || (previewMode && previewPersona === "dual") },
+    { href: "/teacher/dashboard", label: "Teacher", show: isTeacher },
+    { href: "/admin/dashboard", label: "Admin", show: isAdmin },
+    { href: "/owner", label: "Owner", show: isOwner },
     { href: "/about", label: "About", show: true },
   ].filter((item) => item.show);
 
@@ -69,39 +68,42 @@ export function Navbar() {
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <FlaskConical className="h-3.5 w-3.5 shrink-0" />
-              SAMPLE UI PREVIEW — Fictional demo data. Real backend auth &amp;
-              RLS remain fail-closed.
+              DEMO MODE — Fictional sample data only. Changes stay in your
+              browser and never touch the real database.
             </span>
             <div className="flex items-center gap-2">
               <label className="inline-flex items-center gap-1.5 text-[11px] font-medium">
-                Portal Role:
+                Demo Portal:
                 <select
                   value={previewPersona}
-                  onChange={(e) =>
-                    changePreviewPersona(
-                      e.target.value as
-                        | "dual"
-                        | "teacher"
-                        | "admin"
-                        | "student"
-                        | "owner"
-                    )
-                  }
+                  onChange={(e) => {
+                    const next = e.target.value as
+                      | "dual"
+                      | "teacher"
+                      | "admin"
+                      | "student"
+                      | "owner";
+                    changePreviewPersona(next);
+                    router.push(DEMO_HOME[next] ?? "/");
+                  }}
                   className="rounded border border-amber-400 bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-950"
                 >
-                  <option value="dual">All Portals (Teacher + Admin + Owner)</option>
-                  <option value="student">Student / Public Visitor</option>
-                  <option value="teacher">Teacher Only</option>
-                  <option value="admin">Campus Admin Only</option>
-                  <option value="owner">Project Owner Only</option>
+                  <option value="dual">All Portals (Switch Freely)</option>
+                  <option value="student">Student Portal</option>
+                  <option value="teacher">Teacher Portal</option>
+                  <option value="admin">Campus Admin Portal</option>
+                  <option value="owner">Project Owner Console</option>
                 </select>
               </label>
               <button
                 type="button"
-                onClick={disablePreviewMode}
+                onClick={() => {
+                  disablePreviewMode();
+                  router.push("/");
+                }}
                 className="rounded border border-amber-400 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-amber-950 hover:bg-amber-50"
               >
-                Exit Preview
+                Exit Demo
               </button>
             </div>
           </div>
@@ -159,21 +161,10 @@ export function Navbar() {
             );
           })}
 
-          {!configured && !previewMode && (
-            <button
-              type="button"
-              onClick={enablePreviewMode}
-              className="btn-press ml-1 inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100"
-            >
-              <FlaskConical className="h-3.5 w-3.5" />
-              UI Preview
-            </button>
-          )}
-
-          {accessToken && me ? (
+          {isSignedIn && me ? (
             <div className="ml-2 flex items-center gap-2 border-l border-[var(--border-hairline)] pl-3">
               <Link
-                href="/auth/register"
+                href={isAdmin ? "/admin/dashboard" : isTeacher ? "/teacher/dashboard" : "/student"}
                 className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-white px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent-cobalt)]"
               >
                 {isAdmin ? (
@@ -185,14 +176,28 @@ export function Navbar() {
               </Link>
               <button
                 type="button"
-                onClick={signOut}
+                onClick={() => {
+                  void signOut().then(() => router.push("/"));
+                }}
                 className="btn-press inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-white px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-red-300 hover:text-red-700"
-                title={previewMode ? "Exit Preview" : "Sign out"}
+                title={previewMode ? "Exit Demo" : "Sign out"}
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>{previewMode ? "Exit" : "Sign out"}</span>
               </button>
             </div>
+          ) : isSignedIn && previewMode ? (
+            <button
+              type="button"
+              onClick={() => {
+                disablePreviewMode();
+                router.push("/");
+              }}
+              className="btn-press ml-2 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-950 hover:bg-amber-100"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Exit Demo
+            </button>
           ) : (
             <Link
               href="/auth/login"
@@ -255,17 +260,17 @@ export function Navbar() {
                 </Link>
               );
             })}
-            {!configured && !previewMode && (
+            {!previewMode && !accessToken && (
               <button
                 type="button"
                 onClick={() => {
-                  enablePreviewMode();
+                  enablePreviewMode("dual");
                   setMobileOpen(false);
                 }}
                 className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-left text-xs font-medium text-amber-900"
               >
                 <FlaskConical className="h-3.5 w-3.5" />
-                Open Sample UI Preview
+                Try Interactive Demo
               </button>
             )}
             {accessToken && me && (

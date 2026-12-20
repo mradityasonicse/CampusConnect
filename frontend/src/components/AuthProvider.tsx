@@ -31,7 +31,7 @@ interface AuthContextValue {
   userEmail: string | null;
   me: MeResponse | null;
   authError: string | null;
-  enablePreviewMode: () => void;
+  enablePreviewMode: (persona?: PreviewPersona) => void;
   disablePreviewMode: () => void;
   changePreviewPersona: (persona: PreviewPersona) => void;
   refreshMe: () => Promise<void>;
@@ -125,11 +125,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [loadMe, applyPreviewState]);
 
-  const enablePreviewMode = useCallback(() => {
-    setSamplePreviewActive(true);
-    setSamplePreviewPersona("dual");
-    applyPreviewState("dual");
-  }, [applyPreviewState]);
+  const enablePreviewMode = useCallback(
+    (persona: PreviewPersona = "dual") => {
+      setSamplePreviewActive(true);
+      setSamplePreviewPersona(persona);
+      applyPreviewState(persona);
+    },
+    [applyPreviewState]
+  );
 
   const changePreviewPersona = useCallback(
     (persona: PreviewPersona) => {

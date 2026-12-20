@@ -20,7 +20,6 @@ import type { CampusPublic, OwnerOverview } from "@/lib/types";
 export default function OwnerGovernancePage() {
   const {
     loading,
-    configured,
     previewMode,
     enablePreviewMode,
     accessToken,
@@ -147,14 +146,14 @@ export default function OwnerGovernancePage() {
             >
               Sign In
             </Link>
-            {!configured && !previewMode && (
+            {!previewMode && (
               <button
                 type="button"
-                onClick={enablePreviewMode}
+                onClick={() => enablePreviewMode("owner")}
                 className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-medium text-amber-950"
               >
                 <FlaskConical className="h-4 w-4" />
-                Open Sample UI Preview
+                Try Demo Owner
               </button>
             )}
           </div>
@@ -165,14 +164,14 @@ export default function OwnerGovernancePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="border-b border-[var(--border-hairline)] pb-6">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent-cobalt)]">
+      <div className="border-b border-white/15 pb-6">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#ffb700]">
           Three-Owner Governance &amp; Authority Separation
         </p>
-        <h1 className="mt-2 font-serif text-4xl text-[var(--ink-primary)] sm:text-5xl">
+        <h1 className="mt-2 font-serif text-4xl text-white sm:text-5xl">
           Project Owner Governance Console
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[var(--ink-secondary)]">
+        <p className="mt-2 max-w-3xl text-sm text-zinc-300">
           Campus Administrator appointments and revocations require 2/3 owner
           approval; owner roster changes and recovery require unanimous approval.
           Owner authority is separated from routine teacher personal data.

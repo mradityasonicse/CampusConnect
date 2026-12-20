@@ -395,7 +395,7 @@ export function DirectoryExplorer({
           {!previewMode && (
             <button
               type="button"
-              onClick={enablePreviewMode}
+              onClick={() => enablePreviewMode("student")}
               className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-amber-400 bg-white px-3.5 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-100"
             >
               <FlaskConical className="h-3.5 w-3.5" />

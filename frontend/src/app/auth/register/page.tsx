@@ -206,7 +206,7 @@ export default function RegisterAndOnboardingPage() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent-cobalt)]">
+          <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.18em] text-[#ffb700]">
             {hasInviteParam ? (
               <>
                 <ShieldCheck className="h-4 w-4" />
@@ -219,7 +219,7 @@ export default function RegisterAndOnboardingPage() {
               </>
             )}
           </p>
-          <h1 className="mt-2 text-3xl font-medium text-[var(--ink-primary)] sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-medium text-white sm:text-4xl">
             {hasInviteParam
               ? "Accept Faculty Invitation"
               : "Create Student Account"}
@@ -228,7 +228,7 @@ export default function RegisterAndOnboardingPage() {
         {!accessToken && (
           <Link
             href="/auth/login"
-            className="text-xs font-medium text-[var(--accent-cobalt)] hover:underline"
+            className="text-xs font-medium text-[#ffb700] hover:underline"
           >
             Already have an account? Sign in &rarr;
           </Link>

@@ -50,7 +50,7 @@ export function TeacherPortalShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { loading, configured, previewMode, enablePreviewMode, accessToken, me } =
+  const { loading, previewMode, enablePreviewMode, accessToken, me } =
     useAuth();
 
   if (loading) {
@@ -80,20 +80,14 @@ export function TeacherPortalShell({
             >
               Sign In
             </Link>
-            <Link
-              href="/auth/register"
-              className="btn-press rounded-lg border border-[var(--border-hairline)] bg-white px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)]"
-            >
-              Apply as Faculty
-            </Link>
-            {!configured && !previewMode && (
+            {!previewMode && (
               <button
                 type="button"
-                onClick={enablePreviewMode}
+                onClick={() => enablePreviewMode("teacher")}
                 className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-medium text-amber-950 hover:bg-amber-100"
               >
                 <FlaskConical className="h-4 w-4" />
-                Open Sample UI Preview
+                Try Demo Teacher
               </button>
             )}
           </div>
@@ -149,7 +143,7 @@ export function TeacherPortalShell({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
         <nav className="flex flex-wrap gap-2" aria-label="Teacher Portal Navigation">
           {links.map((item) => {
             const active = pathname === item.href;
@@ -159,8 +153,8 @@ export function TeacherPortalShell({
                 href={item.href}
                 className={`btn-press inline-flex items-center gap-2 rounded-[12px] border px-4 py-2 text-xs font-medium ${
                   active
-                    ? "border-[#181d26] bg-[#181d26] text-white"
-                    : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc] hover:text-[#181d26]"
+                    ? "border-[#ffb700] bg-[#ffb700] text-[#181d26]"
+                    : "border-white/20 bg-white/95 text-[#181d26] hover:bg-white"
                 }`}
               >
                 {item.icon}
@@ -171,12 +165,14 @@ export function TeacherPortalShell({
         </nav>
         <Link
           href={`/teachers/${me.teacher_profile_id}`}
-          className="text-xs font-medium text-[var(--accent-cobalt)] hover:underline"
+          className="text-xs font-medium text-[#ffb700] hover:underline"
         >
           View Public Directory Card &rarr;
         </Link>
       </div>
-      {children}
+      <div className="rounded-2xl border border-white/15 bg-white/96 p-5 shadow-2xl sm:p-8">
+        {children}
+      </div>
     </div>
   );
 }
@@ -191,7 +187,7 @@ export function AdminPortalShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { loading, configured, previewMode, enablePreviewMode, accessToken, me } =
+  const { loading, previewMode, enablePreviewMode, accessToken, me } =
     useAuth();
   const adminRoles = me?.roles.filter((r) => r.role_key === "campus_admin") ?? [];
 
@@ -222,14 +218,14 @@ export function AdminPortalShell({
             >
               Sign In / Check Roles
             </Link>
-            {!configured && !previewMode && (
+            {!previewMode && (
               <button
                 type="button"
-                onClick={enablePreviewMode}
+                onClick={() => enablePreviewMode("admin")}
                 className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-medium text-amber-950 hover:bg-amber-100"
               >
                 <FlaskConical className="h-4 w-4" />
-                Open Sample UI Preview
+                Try Demo Admin
               </button>
             )}
           </div>
@@ -278,7 +274,7 @@ export function AdminPortalShell({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-white/15 pb-4 sm:flex-row sm:items-center">
         <nav className="flex flex-wrap gap-2" aria-label="Administrator Portal Navigation">
           {links.map((item) => {
             const active = pathname === item.href;
@@ -288,8 +284,8 @@ export function AdminPortalShell({
                 href={item.href}
                 className={`btn-press inline-flex items-center gap-2 rounded-[12px] border px-4 py-2 text-xs font-medium ${
                   active
-                    ? "border-[#181d26] bg-[#181d26] text-white"
-                    : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc] hover:text-[#181d26]"
+                    ? "border-[#ffb700] bg-[#ffb700] text-[#181d26]"
+                    : "border-white/20 bg-white/95 text-[#181d26] hover:bg-white"
                 }`}
               >
                 {item.icon}
@@ -303,7 +299,7 @@ export function AdminPortalShell({
           value={selectedCampusId}
           onChange={(e) => onSelectCampusId(e.target.value)}
           aria-label="Select campus"
-          className="rounded-lg border border-[var(--border-hairline)] bg-white px-3 py-2 text-xs font-medium"
+          className="rounded-lg border border-white/25 bg-white px-3 py-2 text-xs font-medium text-[#181d26]"
         >
           {adminRoles.map((role) => (
             <option key={role.campus_id} value={role.campus_id}>
@@ -312,7 +308,9 @@ export function AdminPortalShell({
           ))}
         </select>
       </div>
-      {children}
+      <div className="rounded-2xl border border-white/15 bg-white/96 p-5 shadow-2xl sm:p-8">
+        {children}
+      </div>
     </div>
   );
 }

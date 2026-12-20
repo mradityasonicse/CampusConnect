@@ -3,14 +3,32 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, KeyRound, Mail, RefreshCw } from "lucide-react";
+import {
+  AlertCircle,
+  FlaskConical,
+  GraduationCap,
+  KeyRound,
+  Mail,
+  RefreshCw,
+  ShieldCheck,
+  UserCheck,
+} from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { configured, accessToken, me, authError, refreshMe } = useAuth();
+  const {
+    configured,
+    previewMode,
+    enablePreviewMode,
+    disablePreviewMode,
+    accessToken,
+    me,
+    authError,
+    refreshMe,
+  } = useAuth();
 
   const [view, setView] = useState<"signin" | "forgot" | "recovery">("signin");
   const [email, setEmail] = useState("");
@@ -54,6 +72,7 @@ export default function LoginPage() {
     setError(null);
     setNotice(null);
     try {
+      if (previewMode) disablePreviewMode();
       const { error: signInErr } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -123,10 +142,10 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-12 sm:px-6">
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent-cobalt)]">
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#ffb700]">
         CampusConnect Authentication
       </p>
-      <h1 className="mt-2 font-serif text-4xl text-[var(--ink-primary)]">
+      <h1 className="mt-2 font-serif text-4xl text-white">
         {view === "signin" && "Sign in to your portal"}
         {view === "forgot" && "Reset your password"}
         {view === "recovery" && "Set a new password"}
@@ -308,6 +327,65 @@ export default function LoginPage() {
             </button>
           </form>
         )}
+      </div>
+
+      {/* Dedicated Interactive Demo Portals Launcher (isolated in browser) */}
+      <div className="editorial-card mt-6 rounded-2xl border-amber-300 bg-amber-50/70 p-6">
+        <div className="flex items-center gap-2 text-amber-950">
+          <FlaskConical className="h-4 w-4 shrink-0" />
+          <h2 className="text-base font-semibold">
+            Try Interactive Demo Portals (Fictional Data)
+          </h2>
+        </div>
+        <p className="mt-1 text-xs leading-relaxed text-amber-900">
+          Each role opens its own separate portal with sample faculty, classes,
+          free slots, and workflows. Changes stay in your browser only and
+          never touch the real database.
+        </p>
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <button
+            type="button"
+            onClick={() => {
+              enablePreviewMode("admin");
+              router.push("/admin/dashboard");
+            }}
+            className="btn-press flex flex-col items-start gap-1 rounded-[10px] border border-[#181d26] bg-[#181d26] px-4 py-3 text-left text-white hover:bg-[#0d1218]"
+          >
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+              <ShieldCheck className="h-4 w-4 text-[#f4d35e]" />
+              Demo Admin
+            </span>
+            <span className="text-[11px] text-white/80">/admin/dashboard</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              enablePreviewMode("teacher");
+              router.push("/teacher/dashboard");
+            }}
+            className="btn-press flex flex-col items-start gap-1 rounded-[10px] border border-[#aa2d00] bg-[#aa2d00] px-4 py-3 text-left text-white hover:bg-[#8f2500]"
+          >
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+              <UserCheck className="h-4 w-4 text-[#fcab79]" />
+              Demo Teacher
+            </span>
+            <span className="text-[11px] text-white/80">/teacher/dashboard</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              enablePreviewMode("student");
+              router.push("/student");
+            }}
+            className="btn-press flex flex-col items-start gap-1 rounded-[10px] border border-[#0a2e0e] bg-[#0a2e0e] px-4 py-3 text-left text-white hover:bg-[#124016]"
+          >
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+              <GraduationCap className="h-4 w-4 text-[#a8d8c4]" />
+              Demo Student
+            </span>
+            <span className="text-[11px] text-white/80">/student</span>
+          </button>
+        </div>
       </div>
     </div>
   );
