@@ -535,7 +535,7 @@ function SplashCursor({
     };
 
     const fit = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
       const width = Math.max(1, Math.floor(canvas.clientWidth * ratio));
       const height = Math.max(1, Math.floor(canvas.clientHeight * ratio));
       if (canvas.width === width && canvas.height === height) return;
@@ -868,6 +868,7 @@ function SplashCursor({
       const s = settingsRef.current;
       const dt = clamp((now - last) / 1000, 0, 1 / 60);
       last = now;
+      if (document.hidden) return;
       resize();
       advanceIntro(now);
       if (introPointer.moved) {

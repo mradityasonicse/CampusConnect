@@ -19,6 +19,8 @@
   letter-spacing: inherit;
   color: inherit;
   cursor: pointer;
+  transform: translateZ(0);
+  will-change: filter, opacity;
   transition:
     filter 0.3s ease,
     color 0.3s ease;
@@ -74,6 +76,7 @@
   height: var(--corner-size, 1rem);
   border: var(--border-width, 3px) solid var(--border-color, currentColor);
   border-radius: 3px;
+  will-change: transform, opacity;
   filter: drop-shadow(0 0 4px var(--glow-color, transparent));
 }
 

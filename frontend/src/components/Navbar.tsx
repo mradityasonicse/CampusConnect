@@ -74,7 +74,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40">
       {previewMode && (
-        <div className="border-b border-amber-300 bg-amber-100/95 px-4 py-1.5 text-xs text-amber-950 backdrop-blur-md">
+        <div className="border-b border-amber-300 bg-amber-100/95 px-4 py-1.5 text-xs text-amber-950">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <FlaskConical className="h-3.5 w-3.5 shrink-0" />
@@ -122,7 +122,7 @@ export function Navbar() {
 
       {/* Floating Glass Pill Navigation Bar with Smooth Sliding Active Indicator */}
       <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-6 lg:px-8">
-        <div className="flex h-14 items-center justify-between gap-3 rounded-full border border-[#173f32]/15 bg-[#fbfbf7]/80 px-3 shadow-[0_10px_35px_-12px_rgba(18,53,39,0.22),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl sm:px-4">
+        <div className="flex h-14 items-center justify-between gap-3 rounded-full border border-[#173f32]/15 bg-[#fbfbf7]/92 px-3 shadow-[0_10px_35px_-12px_rgba(18,53,39,0.22),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-md sm:px-4">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
@@ -277,7 +277,7 @@ export function Navbar() {
 
         {/* Mobile Glass Dropdown Menu */}
         {mobileOpen && (
-          <div className="mt-2 rounded-3xl border border-[#173f32]/15 bg-[#fbfbf7]/95 p-3 shadow-[0_18px_40px_-14px_rgba(18,53,39,0.28)] backdrop-blur-xl lg:hidden">
+          <div className="mt-2 rounded-3xl border border-[#173f32]/15 bg-[#fbfbf7]/96 p-3 shadow-[0_18px_40px_-14px_rgba(18,53,39,0.28)] backdrop-blur-md lg:hidden">
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
               {navLinks.map((link) => {
                 const active = isActive(link.href);
