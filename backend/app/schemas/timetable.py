@@ -70,6 +70,19 @@ class PublicTimetableSlotOut(BaseModel):
     updated_at: datetime
 
 
+class TeacherFreeTimeLocationOut(BaseModel):
+    """Public building/cabin location where a teacher sits in free time."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    building_name: str | None = None
+    building_code: str | None = None
+    room_code: str | None = None
+    room_label: str | None = None
+    floor_label: str | None = None
+    hours_note: str | None = None
+
+
 class PublicTeacherTimetableOut(BaseModel):
     """Allowlisted public weekly timetable response for any approved active teacher."""
 
@@ -87,6 +100,7 @@ class PublicTeacherTimetableOut(BaseModel):
     timetable_version: int = 0
     last_updated_at: datetime | None = None
     has_published_timetable: bool = False
+    free_time_location: TeacherFreeTimeLocationOut | None = None
     slots: list[PublicTimetableSlotOut] = Field(default_factory=list)
 
 

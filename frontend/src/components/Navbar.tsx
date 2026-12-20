@@ -44,22 +44,19 @@ export function Navbar() {
   );
   const isAdmin = Boolean(me?.roles.some((r) => r.role_key === "campus_admin"));
   const isOwner = Boolean(
-    previewMode && (previewPersona === "owner" || previewPersona === "dual")
+    me?.is_owner ||
+      (previewMode && (previewPersona === "owner" || previewPersona === "dual"))
   );
 
   const isSignedIn = Boolean(accessToken || previewMode);
-  const isStudent = isSignedIn && !isTeacher && !isAdmin && !isOwner;
 
+  // Student-facing routes are intentionally open to everyone with ZERO login required.
   const navLinks = [
     { href: "/", label: "Home", show: true },
-    { href: "/directory", label: "Directory", show: isSignedIn },
-    { href: "/free-slots", label: "Free Slots", show: isSignedIn },
-    { href: "/timetables", label: "Timetables", show: isSignedIn },
-    {
-      href: "/student",
-      label: "Student",
-      show: isStudent || (previewMode && previewPersona === "dual"),
-    },
+    { href: "/student", label: "Student", show: true },
+    { href: "/directory", label: "Directory", show: true },
+    { href: "/free-slots", label: "Free Slots", show: true },
+    { href: "/timetables", label: "Timetables", show: true },
     { href: "/teacher/dashboard", label: "Teacher", show: isTeacher },
     { href: "/admin/dashboard", label: "Admin", show: isAdmin },
     { href: "/owner", label: "Owner", show: isOwner },
@@ -123,25 +120,23 @@ export function Navbar() {
 
       {/* Floating Glass Pill Navigation Bar with Smooth Sliding Active Indicator */}
       <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-6 lg:px-8">
-        <div className="flex h-14 items-center justify-between gap-3 rounded-full border border-[#173f32]/15 bg-[#fbfbf7]/92 px-3 shadow-[0_10px_35px_-12px_rgba(18,53,39,0.22),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-md sm:px-4">
+        <div className="flex h-14 items-center justify-between gap-3 rounded-full border border-white/80 bg-white/82 px-3 shadow-[0_12px_38px_-14px_rgba(67,56,202,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl sm:px-4">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
             className="group flex min-w-0 shrink-0 items-center gap-2.5 pl-1"
           >
             <Image
-              src="/campusconnect-mark.png"
-              alt="CampusConnect Logo"
-              width={32}
-              height={32}
+              src="/rungta-logo.jpg"
+              alt="Rungta International Skills University"
+              width={116}
+              height={40}
               priority
-              className="h-8 w-8 shrink-0 rounded-full border border-[#173f32]/15 bg-white object-contain p-0.5"
+              className="h-8 w-auto shrink-0 rounded-md object-contain mix-blend-multiply sm:h-9"
             />
-            <span className="font-serif text-xl font-normal tracking-tight text-[#123527] sm:text-2xl">
+            <span className="hidden h-5 w-px bg-[#14523e]/20 sm:inline-block" />
+            <span className="font-serif text-lg font-normal tracking-tight text-[#0f2920] sm:text-xl">
               CampusConnect
-            </span>
-            <span className="hidden rounded-full bg-[#d0df83] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#123527] xl:inline-block">
-              Verified Atlas
             </span>
           </Link>
 
@@ -179,7 +174,7 @@ export function Navbar() {
                   {active && (
                     <motion.span
                       layoutId="nav-active-pill"
-                      className="absolute inset-0 z-0 rounded-full bg-[#173f32] shadow-[0_4px_14px_-4px_rgba(23,63,50,0.55)]"
+                      className="absolute inset-0 z-0 rounded-full bg-gradient-to-r from-[#14523e] via-[#0f766e] to-[#4338ca] shadow-[0_4px_14px_-4px_rgba(67,56,202,0.5)]"
                       transition={{
                         type: "spring",
                         stiffness: 380,
@@ -199,11 +194,13 @@ export function Navbar() {
               <>
                 <Link
                   href={
-                    isAdmin
-                      ? "/admin/dashboard"
-                      : isTeacher
-                        ? "/teacher/dashboard"
-                        : "/student"
+                    isOwner
+                      ? "/owner"
+                      : isAdmin
+                        ? "/admin/dashboard"
+                        : isTeacher
+                          ? "/teacher/dashboard"
+                          : "/student"
                   }
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#173f32]/15 bg-white/90 px-3 py-1.5 text-xs font-medium text-[#123527] hover:border-[#173f32]"
                 >
@@ -301,11 +298,13 @@ export function Navbar() {
                 <div className="mt-2 flex items-center justify-between border-t border-[#173f32]/15 pt-2.5 px-2">
                   <Link
                     href={
-                      isAdmin
-                        ? "/admin/dashboard"
-                        : isTeacher
-                          ? "/teacher/dashboard"
-                          : "/student"
+                      isOwner
+                        ? "/owner"
+                        : isAdmin
+                          ? "/admin/dashboard"
+                          : isTeacher
+                            ? "/teacher/dashboard"
+                            : "/student"
                     }
                     onClick={() => setMobileOpen(false)}
                     className="text-xs font-medium text-[#123527]"

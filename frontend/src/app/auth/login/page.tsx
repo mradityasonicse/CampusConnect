@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  Crown,
   Eye,
   EyeOff,
   FlaskConical,
@@ -32,7 +34,9 @@ export default function LoginPage() {
     refreshMe,
   } = useAuth();
 
-  const [view, setView] = useState<"signin" | "forgot" | "recovery">("signin");
+  const [view, setView] = useState<"signin" | "forgot" | "recovery" | "mfa">("signin");
+  const [mfaFactorId, setMfaFactorId] = useState<string>("");
+  const [mfaCode, setMfaCode] = useState<string>("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -56,7 +60,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (accessToken && me && view === "signin") {
-      if (me.roles.some((r) => r.role_key === "campus_admin")) {
+      if (me.is_owner) {
+        router.replace("/owner");
+      } else if (me.roles.some((r) => r.role_key === "campus_admin")) {
         router.replace("/admin/dashboard");
       } else if (me.teacher_profile_id) {
         router.replace("/teacher/dashboard");
@@ -83,6 +89,23 @@ export default function LoginPage() {
       if (signInErr) {
         setError(signInErr.message);
       } else {
+        // Check if account has verified TOTP MFA factors needing AAL2 verification
+        const { data: aalData } =
+          await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (
+          aalData?.currentLevel === "aal1" &&
+          aalData?.nextLevel === "aal2"
+        ) {
+          const { data: factorData } = await supabase.auth.mfa.listFactors();
+          const verifiedTotp = factorData?.totp?.find(
+            (f) => f.status === "verified"
+          );
+          if (verifiedTotp) {
+            setMfaFactorId(verifiedTotp.id);
+            setView("mfa");
+            return;
+          }
+        }
         await refreshMe();
       }
     } finally {
@@ -143,16 +166,62 @@ export default function LoginPage() {
     }
   };
 
+  const handleMfaVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !mfaFactorId) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const { data: challenge, error: cErr } = await supabase.auth.mfa.challenge(
+        { factorId: mfaFactorId }
+      );
+      if (cErr) {
+        setError(cErr.message);
+        return;
+      }
+      const { error: vErr } = await supabase.auth.mfa.verify({
+        factorId: mfaFactorId,
+        challengeId: challenge.id,
+        code: mfaCode.trim(),
+      });
+      if (vErr) {
+        setError(vErr.message);
+        return;
+      }
+      await refreshMe();
+      setView("signin");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-xl px-4 py-12 sm:px-6">
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#2f6b53]">
-        CampusConnect Authentication
+      <div className="mb-4 inline-flex items-center gap-2.5 rounded-2xl bg-white/88 px-3.5 py-2 shadow-sm">
+        <Image
+          src="/rungta-logo.jpg"
+          alt="Rungta International Skills University"
+          width={126}
+          height={44}
+          className="h-8 w-auto object-contain"
+        />
+      </div>
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#4338ca]">
+        CampusConnect Staff &amp; Governance Login
       </p>
-      <h1 className="mt-2 font-serif text-5xl text-[#123527]">
+      <h1 className="mt-2 font-serif text-5xl text-[#0f2920]">
         {view === "signin" && "Sign in to your portal"}
+        {view === "mfa" && "Enter 6-digit MFA code"}
         {view === "forgot" && "Reset your password"}
         {view === "recovery" && "Set a new password"}
       </h1>
+      <p className="mt-2 text-xs text-[#2c433a]">
+        Students do <strong>not</strong> need to log in —{" "}
+        <Link href="/student" className="font-semibold text-[#4338ca] underline">
+          open the Student Portal directly &rarr;
+        </Link>
+      </p>
 
       {!configured && (
         <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
@@ -282,6 +351,39 @@ export default function LoginPage() {
           </form>
         )}
 
+        {view === "mfa" && (
+          <form onSubmit={handleMfaVerify} className="space-y-4">
+            <p className="text-xs text-[#2c433a]">
+              Open your authenticator app and enter the 6-digit verification
+              code to complete AAL2 sign-in.
+            </p>
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              required
+              placeholder="123456"
+              value={mfaCode}
+              onChange={(e) =>
+                setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+              }
+              className="w-full rounded-lg border border-[#4338ca]/30 bg-white px-4 py-3 text-center font-mono text-2xl tracking-[0.35em]"
+            />
+            {error && (
+              <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={busy || mfaCode.length !== 6}
+              className="btn-press sv-btn-primary w-full py-2.5 text-sm font-medium disabled:opacity-50"
+            >
+              {busy ? "Verifying MFA..." : "Verify & Continue"}
+            </button>
+          </form>
+        )}
+
         {view === "forgot" && (
           <form onSubmit={handlePasswordResetRequest} className="space-y-4">
             <div>
@@ -387,7 +489,22 @@ export default function LoginPage() {
           Fictional sample data only. Each role opens its own separate portal in
           your browser without touching the real database.
         </p>
-        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <button
+            type="button"
+            onClick={() => {
+              enablePreviewMode("owner");
+              window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+              router.push("/owner");
+            }}
+            className="btn-press flex flex-col items-start gap-1 rounded-xl bg-gradient-to-br from-[#312e81] to-[#6d28d9] px-4 py-3 text-left text-white hover:opacity-95"
+          >
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+              <Crown className="h-4 w-4 text-[#fde68a]" />
+              Demo Owner
+            </span>
+            <span className="text-[11px] text-indigo-100">/owner</span>
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -395,13 +512,13 @@ export default function LoginPage() {
               window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
               router.push("/admin/dashboard");
             }}
-            className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#173f32] px-4 py-3 text-left text-[#faf8f1] hover:bg-[#0f2018]"
+            className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#14523e] px-4 py-3 text-left text-white hover:bg-[#0b241c]"
           >
             <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-              <ShieldCheck className="h-4 w-4 text-[#d0df83]" />
+              <ShieldCheck className="h-4 w-4 text-[#c8e65e]" />
               Demo Admin
             </span>
-            <span className="text-[11px] text-[#e4ebdf]">/admin/dashboard</span>
+            <span className="text-[11px] text-emerald-100">/admin</span>
           </button>
           <button
             type="button"
@@ -410,13 +527,13 @@ export default function LoginPage() {
               window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
               router.push("/teacher/dashboard");
             }}
-            className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#b8432a] px-4 py-3 text-left text-[#fffdf8] hover:bg-[#963520]"
+            className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#c81e2b] px-4 py-3 text-left text-white hover:bg-[#991b1b]"
           >
             <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-              <UserCheck className="h-4 w-4 text-[#fcab79]" />
+              <UserCheck className="h-4 w-4 text-[#fdba74]" />
               Demo Teacher
             </span>
-            <span className="text-[11px] text-white/85">/teacher/dashboard</span>
+            <span className="text-[11px] text-rose-100">/teacher</span>
           </button>
           <button
             type="button"
@@ -425,14 +542,22 @@ export default function LoginPage() {
               window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
               router.push("/student");
             }}
-            className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#d0df83] px-4 py-3 text-left text-[#123527] hover:bg-[#c2d46e]"
+            className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#c8e65e] px-4 py-3 text-left text-[#0f2920] hover:bg-[#b7d94a]"
           >
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-              <GraduationCap className="h-4 w-4 text-[#173f32]" />
-              Demo Student
+              <GraduationCap className="h-4 w-4 text-[#14523e]" />
+              Student (Open)
             </span>
-            <span className="text-[11px] text-[#35463c]">/student</span>
+            <span className="text-[11px] text-[#2c433a]">/student</span>
           </button>
+        </div>
+        <div className="mt-3 text-right">
+          <Link
+            href="/auth/mfa"
+            className="text-xs font-semibold text-[#4338ca] hover:underline"
+          >
+            Configure Two-Factor MFA (/auth/mfa) &rarr;
+          </Link>
         </div>
       </div>
     </div>

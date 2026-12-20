@@ -105,6 +105,7 @@ export interface MeResponse {
   email_verified: boolean;
   mfa_verified?: boolean;
   aal?: string | null;
+  is_owner?: boolean;
   roles: RoleAssignment[];
   teacher_profile_id: string | null;
   latest_registration: RegistrationApplication | null;
@@ -295,7 +296,123 @@ export interface AdminTeacherProfileSummary {
   designation_name: string | null;
   suspension_reason: string | null;
   archive_reason: string | null;
+  last_state_action?: "suspended" | "reinstated" | "archived" | null;
+  previous_publication_state?:
+    | "unpublished"
+    | "published"
+    | "suspended"
+    | "archived"
+    | null;
+  last_state_changed_at?: string | null;
   updated_at: string;
+}
+
+export interface AdminSensitiveReviewHistoryItem {
+  revision_id: string;
+  profile_id: string;
+  current_full_name: string;
+  requested_full_name: string;
+  changed_sensitive_fields: string[];
+  decision: "approved" | "rejected" | "changes_requested";
+  teacher_message: string | null;
+  reviewed_at: string;
+}
+
+export interface OwnerAdminAccount {
+  id: string;
+  user_id: string;
+  full_name: string;
+  email: string;
+  role_key: "campus_admin" | "dept_admin";
+  campus_id: string;
+  campus_name: string;
+  department_name: string | null;
+  status: "active" | "deactivated";
+  mfa_enabled: boolean;
+  permissions: string[];
+  created_at: string;
+  last_active_at: string | null;
+}
+
+export interface OwnerDepartmentAdminMember {
+  id: string;
+  full_name: string;
+  email: string;
+  department: string;
+  designation: string;
+  is_dept_admin: boolean;
+  status: "active" | "suspended" | "inactive";
+  free_time_building: string | null;
+}
+
+export interface OwnerSystemChangeRequest {
+  id: string;
+  title: string;
+  category:
+    | "security"
+    | "policy"
+    | "access_control"
+    | "infrastructure"
+    | "governance";
+  requested_by: string;
+  impact: "high" | "critical" | "medium";
+  summary: string;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+  decided_at: string | null;
+}
+
+export interface OwnerSystemHealthMetric {
+  id: string;
+  service: string;
+  status: "healthy" | "degraded" | "down";
+  uptime_pct: number;
+  latency_ms: number;
+  requests_24h: number;
+  error_rate_pct: number;
+}
+
+export interface OwnerApiUsagePoint {
+  endpoint: string;
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  calls_24h: number;
+  avg_ms: number;
+  error_pct: number;
+}
+
+export interface OwnerUserGrowthPoint {
+  label: string;
+  students: number;
+  teachers: number;
+  admins: number;
+  total: number;
+}
+
+export interface OwnerInstitutionSettings {
+  institution_name: string;
+  campus_code: string;
+  support_email: string;
+  student_portal_open_access: boolean;
+  faculty_invite_only: boolean;
+  admin_redo_window_hours: number;
+  require_mfa_owner: boolean;
+  require_mfa_admin: boolean;
+  require_mfa_teacher: boolean;
+  session_timeout_minutes: number;
+  maintenance_mode: boolean;
+  operating_days: DayOfWeek[];
+}
+
+export interface OwnerConsoleData {
+  admin_accounts: OwnerAdminAccount[];
+  role_permissions: Record<string, string[]>;
+  faculty_and_dept_admins: OwnerDepartmentAdminMember[];
+  system_change_requests: OwnerSystemChangeRequest[];
+  system_audit_logs: AdminAuditEvent[];
+  system_health: OwnerSystemHealthMetric[];
+  api_usage: OwnerApiUsagePoint[];
+  user_growth: Record<"7d" | "30d" | "90d" | "1y", OwnerUserGrowthPoint[]>;
+  settings: OwnerInstitutionSettings;
 }
 
 export interface TaxonomyItemAdmin {
@@ -420,6 +537,15 @@ export interface PublicTimetableSlot {
   updated_at: string;
 }
 
+export interface TeacherFreeTimeLocation {
+  building_name: string | null;
+  building_code: string | null;
+  room_code: string | null;
+  room_label: string | null;
+  floor_label: string | null;
+  hours_note: string | null;
+}
+
 export interface PublicTeacherTimetable {
   teacher_id: string;
   teacher_full_name: string;
@@ -431,6 +557,7 @@ export interface PublicTeacherTimetable {
   timetable_version: number;
   last_updated_at: string | null;
   has_published_timetable: boolean;
+  free_time_location?: TeacherFreeTimeLocation | null;
   slots: PublicTimetableSlot[];
 }
 

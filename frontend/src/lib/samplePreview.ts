@@ -1,6 +1,7 @@
 import type {
   AdminAuditEvent,
   AdminAuditEventPage,
+  AdminSensitiveReviewHistoryItem,
   AdminSensitiveReviewQueueItem,
   AdminTaxonomyBundle,
   AdminTeacherProfileSummary,
@@ -11,7 +12,11 @@ import type {
   DayOfWeek,
   MeResponse,
   NotificationEvent,
+  OwnerAdminAccount,
+  OwnerConsoleData,
+  OwnerInstitutionSettings,
   OwnerOverview,
+  OwnerSystemChangeRequest,
   PhotoStageResponse,
   PrivateContact,
   PublicCampusScheduleSlot,
@@ -94,11 +99,14 @@ export function buildSampleMe(persona: PreviewPersona): MeResponse {
     return {
       ...sampleMe,
       display_name: "Project Owner 1 (MFA Verified)",
+      is_owner: true,
+      mfa_verified: true,
+      aal: "aal2",
       roles: [],
       teacher_profile_id: null,
     };
   }
-  return sampleMe;
+  return { ...sampleMe, is_owner: true, mfa_verified: true, aal: "aal2" };
 }
 
 export function isSamplePreviewActive(): boolean {
@@ -566,6 +574,310 @@ let sampleOwnerOverview: OwnerOverview = {
     },
   ],
 };
+let sampleProfileReviewHistory: AdminSensitiveReviewHistoryItem[] = [];
+const sampleTeacherFreeTimeRoom: Record<string, string> = {
+  [TEACHER_PROFILE_ID]: ROOM_204_ID,
+  "70000000-0000-4000-8000-000000000002": ROOM_305_ID,
+  "70000000-0000-4000-8000-000000000003": ROOM_204_ID,
+};
+const sampleDecidedReviewItems: Record<string, AdminSensitiveReviewQueueItem> = {};
+
+let sampleOwnerConsoleData: OwnerConsoleData = {
+  admin_accounts: [
+    {
+      id: "adm-0001",
+      user_id: "80000000-0000-4000-8000-000000000021",
+      full_name: "Dr. Rajeev Sharma",
+      email: "rajeev.admin@rungta.edu.example",
+      role_key: "campus_admin",
+      campus_id: CAMPUS_ID,
+      campus_name: sampleCampus.name,
+      department_name: "All Departments",
+      status: "active",
+      mfa_enabled: true,
+      permissions: [
+        "manage_teachers",
+        "approve_registrations",
+        "approve_sensitive_changes",
+        "manage_closures",
+        "redo_decisions_6h",
+        "manage_timetables",
+        "manage_taxonomy",
+        "view_audit_logs",
+      ],
+      created_at: "2026-11-12T08:00:00Z",
+      last_active_at: new Date(Date.now() - 18 * 60_000).toISOString(),
+    },
+    {
+      id: "adm-0002",
+      user_id: "80000000-0000-4000-8000-000000000022",
+      full_name: "Prof. Meena Verma",
+      email: "meena.cse@rungta.edu.example",
+      role_key: "dept_admin",
+      campus_id: CAMPUS_ID,
+      campus_name: sampleCampus.name,
+      department_name: "Computer Science",
+      status: "active",
+      mfa_enabled: true,
+      permissions: [
+        "manage_teachers",
+        "approve_registrations",
+        "manage_timetables",
+        "view_audit_logs",
+      ],
+      created_at: "2026-11-28T10:30:00Z",
+      last_active_at: new Date(Date.now() - 2 * 3600_000).toISOString(),
+    },
+    {
+      id: "adm-0003",
+      user_id: "80000000-0000-4000-8000-000000000023",
+      full_name: "Mr. Arvind Patel",
+      email: "arvind.legacy@rungta.edu.example",
+      role_key: "campus_admin",
+      campus_id: CAMPUS_ID,
+      campus_name: sampleCampus.name,
+      department_name: "Physics",
+      status: "deactivated",
+      mfa_enabled: false,
+      permissions: ["view_audit_logs"],
+      created_at: "2026-09-02T09:15:00Z",
+      last_active_at: "2026-11-20T16:40:00Z",
+    },
+  ],
+  role_permissions: {
+    owner: [
+      "manage_admins",
+      "assign_roles",
+      "approve_system_changes",
+      "manage_settings",
+      "manage_teachers",
+      "approve_registrations",
+      "approve_sensitive_changes",
+      "manage_closures",
+      "redo_decisions_6h",
+      "manage_timetables",
+      "manage_taxonomy",
+      "view_audit_logs",
+    ],
+    campus_admin: [
+      "manage_teachers",
+      "approve_registrations",
+      "approve_sensitive_changes",
+      "manage_closures",
+      "redo_decisions_6h",
+      "manage_timetables",
+      "manage_taxonomy",
+      "view_audit_logs",
+    ],
+    dept_admin: [
+      "manage_teachers",
+      "approve_registrations",
+      "manage_timetables",
+      "view_audit_logs",
+    ],
+    teacher: ["edit_own_profile", "edit_own_timetable", "set_free_time_building"],
+    student: ["browse_directory", "view_timetables", "view_free_slots"],
+  },
+  faculty_and_dept_admins: [
+    {
+      id: TEACHER_PROFILE_ID,
+      full_name: "Dr. Kavita Deshmukh",
+      email: "kavita.cse@rungta.edu.example",
+      department: "Computer Science",
+      designation: "Professor",
+      is_dept_admin: true,
+      status: "active",
+      free_time_building: "Turing Academic Block · Lecture Hall 204",
+    },
+    {
+      id: "70000000-0000-4000-8000-000000000002",
+      full_name: "Prof. Ananya Sen",
+      email: "ananya.phy@rungta.edu.example",
+      department: "Physics",
+      designation: "Associate Professor",
+      is_dept_admin: false,
+      status: "active",
+      free_time_building: "Turing Academic Block · Systems Lab 305",
+    },
+    {
+      id: "70000000-0000-4000-8000-000000000003",
+      full_name: "Dr. Rohan Kulkarni",
+      email: "rohan.math@rungta.edu.example",
+      department: "Mathematics",
+      designation: "Professor",
+      is_dept_admin: false,
+      status: "active",
+      free_time_building: "Turing Academic Block · Lecture Hall 204",
+    },
+  ],
+  system_change_requests: [
+    {
+      id: "scr-0001",
+      title: "Enforce AAL2 TOTP MFA for All Campus Administrators",
+      category: "security",
+      requested_by: "Security Governance Policy",
+      impact: "critical",
+      summary:
+        "Require every Campus Admin and Owner session to pass 6-digit TOTP MFA verification before approving teacher changes or closures.",
+      status: "pending",
+      created_at: new Date(Date.now() - 45 * 60_000).toISOString(),
+      decided_at: null,
+    },
+    {
+      id: "scr-0002",
+      title: "Enable Open Student Portal Access (No Login Wall)",
+      category: "access_control",
+      requested_by: "Student Welfare Committee",
+      impact: "high",
+      summary:
+        "Allow students to browse teacher profiles, free-time sitting buildings, and timetables anonymously without creating an account.",
+      status: "approved",
+      created_at: new Date(Date.now() - 4 * 3600_000).toISOString(),
+      decided_at: new Date(Date.now() - 2 * 3600_000).toISOString(),
+    },
+    {
+      id: "scr-0003",
+      title: "Extend Admin Decision Redo / Undo Window to 6 Hours",
+      category: "policy",
+      requested_by: "Academic Operations Lead",
+      impact: "high",
+      summary:
+        "Grant Campus Administrators a 6-hour reversible grace window for teacher account closures, approvals, and rejections with full audit logging.",
+      status: "pending",
+      created_at: new Date(Date.now() - 90 * 60_000).toISOString(),
+      decided_at: null,
+    },
+  ],
+  system_audit_logs: [
+    {
+      id: "sys-aud-1",
+      actor_user_id: OWNER_1_ID,
+      campus_id: CAMPUS_ID,
+      action: "student_portal_opened",
+      entity_type: "institution_setting",
+      entity_id: null,
+      occurred_at: new Date(Date.now() - 25 * 60_000).toISOString(),
+      request_id: "req-open-001",
+      before_data: { student_portal_open_access: false },
+      after_data: { student_portal_open_access: true },
+      reason: "Removed login barrier for student portal discovery",
+    },
+    {
+      id: "sys-aud-2",
+      actor_user_id: OWNER_2_ID,
+      campus_id: CAMPUS_ID,
+      action: "admin_account_created",
+      entity_type: "admin_account",
+      entity_id: null,
+      occurred_at: new Date(Date.now() - 5 * 3600_000).toISOString(),
+      request_id: "req-adm-002",
+      before_data: null,
+      after_data: { role_key: "dept_admin", department: "Computer Science" },
+      reason: "Assigned CSE department admin from Owner Console",
+    },
+    {
+      id: "sys-aud-3",
+      actor_user_id: TEACHER_USER_ID,
+      campus_id: CAMPUS_ID,
+      action: "teacher_registration_approved",
+      entity_type: "teacher_registration_application",
+      entity_id: "b1000000-0000-4000-8000-000000000000",
+      occurred_at: "2026-12-09T11:20:00Z",
+      request_id: "d1000000-0000-4000-8000-000000000001",
+      before_data: null,
+      after_data: { decision: "approved" },
+      reason: "Verified doctoral degree and onboarding credentials (Sample)",
+    },
+  ],
+  system_health: [
+    {
+      id: "h-api",
+      service: "FastAPI Core Gateway",
+      status: "healthy",
+      uptime_pct: 99.96,
+      latency_ms: 42,
+      requests_24h: 18420,
+      error_rate_pct: 0.08,
+    },
+    {
+      id: "h-db",
+      service: "PostgreSQL + RLS Engine",
+      status: "healthy",
+      uptime_pct: 99.99,
+      latency_ms: 14,
+      requests_24h: 52190,
+      error_rate_pct: 0.01,
+    },
+    {
+      id: "h-auth",
+      service: "Supabase Auth & TOTP MFA",
+      status: "healthy",
+      uptime_pct: 99.94,
+      latency_ms: 68,
+      requests_24h: 3480,
+      error_rate_pct: 0.12,
+    },
+    {
+      id: "h-storage",
+      service: "Media & Profile Assets",
+      status: "healthy",
+      uptime_pct: 99.91,
+      latency_ms: 54,
+      requests_24h: 6120,
+      error_rate_pct: 0.05,
+    },
+  ],
+  api_usage: [
+    { endpoint: "/api/v1/teachers", method: "GET", calls_24h: 8240, avg_ms: 31, error_pct: 0.04 },
+    { endpoint: "/api/v1/timetables/overview", method: "GET", calls_24h: 5410, avg_ms: 46, error_pct: 0.06 },
+    { endpoint: "/api/v1/teacher/timetable", method: "PUT", calls_24h: 1180, avg_ms: 72, error_pct: 0.15 },
+    { endpoint: "/api/v1/admin/campuses/*/decision", method: "POST", calls_24h: 490, avg_ms: 88, error_pct: 0.1 },
+    { endpoint: "/api/v1/owner/overview", method: "GET", calls_24h: 210, avg_ms: 59, error_pct: 0.0 },
+  ],
+  user_growth: {
+    "7d": [
+      { label: "Mon", students: 1210, teachers: 74, admins: 6, total: 1290 },
+      { label: "Tue", students: 1265, teachers: 75, admins: 6, total: 1346 },
+      { label: "Wed", students: 1340, teachers: 76, admins: 7, total: 1423 },
+      { label: "Thu", students: 1412, teachers: 78, admins: 7, total: 1497 },
+      { label: "Fri", students: 1488, teachers: 79, admins: 7, total: 1574 },
+      { label: "Sat", students: 1540, teachers: 81, admins: 7, total: 1628 },
+      { label: "Sun", students: 1618, teachers: 82, admins: 8, total: 1708 },
+    ],
+    "30d": [
+      { label: "Wk 1", students: 920, teachers: 62, admins: 5, total: 987 },
+      { label: "Wk 2", students: 1140, teachers: 68, admins: 6, total: 1214 },
+      { label: "Wk 3", students: 1385, teachers: 75, admins: 7, total: 1467 },
+      { label: "Wk 4", students: 1618, teachers: 82, admins: 8, total: 1708 },
+    ],
+    "90d": [
+      { label: "Oct", students: 610, teachers: 48, admins: 4, total: 662 },
+      { label: "Nov", students: 1095, teachers: 66, admins: 6, total: 1167 },
+      { label: "Dec", students: 1618, teachers: 82, admins: 8, total: 1708 },
+    ],
+    "1y": [
+      { label: "Q1", students: 280, teachers: 30, admins: 3, total: 313 },
+      { label: "Q2", students: 540, teachers: 44, admins: 4, total: 588 },
+      { label: "Q3", students: 980, teachers: 61, admins: 6, total: 1047 },
+      { label: "Q4", students: 1618, teachers: 82, admins: 8, total: 1708 },
+    ],
+  },
+  settings: {
+    institution_name: "Rungta International Skills University",
+    campus_code: "RISU-BHILAI",
+    support_email: "campusconnect@rungta.edu.example",
+    student_portal_open_access: true,
+    faculty_invite_only: true,
+    admin_redo_window_hours: 6,
+    require_mfa_owner: true,
+    require_mfa_admin: true,
+    require_mfa_teacher: false,
+    session_timeout_minutes: 60,
+    maintenance_mode: false,
+    operating_days: ["mon", "tue", "wed", "thu", "fri", "sat"],
+  },
+};
+
 let sampleAuditEvents: AdminAuditEvent[] = [
   {
     id: "c1000000-0000-4000-8000-000000000001",
@@ -1225,6 +1537,23 @@ export const previewApi = {
       teacher_message?: string | null;
     }
   ): Promise<Record<string, unknown>> => {
+    const existing = samplePendingReviews.find((r) => r.revision_id === revisionId);
+    if (existing) {
+      sampleDecidedReviewItems[revisionId] = existing;
+      sampleProfileReviewHistory = [
+        {
+          revision_id: existing.revision_id,
+          profile_id: existing.profile_id,
+          current_full_name: existing.current_full_name,
+          requested_full_name: existing.requested_full_name,
+          changed_sensitive_fields: existing.changed_sensitive_fields,
+          decision: body.decision,
+          teacher_message: body.teacher_message ?? null,
+          reviewed_at: new Date().toISOString(),
+        },
+        ...sampleProfileReviewHistory.filter((h) => h.revision_id !== revisionId),
+      ];
+    }
     samplePendingReviews = samplePendingReviews.filter(
       (r) => r.revision_id !== revisionId
     );
@@ -1247,13 +1576,174 @@ export const previewApi = {
     return { revision_id: revisionId, decision: body.decision };
   },
 
+  listAdminProfileReviewHistory: async (): Promise<
+    AdminSensitiveReviewHistoryItem[]
+  > => sampleProfileReviewHistory,
+
+  redoRegistrationDecision: async (
+    applicationId: string,
+    body: {
+      new_decision: "reopen" | "approved" | "rejected";
+      reason: string;
+    }
+  ): Promise<RegistrationApplication> => {
+    const now = new Date().toISOString();
+    sampleRegistrations = sampleRegistrations.map((app) =>
+      app.id === applicationId
+        ? {
+            ...app,
+            status:
+              body.new_decision === "reopen"
+                ? "pending_approval"
+                : body.new_decision,
+            decision:
+              body.new_decision === "reopen" ? null : body.new_decision,
+            teacher_message: body.reason,
+            reviewed_at: body.new_decision === "reopen" ? null : now,
+            updated_at: now,
+          }
+        : app
+    );
+    sampleAuditEvents = [
+      {
+        id: crypto.randomUUID(),
+        actor_user_id: TEACHER_USER_ID,
+        campus_id: CAMPUS_ID,
+        action: `registration_decision_redo_${body.new_decision}`,
+        entity_type: "teacher_registration_application",
+        entity_id: applicationId,
+        occurred_at: now,
+        request_id: crypto.randomUUID(),
+        before_data: null,
+        after_data: { new_decision: body.new_decision },
+        reason: body.reason,
+      },
+      ...sampleAuditEvents,
+    ];
+    return sampleRegistrations.find((a) => a.id === applicationId)!;
+  },
+
+  redoProfileReviewDecision: async (
+    revisionId: string,
+    body: {
+      new_decision: "reopen" | "approved" | "rejected" | "changes_requested";
+      reason: string;
+    }
+  ): Promise<Record<string, unknown>> => {
+    const now = new Date().toISOString();
+    if (body.new_decision === "reopen") {
+      const orig = sampleDecidedReviewItems[revisionId];
+      if (orig && !samplePendingReviews.some((r) => r.revision_id === revisionId)) {
+        samplePendingReviews = [orig, ...samplePendingReviews];
+      }
+      sampleProfileReviewHistory = sampleProfileReviewHistory.filter(
+        (h) => h.revision_id !== revisionId
+      );
+    } else {
+      sampleProfileReviewHistory = sampleProfileReviewHistory.map((h) =>
+        h.revision_id === revisionId
+          ? {
+              ...h,
+              decision: body.new_decision as
+                | "approved"
+                | "rejected"
+                | "changes_requested",
+              teacher_message: body.reason,
+              reviewed_at: now,
+            }
+          : h
+      );
+    }
+    sampleAuditEvents = [
+      {
+        id: crypto.randomUUID(),
+        actor_user_id: TEACHER_USER_ID,
+        campus_id: CAMPUS_ID,
+        action: `profile_review_redo_${body.new_decision}`,
+        entity_type: "teacher_profile_revision",
+        entity_id: revisionId,
+        occurred_at: now,
+        request_id: crypto.randomUUID(),
+        before_data: null,
+        after_data: { new_decision: body.new_decision },
+        reason: body.reason,
+      },
+      ...sampleAuditEvents,
+    ];
+    return { revision_id: revisionId, status: body.new_decision };
+  },
+
   listAdminTeachers: async (): Promise<AdminTeacherProfileSummary[]> =>
     sampleAdminTeachers,
+
+  addAdminTeacher: async (body: {
+    full_name: string;
+    department_name: string;
+    designation_name: string;
+    educational_qualifications: string;
+    office_room_id?: string | null;
+  }): Promise<AdminTeacherProfileSummary> => {
+    const profileId = crypto.randomUUID();
+    const userId = crypto.randomUUID();
+    const now = new Date().toISOString();
+    const created: AdminTeacherProfileSummary = {
+      profile_id: profileId,
+      user_id: userId,
+      campus_id: CAMPUS_ID,
+      publication_state: "published",
+      published_revision_id: crypto.randomUUID(),
+      current_revision_no: 1,
+      full_name: body.full_name,
+      department_name: body.department_name || null,
+      designation_name: body.designation_name || null,
+      suspension_reason: null,
+      archive_reason: null,
+      updated_at: now,
+    };
+    sampleAdminTeachers = [created, ...sampleAdminTeachers];
+    sampleDirectoryItems = [
+      {
+        id: profileId,
+        campus_slug: sampleCampus.slug,
+        campus_name: sampleCampus.name,
+        full_name: body.full_name,
+        photo_url: null,
+        designation: body.designation_name || null,
+        department: body.department_name || null,
+        educational_qualifications: body.educational_qualifications,
+        subjects: [],
+        biography: "Added directly by Campus Administrator.",
+        updated_at: now,
+      },
+      ...sampleDirectoryItems,
+    ];
+    if (body.office_room_id) {
+      sampleTeacherFreeTimeRoom[profileId] = body.office_room_id;
+    }
+    sampleAuditEvents = [
+      {
+        id: crypto.randomUUID(),
+        actor_user_id: TEACHER_USER_ID,
+        campus_id: CAMPUS_ID,
+        action: "teacher_added_by_admin",
+        entity_type: "teacher_profile",
+        entity_id: profileId,
+        occurred_at: now,
+        request_id: crypto.randomUUID(),
+        before_data: null,
+        after_data: { full_name: body.full_name, department: body.department_name },
+        reason: "Direct faculty onboarding by Campus Admin",
+      },
+      ...sampleAuditEvents,
+    ];
+    return created;
+  },
 
   updateAdminTeacherState: async (
     profileId: string,
     body: { action: "suspended" | "reinstated" | "archived"; reason: string }
   ): Promise<AdminTeacherProfileSummary> => {
+    const now = new Date().toISOString();
     const nextState =
       body.action === "suspended"
         ? "suspended"
@@ -1264,11 +1754,14 @@ export const previewApi = {
       t.profile_id === profileId
         ? {
             ...t,
+            previous_publication_state: t.publication_state,
+            last_state_action: body.action,
+            last_state_changed_at: now,
             publication_state: nextState,
             suspension_reason:
               body.action === "suspended" ? body.reason : null,
             archive_reason: body.action === "archived" ? body.reason : null,
-            updated_at: new Date().toISOString(),
+            updated_at: now,
           }
         : t
     );
@@ -1280,10 +1773,48 @@ export const previewApi = {
         action: `profile_${body.action}`,
         entity_type: "teacher_profile",
         entity_id: profileId,
-        occurred_at: new Date().toISOString(),
+        occurred_at: now,
         request_id: crypto.randomUUID(),
         before_data: null,
         after_data: { action: body.action },
+        reason: body.reason,
+      },
+      ...sampleAuditEvents,
+    ];
+    return sampleAdminTeachers.find((t) => t.profile_id === profileId)!;
+  },
+
+  redoTeacherState: async (
+    profileId: string,
+    body: { reason: string }
+  ): Promise<AdminTeacherProfileSummary> => {
+    const now = new Date().toISOString();
+    sampleAdminTeachers = sampleAdminTeachers.map((t) => {
+      if (t.profile_id !== profileId) return t;
+      const restored = t.previous_publication_state ?? "published";
+      return {
+        ...t,
+        publication_state: restored,
+        suspension_reason: null,
+        archive_reason: null,
+        last_state_action: null,
+        previous_publication_state: null,
+        last_state_changed_at: null,
+        updated_at: now,
+      };
+    });
+    sampleAuditEvents = [
+      {
+        id: crypto.randomUUID(),
+        actor_user_id: TEACHER_USER_ID,
+        campus_id: CAMPUS_ID,
+        action: "profile_state_redo_within_6h",
+        entity_type: "teacher_profile",
+        entity_id: profileId,
+        occurred_at: now,
+        request_id: crypto.randomUUID(),
+        before_data: null,
+        after_data: { restored: true },
         reason: body.reason,
       },
       ...sampleAuditEvents,
@@ -1671,18 +2202,294 @@ export const previewApi = {
     closureId: string,
     body: { decision: "approved" | "rejected"; reviewer_message: string }
   ): Promise<ClosureRequest> => {
+    const now = new Date().toISOString();
     sampleClosureRequests = sampleClosureRequests.map((c) =>
       c.id === closureId
         ? {
             ...c,
             status: body.decision,
             reviewed_by: TEACHER_USER_ID,
-            reviewed_at: new Date().toISOString(),
+            reviewed_at: now,
             reviewer_message: body.reviewer_message,
           }
         : c
     );
+    sampleAuditEvents = [
+      {
+        id: crypto.randomUUID(),
+        actor_user_id: TEACHER_USER_ID,
+        campus_id: CAMPUS_ID,
+        action: `closure_${body.decision}`,
+        entity_type: "account_closure_request",
+        entity_id: closureId,
+        occurred_at: now,
+        request_id: crypto.randomUUID(),
+        before_data: { status: "pending_review" },
+        after_data: { status: body.decision },
+        reason: body.reviewer_message,
+      },
+      ...sampleAuditEvents,
+    ];
     return sampleClosureRequests.find((c) => c.id === closureId)!;
+  },
+
+  redoClosureDecision: async (
+    closureId: string,
+    body: {
+      new_decision: "reopen" | "approved" | "rejected";
+      reason: string;
+    }
+  ): Promise<ClosureRequest> => {
+    const now = new Date().toISOString();
+    sampleClosureRequests = sampleClosureRequests.map((c) =>
+      c.id === closureId
+        ? {
+            ...c,
+            status:
+              body.new_decision === "reopen"
+                ? "pending_review"
+                : body.new_decision,
+            reviewed_at: body.new_decision === "reopen" ? null : now,
+            reviewer_message: body.reason,
+          }
+        : c
+    );
+    sampleAuditEvents = [
+      {
+        id: crypto.randomUUID(),
+        actor_user_id: TEACHER_USER_ID,
+        campus_id: CAMPUS_ID,
+        action: `closure_decision_redo_${body.new_decision}`,
+        entity_type: "account_closure_request",
+        entity_id: closureId,
+        occurred_at: now,
+        request_id: crypto.randomUUID(),
+        before_data: null,
+        after_data: { status: body.new_decision },
+        reason: body.reason,
+      },
+      ...sampleAuditEvents,
+    ];
+    return sampleClosureRequests.find((c) => c.id === closureId)!;
+  },
+
+  getOwnerConsoleData: async (): Promise<OwnerConsoleData> =>
+    sampleOwnerConsoleData,
+
+  createOwnerAdminAccount: async (body: {
+    full_name: string;
+    email: string;
+    role_key: "campus_admin" | "dept_admin";
+    department_name?: string | null;
+    permissions: string[];
+  }): Promise<OwnerConsoleData> => {
+    const now = new Date().toISOString();
+    const created: OwnerAdminAccount = {
+      id: `adm-${crypto.randomUUID().slice(0, 6)}`,
+      user_id: crypto.randomUUID(),
+      full_name: body.full_name,
+      email: body.email,
+      role_key: body.role_key,
+      campus_id: CAMPUS_ID,
+      campus_name: sampleCampus.name,
+      department_name: body.department_name || "All Departments",
+      status: "active",
+      mfa_enabled: false,
+      permissions: body.permissions,
+      created_at: now,
+      last_active_at: now,
+    };
+    sampleOwnerConsoleData = {
+      ...sampleOwnerConsoleData,
+      admin_accounts: [created, ...sampleOwnerConsoleData.admin_accounts],
+      system_audit_logs: [
+        {
+          id: crypto.randomUUID(),
+          actor_user_id: OWNER_1_ID,
+          campus_id: CAMPUS_ID,
+          action: "admin_account_created",
+          entity_type: "admin_account",
+          entity_id: null,
+          occurred_at: now,
+          request_id: crypto.randomUUID(),
+          before_data: null,
+          after_data: { email: body.email, role_key: body.role_key },
+          reason: `Created ${body.role_key} account for ${body.full_name}`,
+        },
+        ...sampleOwnerConsoleData.system_audit_logs,
+      ],
+    };
+    return sampleOwnerConsoleData;
+  },
+
+  toggleOwnerAdminStatus: async (
+    adminId: string
+  ): Promise<OwnerConsoleData> => {
+    const now = new Date().toISOString();
+    const target = sampleOwnerConsoleData.admin_accounts.find(
+      (a) => a.id === adminId
+    );
+    const toggledName = target?.full_name ?? "Admin Account";
+    const nextStatus: "active" | "deactivated" =
+      target?.status === "active" ? "deactivated" : "active";
+    sampleOwnerConsoleData = {
+      ...sampleOwnerConsoleData,
+      admin_accounts: sampleOwnerConsoleData.admin_accounts.map((a) =>
+        a.id === adminId ? { ...a, status: nextStatus } : a
+      ),
+    };
+    sampleOwnerConsoleData.system_audit_logs = [
+      {
+        id: crypto.randomUUID(),
+        actor_user_id: OWNER_1_ID,
+        campus_id: CAMPUS_ID,
+        action:
+          nextStatus === "active"
+            ? "admin_account_reactivated"
+            : "admin_account_deactivated",
+        entity_type: "admin_account",
+        entity_id: null,
+        occurred_at: now,
+        request_id: crypto.randomUUID(),
+        before_data: null,
+        after_data: { status: nextStatus },
+        reason: `${toggledName} set to ${nextStatus}`,
+      },
+      ...sampleOwnerConsoleData.system_audit_logs,
+    ];
+    return sampleOwnerConsoleData;
+  },
+
+  updateRolePermissions: async (
+    roleKey: string,
+    permission: string
+  ): Promise<OwnerConsoleData> => {
+    const current = sampleOwnerConsoleData.role_permissions[roleKey] ?? [];
+    const exists = current.includes(permission);
+    const updated = exists
+      ? current.filter((p) => p !== permission)
+      : [...current, permission];
+    sampleOwnerConsoleData = {
+      ...sampleOwnerConsoleData,
+      role_permissions: {
+        ...sampleOwnerConsoleData.role_permissions,
+        [roleKey]: updated,
+      },
+      system_audit_logs: [
+        {
+          id: crypto.randomUUID(),
+          actor_user_id: OWNER_1_ID,
+          campus_id: CAMPUS_ID,
+          action: "rbac_permission_updated",
+          entity_type: "role_permissions",
+          entity_id: null,
+          occurred_at: new Date().toISOString(),
+          request_id: crypto.randomUUID(),
+          before_data: { role_key: roleKey, permission, enabled: exists },
+          after_data: { role_key: roleKey, permission, enabled: !exists },
+          reason: `${!exists ? "Granted" : "Revoked"} ${permission} on ${roleKey}`,
+        },
+        ...sampleOwnerConsoleData.system_audit_logs,
+      ],
+    };
+    return sampleOwnerConsoleData;
+  },
+
+  toggleDeptAdmin: async (memberId: string): Promise<OwnerConsoleData> => {
+    let targetName = "";
+    let nextFlag = false;
+    sampleOwnerConsoleData = {
+      ...sampleOwnerConsoleData,
+      faculty_and_dept_admins: sampleOwnerConsoleData.faculty_and_dept_admins.map(
+        (m) => {
+          if (m.id !== memberId) return m;
+          targetName = m.full_name;
+          nextFlag = !m.is_dept_admin;
+          return { ...m, is_dept_admin: nextFlag };
+        }
+      ),
+    };
+    sampleOwnerConsoleData.system_audit_logs = [
+      {
+        id: crypto.randomUUID(),
+        actor_user_id: OWNER_1_ID,
+        campus_id: CAMPUS_ID,
+        action: nextFlag ? "dept_admin_promoted" : "dept_admin_revoked",
+        entity_type: "teacher_profile",
+        entity_id: memberId,
+        occurred_at: new Date().toISOString(),
+        request_id: crypto.randomUUID(),
+        before_data: null,
+        after_data: { is_dept_admin: nextFlag },
+        reason: `${targetName} department admin status updated`,
+      },
+      ...sampleOwnerConsoleData.system_audit_logs,
+    ];
+    return sampleOwnerConsoleData;
+  },
+
+  decideSystemChange: async (
+    changeId: string,
+    decision: "approved" | "rejected"
+  ): Promise<OwnerConsoleData> => {
+    const now = new Date().toISOString();
+    const target = sampleOwnerConsoleData.system_change_requests.find(
+      (c) => c.id === changeId
+    );
+    sampleOwnerConsoleData = {
+      ...sampleOwnerConsoleData,
+      system_change_requests: sampleOwnerConsoleData.system_change_requests.map(
+        (c): OwnerSystemChangeRequest =>
+          c.id === changeId ? { ...c, status: decision, decided_at: now } : c
+      ),
+      system_audit_logs: [
+        {
+          id: crypto.randomUUID(),
+          actor_user_id: OWNER_1_ID,
+          campus_id: CAMPUS_ID,
+          action: `system_change_${decision}`,
+          entity_type: "system_change_request",
+          entity_id: null,
+          occurred_at: now,
+          request_id: crypto.randomUUID(),
+          before_data: { status: "pending" },
+          after_data: { status: decision },
+          reason: target?.title ?? "System change decision",
+        },
+        ...sampleOwnerConsoleData.system_audit_logs,
+      ],
+    };
+    return sampleOwnerConsoleData;
+  },
+
+  updateOwnerSettings: async (
+    patch: Partial<OwnerInstitutionSettings>
+  ): Promise<OwnerConsoleData> => {
+    const now = new Date().toISOString();
+    sampleOwnerConsoleData = {
+      ...sampleOwnerConsoleData,
+      settings: {
+        ...sampleOwnerConsoleData.settings,
+        ...patch,
+      },
+      system_audit_logs: [
+        {
+          id: crypto.randomUUID(),
+          actor_user_id: OWNER_1_ID,
+          campus_id: CAMPUS_ID,
+          action: "institution_settings_updated",
+          entity_type: "institution_settings",
+          entity_id: null,
+          occurred_at: now,
+          request_id: crypto.randomUUID(),
+          before_data: null,
+          after_data: patch as Record<string, unknown>,
+          reason: "Updated institution-wide configuration from Owner Console",
+        },
+        ...sampleOwnerConsoleData.system_audit_logs,
+      ],
+    };
+    return sampleOwnerConsoleData;
   },
 
   getOwnerOverview: async (): Promise<OwnerOverview> => sampleOwnerOverview,
@@ -1777,6 +2584,17 @@ export const previewApi = {
       teacherId === TEACHER_PROFILE_ID
         ? sampleTimetableEntries.filter((e) => e.status === "published")
         : [];
+    const sittingRoomId =
+      teacherId === TEACHER_PROFILE_ID
+        ? samplePortalState.published_revision?.office_room_id ??
+          sampleTeacherFreeTimeRoom[teacherId]
+        : sampleTeacherFreeTimeRoom[teacherId];
+    const sittingRoom = sittingRoomId
+      ? sampleTaxonomy.rooms.find((r) => r.id === sittingRoomId)
+      : null;
+    const sittingBuilding = sittingRoom
+      ? sampleTaxonomy.buildings.find((b) => b.id === sittingRoom.building_id)
+      : null;
     return {
       teacher_id: teacher.id,
       teacher_full_name: teacher.full_name,
@@ -1788,6 +2606,19 @@ export const previewApi = {
       timetable_version: sampleTimetableVersion,
       last_updated_at: "2026-12-14T08:00:00Z",
       has_published_timetable: entries.length > 0,
+      free_time_location: sittingRoom
+        ? {
+            building_name: sittingRoom.building_name,
+            building_code: sittingBuilding?.code ?? null,
+            room_code: sittingRoom.room_code,
+            room_label: sittingRoom.public_label,
+            floor_label: sittingRoom.floor_label,
+            hours_note:
+              teacherId === TEACHER_PROFILE_ID
+                ? "Mon–Fri · Free periods & Office Hours"
+                : "Available in cabin between lectures",
+          }
+        : null,
       slots: entries.map((e) => ({
         entry_id: e.id,
         day_of_week: e.day_of_week,

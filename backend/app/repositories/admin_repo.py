@@ -89,7 +89,10 @@ class AdminRepository:
         status_filter: str | None = None,
     ) -> list[RegistrationApplicationOut]:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         params: list[object] = [campus_id]
         extra_clause = ""
@@ -134,7 +137,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> RegistrationApplicationOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
 
         if payload.decision == "rejected" and (
@@ -350,7 +356,10 @@ class AdminRepository:
         campus_id: UUID,
     ) -> list[AdminSensitiveReviewQueueItem]:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         cur = await conn.execute(
             """
@@ -674,7 +683,10 @@ class AdminRepository:
         campus_id: UUID,
     ) -> list[AdminTeacherProfileSummary]:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         cur = await conn.execute(
             """
@@ -722,7 +734,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> AdminTeacherProfileSummary:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         try:
             cur = await conn.execute(
@@ -847,7 +862,10 @@ class AdminRepository:
         campus_id: UUID,
     ) -> AdminTaxonomyBundleOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         dept_cur = await conn.execute(
             """
@@ -947,7 +965,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> TaxonomyItemAdminOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         try:
             cur = await conn.execute(
@@ -983,7 +1004,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> TaxonomyItemAdminOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         try:
             cur = await conn.execute(
@@ -1033,7 +1057,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> TaxonomyItemAdminOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         try:
             cur = await conn.execute(
@@ -1069,7 +1096,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> TaxonomyItemAdminOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         try:
             cur = await conn.execute(
@@ -1117,7 +1147,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> TaxonomyItemAdminOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         try:
             cur = await conn.execute(
@@ -1160,7 +1193,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> TaxonomyItemAdminOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         try:
             cur = await conn.execute(
@@ -1210,7 +1246,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> BuildingAdminOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         try:
             cur = await conn.execute(
@@ -1414,7 +1453,10 @@ class AdminRepository:
         page_size: int = 20,
     ) -> AdminAuditEventPage:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         count_cur = await conn.execute(
             """
@@ -1455,7 +1497,10 @@ class AdminRepository:
         campus_id: UUID,
     ) -> list[ClosureRequestOut]:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         cur = await conn.execute(
             """
@@ -1483,7 +1528,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> ClosureRequestOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         try:
             cur = await conn.execute(
@@ -1641,7 +1689,10 @@ class AdminRepository:
         campus_id: UUID,
     ) -> list[TeacherInvitationOut]:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         cur = await conn.execute(
             """
@@ -1671,7 +1722,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> TeacherInvitationCreateResponse:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         raw_token = secrets.token_urlsafe(32)
         token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
@@ -1760,7 +1814,10 @@ class AdminRepository:
         request_id: UUID,
     ) -> TeacherInvitationOut:
         await self._assert_campus_admin(
-            conn, actor_id=actor.user_id, campus_id=campus_id
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
         )
         try:
             cur = await conn.execute(

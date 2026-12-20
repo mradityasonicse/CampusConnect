@@ -66,6 +66,7 @@ class MeResponse(BaseModel):
     email_verified: bool
     mfa_verified: bool = False
     aal: str | None = None
+    is_owner: bool = False
     roles: list[RoleAssignmentOut] = Field(default_factory=list)
     teacher_profile_id: UUID | None = None
     latest_registration: RegistrationApplicationOut | None = None

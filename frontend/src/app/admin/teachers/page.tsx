@@ -1,10 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Archive, PauseCircle, PlayCircle } from "lucide-react";
+import {
+  Archive,
+  Clock,
+  PauseCircle,
+  PlayCircle,
+  RotateCcw,
+  UserPlus,
+} from "lucide-react";
 
 import { AdminPortalShell, StatusBadge } from "@/components/PortalShells";
 import { api, ApiClientError } from "@/lib/api";
+import { getRedoWindowStatus } from "@/lib/decisionWindow";
 import { useAdminCampus } from "@/lib/useAdminCampus";
 import type {
   AdminTaxonomyBundle,
@@ -30,6 +38,18 @@ export default function AdminTeachersAndTaxonomyPage() {
   const [newRoomType, setNewRoomType] = useState<
     "classroom" | "lab" | "office" | "other"
   >("classroom");
+
+  const [newTeacherName, setNewTeacherName] = useState("");
+  const [newTeacherDept, setNewTeacherDept] = useState("");
+  const [newTeacherDesig, setNewTeacherDesig] = useState("Assistant Professor");
+  const [newTeacherQual, setNewTeacherQual] = useState("");
+  const [newTeacherRoom, setNewTeacherRoom] = useState("");
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const t = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(t);
+  }, []);
 
   const load = useCallback(async () => {
     if (!accessToken || !selectedCampusId) return;
@@ -110,84 +130,250 @@ export default function AdminTeachersAndTaxonomyPage() {
         </div>
       )}
 
+      {/* Direct Add Teacher (Admin Control) */}
+      <section className="editorial-card mt-6 rounded-2xl border border-[#14523e]/15 bg-gradient-to-r from-[#ecfdf5]/85 to-[#eef2ff]/85 p-5">
+        <h2 className="flex items-center gap-2 font-serif text-2xl text-[#0f2920]">
+          <UserPlus className="h-5 w-5 text-[#0f766e]" />
+          Add New Teacher Directly
+        </h2>
+        <p className="mt-0.5 text-xs text-[#2c433a]">
+          Campus Admins can directly add or remove teachers and assign their
+          free-time sitting building/cabin. Teachers can then edit their own
+          details inside the Teacher Portal.
+        </p>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (
+              !accessToken ||
+              !selectedCampusId ||
+              !newTeacherName.trim() ||
+              !newTeacherQual.trim()
+            ) {
+              return;
+            }
+            setError(null);
+            setNotice(null);
+            try {
+              await api.addAdminTeacher(accessToken, selectedCampusId, {
+                full_name: newTeacherName.trim(),
+                department_name: newTeacherDept || "Computer Science",
+                designation_name: newTeacherDesig.trim() || "Faculty",
+                educational_qualifications: newTeacherQual.trim(),
+                office_room_id: newTeacherRoom || null,
+              });
+              setNewTeacherName("");
+              setNewTeacherQual("");
+              setNotice("Teacher added and published to campus directory.");
+              await load();
+            } catch (err) {
+              setError(
+                err instanceof ApiClientError
+                  ? err.message
+                  : "Unable to add teacher."
+              );
+            }
+          }}
+          className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6"
+        >
+          <input
+            type="text"
+            required
+            placeholder="Full name (e.g. Dr. Priya Verma)"
+            value={newTeacherName}
+            onChange={(e) => setNewTeacherName(e.target.value)}
+            className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs lg:col-span-2"
+          />
+          <select
+            value={newTeacherDept}
+            onChange={(e) => setNewTeacherDept(e.target.value)}
+            className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+          >
+            <option value="">Department...</option>
+            {taxonomy?.departments.map((d) => (
+              <option key={d.id} value={d.name}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            placeholder="Designation"
+            value={newTeacherDesig}
+            onChange={(e) => setNewTeacherDesig(e.target.value)}
+            className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+          />
+          <input
+            type="text"
+            required
+            placeholder="Qualifications (e.g. Ph.D. CSE)"
+            value={newTeacherQual}
+            onChange={(e) => setNewTeacherQual(e.target.value)}
+            className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+          />
+          <button
+            type="submit"
+            className="btn-press sv-btn-primary inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium"
+          >
+            <UserPlus className="h-3.5 w-3.5" />
+            Add Teacher
+          </button>
+          {taxonomy && taxonomy.rooms.length > 0 && (
+            <select
+              value={newTeacherRoom}
+              onChange={(e) => setNewTeacherRoom(e.target.value)}
+              className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs sm:col-span-2 lg:col-span-3"
+            >
+              <option value="">
+                Optional: Free-time sitting building &amp; cabin...
+              </option>
+              {taxonomy.rooms.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.building_name} &middot; {r.public_label || r.room_code}
+                </option>
+              ))}
+            </select>
+          )}
+        </form>
+      </section>
+
       {/* Faculty Lifecycle */}
       <section className="mt-6 space-y-3">
-        <h2 className="font-serif text-2xl">Faculty Profiles</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-serif text-2xl">Faculty Profiles</h2>
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 font-mono text-[10px] font-semibold text-amber-900">
+            <Clock className="h-3 w-3" />
+            Undo/Redo available for 6 hours after Suspend / Archive
+          </span>
+        </div>
         {teachers.length === 0 ? (
           <div className="editorial-card rounded-xl p-8 text-center text-sm text-[var(--ink-muted)]">
             No approved faculty profiles yet.
           </div>
         ) : (
-          teachers.map((t) => (
-            <div
-              key={t.profile_id}
-              className="editorial-card flex flex-col justify-between gap-4 rounded-xl p-5 md:flex-row md:items-center"
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-serif text-2xl">
-                    {t.full_name ?? "Unnamed Teacher"}
-                  </h3>
-                  <StatusBadge status={t.publication_state} />
-                </div>
-                <p className="text-xs text-[var(--ink-secondary)]">
-                  {[t.designation_name, t.department_name]
-                    .filter(Boolean)
-                    .join(" · ") || "No taxonomy assigned"}{" "}
-                  &middot; Rev #{t.current_revision_no}
-                </p>
-                {(t.suspension_reason || t.archive_reason) && (
-                  <p className="mt-1 text-xs text-red-700">
-                    Reason: {t.suspension_reason || t.archive_reason}
+          teachers.map((t) => {
+            const redoInfo = t.last_state_changed_at
+              ? getRedoWindowStatus(t.last_state_changed_at, nowMs)
+              : null;
+            return (
+              <div
+                key={t.profile_id}
+                className="editorial-card flex flex-col justify-between gap-4 rounded-xl p-5 md:flex-row md:items-center"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-serif text-2xl">
+                      {t.full_name ?? "Unnamed Teacher"}
+                    </h3>
+                    <StatusBadge status={t.publication_state} />
+                    {redoInfo?.allowed && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-900">
+                        <Clock className="h-3 w-3" />
+                        Undoable · {redoInfo.remainingLabel}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-[var(--ink-secondary)]">
+                    {[t.designation_name, t.department_name]
+                      .filter(Boolean)
+                      .join(" · ") || "No taxonomy assigned"}{" "}
+                    &middot; Rev #{t.current_revision_no}
                   </p>
-                )}
-              </div>
+                  {(t.suspension_reason || t.archive_reason) && (
+                    <p className="mt-1 text-xs text-red-700">
+                      Reason: {t.suspension_reason || t.archive_reason}
+                    </p>
+                  )}
+                </div>
 
-              {t.publication_state !== "archived" && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    type="text"
-                    placeholder="Mandatory reason..."
-                    value={reasons[t.profile_id] ?? ""}
-                    onChange={(e) =>
-                      setReasons((p) => ({
-                        ...p,
-                        [t.profile_id]: e.target.value,
-                      }))
-                    }
-                    className="w-52 rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-1.5 text-xs"
-                  />
-                  {t.publication_state === "suspended" ? (
+                  {redoInfo?.allowed && (
                     <button
                       type="button"
-                      onClick={() => updateLifecycle(t.profile_id, "reinstated")}
-                      className="btn-press inline-flex items-center gap-1 rounded-md bg-[var(--accent-emerald)] px-3 py-1.5 text-xs font-medium text-white"
+                      onClick={async () => {
+                        if (!accessToken || !selectedCampusId) return;
+                        setError(null);
+                        setNotice(null);
+                        try {
+                          await api.redoTeacherState(
+                            accessToken,
+                            selectedCampusId,
+                            t.profile_id,
+                            {
+                              reason:
+                                reasons[t.profile_id]?.trim() ||
+                                "Admin undid teacher state change within 6 hours",
+                            }
+                          );
+                          setNotice(
+                            `Restored previous state for ${t.full_name ?? "teacher"} within 6-hour window.`
+                          );
+                          await load();
+                        } catch (err) {
+                          setError(
+                            err instanceof ApiClientError
+                              ? err.message
+                              : "Unable to undo teacher state change."
+                          );
+                        }
+                      }}
+                      className="btn-press inline-flex items-center gap-1 rounded-md bg-[#4338ca] px-3 py-1.5 text-xs font-medium text-white"
                     >
-                      <PlayCircle className="h-3.5 w-3.5" />
-                      Reinstate
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => updateLifecycle(t.profile_id, "suspended")}
-                      className="btn-press inline-flex items-center gap-1 rounded-md bg-amber-600 px-3 py-1.5 text-xs font-medium text-white"
-                    >
-                      <PauseCircle className="h-3.5 w-3.5" />
-                      Suspend
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Undo ({t.last_state_action})
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => updateLifecycle(t.profile_id, "archived")}
-                    className="btn-press inline-flex items-center gap-1 rounded-md bg-red-700 px-3 py-1.5 text-xs font-medium text-white"
-                  >
-                    <Archive className="h-3.5 w-3.5" />
-                    Archive
-                  </button>
+                  {t.publication_state !== "archived" && (
+                    <>
+                      <input
+                        type="text"
+                        placeholder="Mandatory reason..."
+                        value={reasons[t.profile_id] ?? ""}
+                        onChange={(e) =>
+                          setReasons((p) => ({
+                            ...p,
+                            [t.profile_id]: e.target.value,
+                          }))
+                        }
+                        className="w-48 rounded-lg border border-[var(--border-hairline)] bg-white px-3 py-1.5 text-xs"
+                      />
+                      {t.publication_state === "suspended" ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateLifecycle(t.profile_id, "reinstated")
+                          }
+                          className="btn-press inline-flex items-center gap-1 rounded-md bg-[var(--accent-emerald)] px-3 py-1.5 text-xs font-medium text-white"
+                        >
+                          <PlayCircle className="h-3.5 w-3.5" />
+                          Reinstate
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateLifecycle(t.profile_id, "suspended")
+                          }
+                          className="btn-press inline-flex items-center gap-1 rounded-md bg-amber-600 px-3 py-1.5 text-xs font-medium text-white"
+                        >
+                          <PauseCircle className="h-3.5 w-3.5" />
+                          Suspend
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => updateLifecycle(t.profile_id, "archived")}
+                        className="btn-press inline-flex items-center gap-1 rounded-md bg-red-700 px-3 py-1.5 text-xs font-medium text-white"
+                      >
+                        <Archive className="h-3.5 w-3.5" />
+                        Remove / Archive
+                      </button>
+                    </>
+                  )}
                 </div>
-              )}
-            </div>
-          ))
+              </div>
+            );
+          })
         )}
       </section>
 

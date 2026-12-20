@@ -2,6 +2,7 @@ import { isSamplePreviewActive, previewApi } from "./samplePreview";
 import type {
   APIErrorResponse,
   AdminAuditEventPage,
+  AdminSensitiveReviewHistoryItem,
   AdminSensitiveReviewQueueItem,
   AdminTaxonomyBundle,
   AdminTeacherProfileSummary,
@@ -12,6 +13,8 @@ import type {
   DayOfWeek,
   MeResponse,
   NotificationEvent,
+  OwnerConsoleData,
+  OwnerInstitutionSettings,
   OwnerOverview,
   PhotoStageResponse,
   PrivateContact,
@@ -327,6 +330,83 @@ export const api = {
           `/admin/campuses/${encodeURIComponent(campusId)}/registrations/${encodeURIComponent(
             applicationId
           )}/decision`,
+          { method: "POST", token, body }
+        ),
+
+  redoRegistrationDecision: (
+    token: string,
+    campusId: string,
+    applicationId: string,
+    body: {
+      new_decision: "reopen" | "approved" | "rejected";
+      reason: string;
+    }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.redoRegistrationDecision(applicationId, body)
+      : apiFetch<RegistrationApplication>(
+          `/admin/campuses/${encodeURIComponent(campusId)}/registrations/${encodeURIComponent(
+            applicationId
+          )}/redo`,
+          { method: "POST", token, body }
+        ),
+
+  listAdminProfileReviewHistory: (token: string, campusId: string) =>
+    isSamplePreviewActive()
+      ? previewApi.listAdminProfileReviewHistory()
+      : apiFetch<AdminSensitiveReviewHistoryItem[]>(
+          `/admin/campuses/${encodeURIComponent(campusId)}/profile-reviews/history`,
+          { token }
+        ),
+
+  redoProfileReviewDecision: (
+    token: string,
+    campusId: string,
+    revisionId: string,
+    body: {
+      new_decision: "reopen" | "approved" | "rejected" | "changes_requested";
+      reason: string;
+    }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.redoProfileReviewDecision(revisionId, body)
+      : apiFetch<Record<string, unknown>>(
+          `/admin/campuses/${encodeURIComponent(campusId)}/profile-reviews/${encodeURIComponent(
+            revisionId
+          )}/redo`,
+          { method: "POST", token, body }
+        ),
+
+  addAdminTeacher: (
+    token: string,
+    campusId: string,
+    body: {
+      full_name: string;
+      department_name: string;
+      designation_name: string;
+      educational_qualifications: string;
+      office_room_id?: string | null;
+    }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.addAdminTeacher(body)
+      : apiFetch<AdminTeacherProfileSummary>(
+          `/admin/campuses/${encodeURIComponent(campusId)}/teachers`,
+          { method: "POST", token, body }
+        ),
+
+  redoTeacherState: (
+    token: string,
+    campusId: string,
+    profileId: string,
+    body: { reason: string }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.redoTeacherState(profileId, body)
+      : apiFetch<AdminTeacherProfileSummary>(
+          `/admin/campuses/${encodeURIComponent(campusId)}/teachers/${encodeURIComponent(
+            profileId
+          )}/state/redo`,
           { method: "POST", token, body }
         ),
 
@@ -685,6 +765,111 @@ export const api = {
           )}/closure-requests/${encodeURIComponent(closureId)}/decision`,
           { method: "POST", token, body }
         ),
+
+  redoClosureDecision: (
+    token: string,
+    campusId: string,
+    closureId: string,
+    body: {
+      new_decision: "reopen" | "approved" | "rejected";
+      reason: string;
+    }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.redoClosureDecision(closureId, body)
+      : apiFetch<ClosureRequest>(
+          `/admin/campuses/${encodeURIComponent(
+            campusId
+          )}/closure-requests/${encodeURIComponent(closureId)}/redo`,
+          { method: "POST", token, body }
+        ),
+
+  // Project Owner Console (8 Governance Controls + Total Users Graph)
+  getOwnerConsoleData: (token: string) =>
+    isSamplePreviewActive()
+      ? previewApi.getOwnerConsoleData()
+      : apiFetch<OwnerConsoleData>("/owner/console", { token }),
+
+  createOwnerAdminAccount: (
+    token: string,
+    body: {
+      full_name: string;
+      email: string;
+      role_key: "campus_admin" | "dept_admin";
+      department_name?: string | null;
+      permissions: string[];
+    }
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.createOwnerAdminAccount(body)
+      : apiFetch<OwnerConsoleData>("/owner/admins", {
+          method: "POST",
+          token,
+          body,
+        }),
+
+  toggleOwnerAdminStatus: (token: string, adminId: string) =>
+    isSamplePreviewActive()
+      ? previewApi.toggleOwnerAdminStatus(adminId)
+      : apiFetch<OwnerConsoleData>(
+          `/owner/admins/${encodeURIComponent(adminId)}/toggle`,
+          { method: "POST", token }
+        ),
+
+  updateRolePermissions: (
+    token: string,
+    roleKey: string,
+    permission: string
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.updateRolePermissions(roleKey, permission)
+      : apiFetch<OwnerConsoleData>("/owner/roles/permissions", {
+          method: "PATCH",
+          token,
+          body: { role_key: roleKey, permission },
+        }),
+
+  toggleDeptAdmin: (token: string, memberId: string) =>
+    isSamplePreviewActive()
+      ? previewApi.toggleDeptAdmin(memberId)
+      : apiFetch<OwnerConsoleData>(
+          `/owner/dept-admins/${encodeURIComponent(memberId)}/toggle`,
+          { method: "POST", token }
+        ),
+
+  decideSystemChange: (
+    token: string,
+    changeId: string,
+    decision: "approved" | "rejected"
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.decideSystemChange(changeId, decision)
+      : apiFetch<OwnerConsoleData>(
+          `/owner/system-changes/${encodeURIComponent(changeId)}/decision`,
+          { method: "POST", token, body: { decision } }
+        ),
+
+  updateOwnerSettings: (
+    token: string,
+    patch: Partial<OwnerInstitutionSettings>
+  ) =>
+    isSamplePreviewActive()
+      ? previewApi.updateOwnerSettings(patch)
+      : apiFetch<OwnerConsoleData>("/owner/settings", {
+          method: "PATCH",
+          token,
+          body: patch,
+        }),
+
+  pingApiHealth: async (): Promise<{ ok: boolean; latencyMs: number }> => {
+    const start = performance.now();
+    try {
+      const res = await fetch(`${API_BASE_URL}/health`, { cache: "no-store" });
+      return { ok: res.ok, latencyMs: Math.round(performance.now() - start) };
+    } catch {
+      return { ok: false, latencyMs: Math.round(performance.now() - start) };
+    }
+  },
 
   // Project Owner Governance
   getOwnerOverview: (token: string) =>

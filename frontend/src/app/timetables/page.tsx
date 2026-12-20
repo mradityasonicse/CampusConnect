@@ -6,7 +6,6 @@ import { AlertCircle, Calendar, MapPin, RefreshCw } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { SignedInGate } from "@/components/SignedInGate";
 import { TimetableScheduleView } from "@/components/TimetableScheduleView";
 import { api } from "@/lib/api";
 import type {
@@ -134,8 +133,7 @@ export default function TimetablesHubPage() {
   ];
 
   return (
-    <SignedInGate title="Sign in to view Campus Timetables">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-12">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-12">
       <Breadcrumbs items={[{ label: "Student Portal", href: "/student" }, { label: "Timetables" }]} />
       <div className="editorial-card rounded-[12px] p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -353,7 +351,6 @@ export default function TimetablesHubPage() {
           <TimetableScheduleView timetable={teacherTimetable} />
         ) : null}
       </section>
-      </div>
-    </SignedInGate>
+    </div>
   );
 }

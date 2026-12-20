@@ -6,7 +6,6 @@ import { AlertCircle, CalendarClock, Clock, MapPin, RefreshCw } from "lucide-rea
 
 import { useAuth } from "@/components/AuthProvider";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { SignedInGate } from "@/components/SignedInGate";
 import { api } from "@/lib/api";
 import type {
   DayOfWeek,
@@ -109,8 +108,7 @@ export default function FreeSlotsPage() {
   }, [overview]);
 
   return (
-    <SignedInGate title="Sign in to view Faculty Free Slots">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-12">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-12">
       <Breadcrumbs items={[{ label: "Student Portal", href: "/student" }, { label: "Free Slots" }]} />
       <div className="editorial-card rounded-[12px] p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -294,7 +292,6 @@ export default function FreeSlotsPage() {
           </div>
         )}
       </section>
-      </div>
-    </SignedInGate>
+    </div>
   );
 }

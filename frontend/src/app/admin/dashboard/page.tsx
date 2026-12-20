@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ClipboardCheck, FileDiff, History, Users } from "lucide-react";
+import { ClipboardCheck, Clock, FileDiff, History, KeyRound, Users } from "lucide-react";
 
 import { AdminPortalShell, StatusBadge } from "@/components/PortalShells";
 import { api, ApiClientError } from "@/lib/api";
@@ -52,14 +52,29 @@ export default function AdminDashboardPage() {
       selectedCampusId={selectedCampusId}
       onSelectCampusId={setSelectedCampusId}
     >
-      <div className="mb-6">
-        <h1 className="font-serif text-4xl text-[var(--ink-primary)]">
-          Campus Administrator Dashboard
-        </h1>
-        <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-          Monitor pending teacher registrations, sensitive identity changes, and
-          campus lifecycle health.
-        </p>
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-serif text-4xl text-[var(--ink-primary)]">
+            Campus Administrator Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+            Add or remove teachers, monitor pending registrations, sensitive
+            identity changes, and undo/redo decisions within 6 hours.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1.5 font-mono text-[11px] font-semibold text-amber-900">
+            <Clock className="h-3.5 w-3.5" />
+            6h Redo Active
+          </span>
+          <Link
+            href="/auth/mfa"
+            className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#4338ca] hover:bg-indigo-100"
+          >
+            <KeyRound className="h-3.5 w-3.5" />
+            MFA Security
+          </Link>
+        </div>
       </div>
 
       {error && (

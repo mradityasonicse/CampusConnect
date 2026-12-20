@@ -29,23 +29,24 @@ export default function AboutPage() {
           </h2>
           <ol className="mt-4 space-y-3 text-sm text-[#35463c]">
             <li>
-              <strong>1. Students (Open Signup):</strong> Create a student
-              account and confirm your email address via Supabase Auth to browse
-              the verified directory and timetables.
+              <strong>1. Students (Open Access):</strong> No login required!
+              Students and visitors can immediately browse verified faculty,
+              timetables, free slots, and teacher sitting buildings.
             </li>
             <li>
               <strong>2. Faculty (Invite-Only):</strong> Campus Administrators
-              issue private invite links to verified faculty—there is no open
-              public faculty signup.
+              add/invite verified faculty—teachers edit their own bio,
+              timetable, and free-time sitting cabin location directly.
             </li>
             <li>
-              <strong>3. Admin Approval:</strong> A Campus Administrator reviews
-              credentials before any teacher profile is published publicly.
+              <strong>3. Admin Decisions (6-Hour Redo Window):</strong>{" "}
+              Approvals, rejections, suspensions, and account closure decisions
+              can be undone or redone within 6 hours with mandatory audit notes.
             </li>
             <li>
-              <strong>4. Ongoing Updates:</strong> Faculty can edit bio and
-              teaching slots directly; Full Name and Qualifications changes go
-              through admin review.
+              <strong>4. Owner Control &amp; MFA:</strong> Project Owners
+              create/deactivate admins, assign RBAC permissions, monitor API
+              health &amp; total users, and enforce TOTP MFA (AAL2).
             </li>
           </ol>
         </section>
@@ -80,16 +81,22 @@ export default function AboutPage() {
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
-          href="/auth/login"
+          href="/student"
           className="btn-press sv-btn-primary px-5 py-2.5 text-sm"
         >
-          Sign in to Portal
+          Open Student Portal
         </Link>
         <Link
-          href="/auth/register"
-          className="btn-press rounded-full border border-[#173f32]/25 bg-[#fffdf8] px-5 py-2.5 text-sm font-medium text-[#123527] hover:border-[#173f32]"
+          href="/auth/login"
+          className="btn-press rounded-full border border-[#14523e]/25 bg-white/85 px-5 py-2.5 text-sm font-medium text-[#0f2920] hover:border-[#14523e]"
         >
-          Create Student Account
+          Staff / Admin Sign In
+        </Link>
+        <Link
+          href="/auth/mfa"
+          className="btn-press rounded-full border border-[#4338ca]/30 bg-white/85 px-5 py-2.5 text-sm font-medium text-[#4338ca] hover:bg-indigo-50"
+        >
+          MFA Security Setup
         </Link>
       </div>
     </div>

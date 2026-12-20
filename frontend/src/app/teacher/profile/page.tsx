@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, Check, Save, UploadCloud } from "lucide-react";
+import { AlertTriangle, Check, MapPin, Save, ShieldCheck, UploadCloud } from "lucide-react";
+import Link from "next/link";
 
 import { useAuth } from "@/components/AuthProvider";
 import { StatusBadge, TeacherPortalShell } from "@/components/PortalShells";
@@ -360,25 +361,33 @@ export default function TeacherProfileEditorPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
-                  Office Room (Internal Only)
+              <div className="rounded-xl border border-[#4338ca]/20 bg-indigo-50/75 p-3.5 sm:col-span-2">
+                <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#4338ca]">
+                  <MapPin className="h-3.5 w-3.5 text-[#c81e2b]" />
+                  Free-Time Sitting Building &amp; Cabin (Visible to Students)
                 </label>
+                <p className="mt-1 text-[11px] text-[#2c433a]">
+                  Select the specific building and room/cabin where students can
+                  find you during free time aside from lectures. This updates
+                  your public student-facing profile immediately.
+                </p>
                 <select
                   value={officeRoomId}
                   onChange={(e) => setOfficeRoomId(e.target.value)}
                   disabled={locked}
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-sm"
+                  className="mt-2 w-full rounded-lg border border-[#4338ca]/25 bg-white px-3 py-2 text-sm text-[#0f2920]"
                 >
-                  <option value="">Unassigned</option>
+                  <option value="">Not specified</option>
                   {portal.available_rooms.map((r) => (
                     <option key={r.id} value={r.id}>
-                      {r.building_name} &middot; {r.room_code}
+                      {r.building_name} &middot;{" "}
+                      {r.public_label || r.room_code}
+                      {r.floor_label ? ` (${r.floor_label})` : ""}
                     </option>
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
                   Profile Photo Staging (JPEG/PNG/WebP &le; 2MB)
                 </label>
@@ -476,6 +485,23 @@ export default function TeacherProfileEditorPage() {
                 {savingContact ? "Saving..." : "Update Private Contact"}
               </button>
             </form>
+
+            <div className="rounded-2xl border border-[#4338ca]/20 bg-indigo-50/75 p-5">
+              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-[#1e1b4b]">
+                <ShieldCheck className="h-4 w-4 text-[#4338ca]" />
+                Two-Factor Security (MFA)
+              </h2>
+              <p className="mt-1 text-xs text-[#2c433a]">
+                Protect your faculty editing access with TOTP authenticator MFA
+                (Google Authenticator / Authy).
+              </p>
+              <Link
+                href="/auth/mfa"
+                className="btn-press mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#4338ca] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#3730a3]"
+              >
+                Configure MFA &rarr;
+              </Link>
+            </div>
 
             {/* Controlled Account Closure Request (§3.5 & §7) */}
             <div className="rounded-2xl border border-red-200 bg-red-50/60 p-5">

@@ -53,6 +53,7 @@ export function DirectoryExplorer({
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [freeTimeMap, setFreeTimeMap] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let active = true;
@@ -107,6 +108,48 @@ export function DirectoryExplorer({
         page_size: 20,
       });
       setDirectory(data);
+      // Load public free-time sitting building for each listed teacher
+      void Promise.all(
+        data.items.map(async (t) => {
+          try {
+            const tt = await api.getTeacherTimetable(t.id);
+            const ft = tt.free_time_location;
+            if (ft && (ft.building_name || ft.room_label || ft.room_code)) {
+              const label = [
+                ft.building_name,
+                ft.room_label || ft.room_code,
+              ]
+                .filter(Boolean)
+                .join(" · ");
+              return [t.id, label] as const;
+            }
+            const freeSlot = tt.slots.find(
+              (s) =>
+                (s.entry_type === "office_hour" ||
+                  s.entry_type === "free_period") &&
+                (s.building_name || s.room_public_label || s.room_code)
+            );
+            if (freeSlot) {
+              const label = [
+                freeSlot.building_name,
+                freeSlot.room_public_label || freeSlot.room_code,
+              ]
+                .filter(Boolean)
+                .join(" · ");
+              return [t.id, label] as const;
+            }
+          } catch {
+            // Optional enrichment
+          }
+          return null;
+        })
+      ).then((entries) => {
+        const next: Record<string, string> = {};
+        for (const pair of entries) {
+          if (pair) next[pair[0]] = pair[1];
+        }
+        setFreeTimeMap(next);
+      });
     } catch (err) {
       setError(
         err instanceof ApiClientError
@@ -435,7 +478,11 @@ export function DirectoryExplorer({
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {directory.items.map((teacher) => (
-              <TeacherCard key={teacher.id} teacher={teacher} />
+              <TeacherCard
+                key={teacher.id}
+                teacher={teacher}
+                freeTimeLocation={freeTimeMap[teacher.id] ?? null}
+              />
             ))}
           </div>
 
