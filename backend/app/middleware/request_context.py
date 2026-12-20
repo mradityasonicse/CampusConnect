@@ -10,7 +10,6 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from app.core.config import settings
 from app.middleware.exception_handlers import unexpected_exception_handler
 
-
 REQUEST_ID_HEADER = b"x-request-id"
 PROCESS_TIME_HEADER = b"x-process-time-ms"
 _SECURITY_HEADERS = (

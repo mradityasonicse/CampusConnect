@@ -7,7 +7,6 @@ behavior. They guard a few known ordering and least-privilege expectations.
 import re
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 CORE = ROOT / "supabase/migrations/20261207000100_campusconnect_core_schema.sql"
 LOCKDOWN = ROOT / "supabase/migrations/20261207000200_campusconnect_rls_lockdown.sql"

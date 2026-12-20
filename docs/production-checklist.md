@@ -4,12 +4,14 @@ This checklist separates what is already built in the repository from the manual
 
 ## Already Prepared in the Repository
 
-- **Database Migrations (5 sequential files in `supabase/migrations/`):**
+- **Database Migrations (7 sequential files in `supabase/migrations/`):**
   1. `20261207000100_campusconnect_core_schema.sql` (19 core tables, constraints, triggers, unassignable `platform_admin`)
   2. `20261207000200_campusconnect_rls_lockdown.sql` (RLS enabled & forced on all 19 tables, public API revokes)
   3. `20261213000100_campusconnect_phase55_rls_and_grants.sql` (least-privilege `campusconnect_runtime` policies & grants)
   4. `20261213000200_campusconnect_phase55_transitions_and_views.sql` (`security_barrier` public directory/taxonomy views, sensitive-field guards, owner bootstrap function)
   5. `20261213000300_campusconnect_phase56_full_spec.sql` (per-field sensitive requests + cancellation, admin-reviewed account closure, 3-owner governance voting, notification outbox)
+  6. `20261213000400_campusconnect_teacher_invitations.sql` (time-limited teacher onboarding invitations & revocation)
+  7. `20261214000100_campusconnect_public_timetable_and_spec_updates.sql` (public teacher timetables with building/room allowlist, exceptions, conflict detection, audit trail, closure privilege revocation)
 - **Backend Hardening:**
   - `ENVIRONMENT=production` fails closed if `DEBUG=true`, wildcard CORS `*`, or missing `SUPABASE_URL` / `SUPABASE_DATABASE_URL`.
   - Non-root `backend/Dockerfile` with `/api/v1/health` healthcheck.
@@ -25,7 +27,7 @@ This checklist separates what is already built in the repository from the manual
 ### 1. Create & Configure Hosted Supabase Project
 1. Create a new Supabase project in your target region and select **Asymmetric JWT signing keys** (JWKS) under Auth Settings.
 2. Under **Database / API Settings**, confirm **`campus_private` is NOT in Exposed Schemas** (keep only `public` or none for app tables).
-3. In **Supabase SQL Editor**, run all 5 migration files in exact timestamp order (`20261207000100` → `20261213000300`).
+3. In **Supabase SQL Editor**, run all 7 migration files in exact timestamp order (`20261207000100` → `20261214000100`).
 4. Set strong, unique passwords for the two least-privilege runtime roles (never commit these):
    ```sql
    ALTER ROLE campusconnect_runtime WITH PASSWORD '<strong-runtime-password>';
@@ -59,7 +61,7 @@ This checklist separates what is already built in the repository from the manual
    );
    ```
 3. Seed the 3 initial Project Owners in `campus_private.app_users` and `campus_private.project_owners` as `postgres`.
-4. Log into `/admin/teachers` as the bootstrapped Campus Admin to add official **Departments**, **Designations**, **Subjects**, **Buildings**, and **Rooms**.
+4. Optionally run `docs/rungta_schools_seed.sql` as `postgres` to seed non-PII institutional taxonomy (9 Rungta Schools/departments, designations, and building blocks), or log into `/admin/teachers` as the bootstrapped Campus Admin to add official **Departments**, **Designations**, **Subjects**, **Buildings**, and **Rooms**.
 
 ### 4. Photo Storage & Transactional Notification Worker (If Enabling Photos/Notifications)
 1. Create a private staging bucket + public approved photo bucket in Supabase Storage (or S3/R2) with MIME (`image/jpeg`, `image/png`, `image/webp`) and size (`<= 2 MB`) enforcement, and set `STORAGE_PUBLIC_BASE_URL` in `backend/.env`.
@@ -85,5 +87,5 @@ This checklist separates what is already built in the repository from the manual
 
 ### 6. Pre-Launch Security & Owner Decisions Sign-Off
 1. Run an isolated PostgreSQL integration & adversarial test pass (verifying `campusconnect_runtime` and `campusconnect_directory_reader` RLS, cross-campus isolation, concurrent merge conflict `409`, and no-self-approval against live Postgres).
-2. Finalize and document the remaining open owner decisions (`CampusConnect_Complete_Project_Flow_and_Functionality.pdf` §18): retention/anonymization schedule, legal holds, private-contact access purposes (currently denied to everyone except the profile owner), and the cryptographic DB identity mechanism if required before release.
+2. Finalize and document the remaining open owner decisions (`CampusConnect_Complete_Project_Flow_and_Functionality.pdf` §18): retention/anonymization schedule, legal holds, private-contact access purposes (currently denied to everyone except the profile owner), and the cryptographic DB identity mechanism (`F-01`, currently `BLOCKED / NOT DEMONSTRATED` for the investigated Supabase Database Token Access path — document as residual risk until independently verified).
 3. Enable daily automated Supabase PostgreSQL backups and test restore before go-live.

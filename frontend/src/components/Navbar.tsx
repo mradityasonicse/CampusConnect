@@ -41,6 +41,8 @@ export function Navbar() {
   const navLinks = [
     { href: "/", label: "Home", show: true },
     { href: "/directory", label: "Directory", show: true },
+    { href: "/free-slots", label: "Free Slots", show: true },
+    { href: "/timetables", label: "Timetables", show: true },
     { href: "/student", label: "Student Portal", show: true },
     {
       href: "/teacher/dashboard",

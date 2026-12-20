@@ -16,8 +16,12 @@ from app.core.security import AuthenticatedActor
 from app.main import app
 from app.repositories.admin_repo import AdminRepository
 from app.repositories.owner_repo import OwnerGovernanceRepository
+from app.repositories.timetable_repo import TimetableRepository
 from app.schemas.portal import AdminProfileReviewDecisionRequest
 from app.schemas.timetable import (
+    PublicCampusScheduleSlotOut,
+    PublicCampusScheduleTeacherOut,
+    PublicCampusTimetableOverviewOut,
     PublicTeacherTimetableOut,
     PublicTimetableSlotOut,
     TimetableEntryUpsertRequest,
@@ -33,7 +37,6 @@ M_TT = (
 class _DummyConn:
     async def execute(self, sql: str, params: object = None):
         del sql, params
-        return None
 
 
 class _DummyDB:
@@ -99,6 +102,68 @@ class _FakeTimetableRepo:
             last_updated_at=datetime.now(UTC) if slots else None,
             has_published_timetable=bool(slots),
             slots=slots,
+        )
+
+    async def get_public_campus_timetable_overview(
+        self, conn, *, campus_slug=None, day_of_week=None, department=None
+    ) -> PublicCampusTimetableOverviewOut:
+        del conn, campus_slug, department
+        selected_day = day_of_week or "mon"
+        teacher_id = UUID("22222222-2222-2222-2222-222222222222")
+        return PublicCampusTimetableOverviewOut(
+            campus_id=UUID("11111111-1111-1111-1111-111111111111"),
+            campus_slug="rungta-bhilai",
+            campus_name="Rungta International Skills University",
+            campus_timezone="Asia/Kolkata",
+            operating_days=["mon", "tue", "wed", "thu", "fri", "sat"],
+            selected_day=selected_day,
+            teachers=[
+                PublicCampusScheduleTeacherOut(
+                    id=teacher_id,
+                    full_name="Dr. Asha Rao",
+                    department="B.Tech CSE (AI & ML)",
+                    designation="Professor",
+                    published_slot_count=2,
+                )
+            ],
+            classes=[
+                PublicCampusScheduleSlotOut(
+                    entry_id=UUID("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"),
+                    teacher_id=teacher_id,
+                    teacher_full_name="Dr. Asha Rao",
+                    department="B.Tech CSE (AI & ML)",
+                    day_of_week=selected_day,
+                    start_time=time(9, 0),
+                    end_time=time(10, 0),
+                    entry_type="lecture",
+                    subject_name="Machine Learning",
+                    class_course="B.Tech CSE",
+                    class_section="Sec A",
+                    building_name="Block A",
+                    building_code="A",
+                    room_code="CSE-301",
+                    room_public_label="CSE-301",
+                    room_type="classroom",
+                )
+            ],
+            free_slots=[
+                PublicCampusScheduleSlotOut(
+                    entry_id=UUID("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"),
+                    teacher_id=teacher_id,
+                    teacher_full_name="Dr. Asha Rao",
+                    department="B.Tech CSE (AI & ML)",
+                    day_of_week=selected_day,
+                    start_time=time(11, 0),
+                    end_time=time(12, 0),
+                    entry_type="office_hour",
+                    subject_name="Student Advising",
+                    building_name="Block A",
+                    building_code="A",
+                    room_code="CSE-301",
+                    room_public_label="CSE-301",
+                    room_type="office",
+                )
+            ],
         )
 
 
@@ -302,3 +367,75 @@ async def test_privileged_mfa_enforced_when_flag_enabled(monkeypatch) -> None:
             mfa_verified=unverified_actor.mfa_verified,
         )
     assert owner_exc.value.status_code == 403
+
+
+def test_public_campus_timetable_overview_allows_anonymous_and_excludes_pii() -> None:
+    app.state.db_manager = _DummyDB()
+    app.state.timetable_repo = _FakeTimetableRepo()
+    try:
+        client = TestClient(app)
+        res = client.get("/api/v1/timetables/overview?day_of_week=tue")
+        assert res.status_code == 200
+        assert res.headers.get("cache-control") == "no-store"
+        body = res.json()
+        assert body["selected_day"] == "tue"
+        assert len(body["teachers"]) == 1
+        assert len(body["classes"]) == 1
+        assert len(body["free_slots"]) == 1
+        assert body["classes"][0]["room_code"] == "CSE-301"
+        assert "contact_email" not in body["classes"][0]
+        assert "contact_phone" not in body["classes"][0]
+        assert "internal_notes" not in body["classes"][0]
+    finally:
+        for attr in ("db_manager", "timetable_repo"):
+            if hasattr(app.state, attr):
+                delattr(app.state, attr)
+
+
+@pytest.mark.asyncio
+async def test_campus_overview_repo_uses_allowlisted_views_and_real_columns() -> None:
+    executed_sql: list[str] = []
+
+    class _MockCursor:
+        def __init__(self, row=None, rows=None):
+            self._row = row
+            self._rows = rows or []
+
+        async def fetchone(self):
+            return self._row
+
+        async def fetchall(self):
+            return self._rows
+
+    class _RecordingConn:
+        async def execute(self, sql: str, params: object = None):
+            del params
+            executed_sql.append(sql)
+            if "public_campus_catalog" in sql:
+                return _MockCursor(
+                    row={
+                        "id": UUID("11111111-1111-1111-1111-111111111111"),
+                        "name": "Rungta International Skills University",
+                        "slug": "rungta-bhilai",
+                        "timezone": "Asia/Kolkata",
+                        "operating_days": ["mon", "tue", "wed", "thu", "fri", "sat"],
+                    }
+                )
+            return _MockCursor(rows=[])
+
+    repo = TimetableRepository()
+    out = await repo.get_public_campus_timetable_overview(
+        _RecordingConn(), day_of_week="wed", department="BCA"
+    )
+    assert out.selected_day == "wed"
+    assert out.teachers == []
+    assert out.classes == []
+    assert out.free_slots == []
+    combined = "\n".join(executed_sql)
+    assert "d.department" in combined
+    assert "d.designation" in combined
+    assert "d.department_name" not in combined
+    assert "d.designation_name" not in combined
+    assert "contact_email" not in combined
+    assert "contact_phone" not in combined
+    assert "teacher_private_contacts" not in combined

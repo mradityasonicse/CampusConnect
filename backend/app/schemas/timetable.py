@@ -279,3 +279,55 @@ class AdminTimetableOverviewOut(BaseModel):
     operating_days: list[DayOfWeek]
     teacher_timetables: list[AdminTeacherTimetableSummary]
     room_conflicts: list[TimetableConflictWarning]
+
+
+class PublicCampusScheduleTeacherOut(BaseModel):
+    """Public teacher reference for the campus timetables selector hub."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    full_name: str
+    department: str | None = None
+    designation: str | None = None
+    published_slot_count: int = 0
+
+
+class PublicCampusScheduleSlotOut(BaseModel):
+    """Allowlisted campus-wide class or free-period slot (zero private PII)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    entry_id: UUID
+    teacher_id: UUID
+    teacher_full_name: str
+    department: str | None = None
+    day_of_week: DayOfWeek
+    start_time: time
+    end_time: time
+    entry_type: TimetableEntryType
+    subject_name: str | None = None
+    class_course: str | None = None
+    class_section: str | None = None
+    building_name: str | None = None
+    building_code: str | None = None
+    room_code: str | None = None
+    room_public_label: str | None = None
+    room_type: Literal["classroom", "lab", "office", "other"] | None = None
+
+
+class PublicCampusTimetableOverviewOut(BaseModel):
+    """Public campus-wide daily classes & free-slots overview (no login required)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    campus_id: UUID
+    campus_slug: str
+    campus_name: str
+    campus_timezone: str
+    operating_days: list[DayOfWeek]
+    selected_day: DayOfWeek
+    teachers: list[PublicCampusScheduleTeacherOut] = Field(default_factory=list)
+    classes: list[PublicCampusScheduleSlotOut] = Field(default_factory=list)
+    free_slots: list[PublicCampusScheduleSlotOut] = Field(default_factory=list)
+

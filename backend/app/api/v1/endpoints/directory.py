@@ -15,7 +15,11 @@ from app.schemas.directory import (
     PublicTeacherDirectoryItem,
     PublicTeacherDirectoryPage,
 )
-from app.schemas.timetable import PublicTeacherTimetableOut
+from app.schemas.timetable import (
+    DayOfWeek,
+    PublicCampusTimetableOverviewOut,
+    PublicTeacherTimetableOut,
+)
 
 router = APIRouter()
 _default_repo = DirectoryRepository()
@@ -131,4 +135,29 @@ async def get_teacher_timetable(
     async with db.directory_transaction() as conn:
         return await repo.get_public_teacher_timetable(
             conn, teacher_id=teacher_id, week_date=week_date
+        )
+
+
+@router.get(
+    "/timetables/overview",
+    response_model=PublicCampusTimetableOverviewOut,
+    tags=["Teachers"],
+    summary="Get campus-wide daily classes and free slots overview (public allowlist)",
+    dependencies=[Depends(enforce_directory_rate_limit)],
+)
+async def get_campus_timetable_overview(
+    response: Response,
+    campus_slug: str | None = Query(default=None, max_length=100),
+    day_of_week: DayOfWeek | None = Query(default=None),
+    department: str | None = Query(default=None, max_length=200),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: TimetableRepository = Depends(get_timetable_repo),
+) -> PublicCampusTimetableOverviewOut:
+    response.headers["Cache-Control"] = "no-store"
+    async with db.directory_transaction() as conn:
+        return await repo.get_public_campus_timetable_overview(
+            conn,
+            campus_slug=campus_slug,
+            day_of_week=day_of_week,
+            department=department,
         )

@@ -1,60 +1,49 @@
 # CampusConnect
 
-CampusConnect is a clean, new campus information platform. This repository contains the initial monorepo foundation only; application features and dependencies have not been added.
+CampusConnect is a full-stack verified campus faculty directory, public timetable platform, and governance system built for multi-portal academic operations.
 
-## Planned architecture
+## Architecture
 
-- **Frontend:** Next.js App Router, TypeScript, and Tailwind CSS.
-- **Backend:** Python and FastAPI, exposing a versioned REST API under `/api/v1`.
-- **Database and identity:** Supabase PostgreSQL with reviewed SQL migrations and Row Level Security, plus Supabase Auth.
-- **AI:** backend-mediated Campus Assistant, Smart Search, and Analytics capabilities, to be designed and gated by approved source, privacy, access, and quota policies.
+- **Frontend (`frontend/`):** Next.js 15 App Router, React 19, TypeScript, Tailwind CSS v4.
+- **Backend (`backend/`):** Python 3.12+, FastAPI, Pydantic v2, `pg8000`, JWT/JWKS verification via Supabase Auth — **60 REST endpoints** under `/api/v1`.
+- **Database (`supabase/migrations/`):** PostgreSQL with **7 sequential SQL migrations**, forced Row Level Security (RLS), `security_barrier` public allowlist views, and least-privilege runtime database roles (`campusconnect_runtime`, `campusconnect_directory_reader`).
+- **Deployment (`render.yaml`):** Configured for `campusconnect-api` (Docker/FastAPI) and `campusconnect-web` (Node/Next.js).
 
-FastAPI will own API validation and authorization. Supabase Auth establishes identity; authentication alone does not grant application roles. Database access must preserve the approved RLS boundary. Any service-role use requires an explicit decision and equivalent authorization controls in the backend. Secrets belong in local ignored environment files or managed secret stores, never in browser code or source control.
+## Portals & Routes
 
-## Trust and approval requirements
+| Portal | Access | Key Routes |
+|---|---|---|
+| **Public / Student** | Anonymous read-only | `/`, `/directory`, `/student`, `/free-slots`, `/timetables`, `/teachers/[id]`, `/about` |
+| **Teacher Portal** | Verified `teacher` role | `/teacher/dashboard`, `/teacher/profile`, `/teacher/changes`, `/teacher/timetable` |
+| **Campus Admin Portal** | `campus_admin` role | `/admin/dashboard`, `/admin/applications`, `/admin/changes`, `/admin/closures`, `/admin/teachers`, `/admin/timetables`, `/admin/audit` |
+| **Owner Console** | Project Owner governance (MFA-ready) | `/owner` |
+| **Authentication** | Public entry | `/auth/login`, `/auth/register` |
 
-The legacy Teacher Locator is reference material only and is outside this repository. Its teacher records, sample profiles, IDs, credentials, authentication, and API logic must not be imported, copied, seeded, matched, reused, published, or indexed for AI. The CampusConnect directory starts empty. Teachers will submit new information through the future Teacher Portal; identity/eligibility verification and Admin approval are required before public visibility.
+## Security, Privacy & Known Residual Risk
 
-No application behavior is implemented by this foundation. No dependencies are installed and no service is configured or deployed.
+- **Zero Private PII in Public Views:** Public directory endpoints expose only the approved allowlist (name, photo, designation, department, qualifications, subjects, biography) and public timetable endpoints expose slot times, subjects, classes, buildings, and rooms. Private phone numbers, email addresses, drafts, and `internal_notes` are never returned anonymously.
+- **No Legacy Teacher Data Reuse:** Sample preview data is strictly fictional and automatically disabled whenever real Supabase credentials (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) are configured. Optional institutional taxonomy reference data lives in `docs/rungta_schools_seed.sql` (zero teacher PII or passwords).
+- **F-01 Identity Assurance Status:** Recorded as `BLOCKED / NOT DEMONSTRATED` for the investigated Supabase Database Token Access path (documented in `backend/docs/`). Treat as a documented residual risk until verified with repeatable evidence against live PostgreSQL.
 
-## Repository map
+## Quick Verification Commands
 
-```text
-frontend/                  Next.js application (future)
-backend/                   FastAPI service (future)
-database/                  Database design and migration assets
-  migrations/              Reviewed PostgreSQL schema and policy migrations
-ai/                         AI capability design and implementation boundaries
-  campus_assistant/         Verified-source assistant
-  smart_search/             Authorized search and analytics assistant
-  analytics/                Privacy-reviewed analytics capability
-docs/                       Repository documentation and implementation decisions
-infrastructure/              Environment and operations configuration
-tests/                       Cross-component and acceptance checks
-.github/workflows/            Continuous integration workflows (future)
+```powershell
+# Backend
+cd backend
+uv run pytest -q
+uv run ruff check .
+
+# Frontend
+cd frontend
+bun test
+bun run typecheck
+bun run lint
+bun run build
 ```
 
-The folders are intentionally placeholders. Detailed module layouts, dependencies, pipelines, and deployment configuration belong to later implementation steps.
+## Documentation
 
-## Configuration
-
-Use `.env.example` as a list of variable names only. Copy it to a local ignored `.env` when development configuration is designed, and supply values through an approved secret-management process. The database connection pattern, authentication session strategy, and AI provider are undecided; do not populate or rely on those settings until approved. Public frontend variables must never contain privileged secrets.
-
-## Decisions required before affected features
-
-Consult `../../documentation/owner_decisions_required.md` and the Phase 2 readiness checklist. Key open decisions include:
-
-- Teacher account creation, eligibility verification, role-grant timing, profile fields, review/edit and retention policy.
-- Anonymous access and public fields; role combinations, campus scope, and administrator governance.
-- Supabase session handling and the FastAPI-to-database identity/RLS strategy.
-- Authoritative campus and academic data, enrollment/cohort rules, timezone, and timetable policy.
-- Announcement, notification, and correction-report policies.
-- Analytics privacy, consent, retention, and thresholds.
-- AI provider, source owners, permitted data, quotas, privacy, and retention.
-- Hosting regions, environments, budget, availability, backup/recovery, accessibility, and release authority.
-
-Until a decision is approved, apply the documented least-privilege default and keep undecided access closed. The prohibition on legacy teacher-data reuse is confirmed, not an open decision.
-
-## Next step
-
-Resolve and record the prerequisite owner decisions for identity/roles, session and database access, repository/environment setup, API conventions, and CI strategy. Then implement the secure technical foundation, reviewing migrations and RLS policy before exposing any data. Do not begin teacher publication, AI production use, or deployment without their documented approval gates.
+- [Setup & Run Guide](docs/setup-and-run.md)
+- [Production Checklist](docs/production-checklist.md)
+- [Optional Rungta Schools/Taxonomy Seed SQL](docs/rungta_schools_seed.sql)
+- [Supabase Local Development](docs/supabase-local-development.md)

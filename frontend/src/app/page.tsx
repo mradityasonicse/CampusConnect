@@ -83,6 +83,27 @@ export default function HomePage() {
             </button>
           </form>
 
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Link
+              href="/free-slots"
+              className="rounded-[6px] border border-[#dddddd] bg-[#a8d8c4]/40 px-3 py-1.5 text-xs font-medium text-[#181d26] hover:bg-[#a8d8c4]/70"
+            >
+              Free Slots Today &rarr;
+            </Link>
+            <Link
+              href="/timetables"
+              className="rounded-[6px] border border-[#dddddd] bg-[#f5e9d4]/70 px-3 py-1.5 text-xs font-medium text-[#181d26] hover:bg-[#f5e9d4]"
+            >
+              Campus Timetables Hub &rarr;
+            </Link>
+            <Link
+              href="/student"
+              className="rounded-[6px] border border-[#dddddd] bg-white px-3 py-1.5 text-xs font-medium text-[#333840] hover:bg-[#f8fafc] hover:text-[#181d26]"
+            >
+              Student Portal
+            </Link>
+          </div>
+
           {taxonomy && taxonomy.departments.length > 0 && (
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <span className="font-mono text-[11px] uppercase text-[#41454d]">

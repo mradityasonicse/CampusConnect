@@ -16,6 +16,10 @@ from app.schemas.timetable import (
     AdminTeacherTimetableSummary,
     AdminTimetableOverviewOut,
     BuildingOptionOut,
+    DayOfWeek,
+    PublicCampusScheduleSlotOut,
+    PublicCampusScheduleTeacherOut,
+    PublicCampusTimetableOverviewOut,
     PublicTeacherTimetableOut,
     PublicTimetableExceptionOut,
     PublicTimetableSlotOut,
@@ -1084,4 +1088,110 @@ class TimetableRepository:
             ),
             teacher_timetables=summaries,
             room_conflicts=conflicts,
+        )
+
+    async def get_public_campus_timetable_overview(
+        self,
+        conn: AsyncDBConnection,
+        *,
+        campus_slug: str | None = None,
+        day_of_week: DayOfWeek | None = None,
+        department: str | None = None,
+    ) -> PublicCampusTimetableOverviewOut:
+        if campus_slug:
+            campus_cur = await conn.execute(
+                """
+                SELECT id, name, slug, timezone, operating_days
+                  FROM campus_private.public_campus_catalog
+                 WHERE slug = %s
+                 LIMIT 1
+                """,
+                (campus_slug.strip().lower(),),
+            )
+        else:
+            campus_cur = await conn.execute(
+                """
+                SELECT id, name, slug, timezone, operating_days
+                  FROM campus_private.public_campus_catalog
+                 ORDER BY lower(name) ASC
+                 LIMIT 1
+                """
+            )
+        campus = await campus_cur.fetchone()
+        if not campus:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No active campus found.",
+            )
+
+        operating_days: list[DayOfWeek] = list(
+            campus["operating_days"] or ["mon", "tue", "wed", "thu", "fri", "sat"]
+        )
+        selected_day: DayOfWeek = (
+            day_of_week if day_of_week in operating_days else operating_days[0]
+        )
+
+        dept_filter = department.strip() if department and department.strip() else None
+
+        teacher_cur = await conn.execute(
+            """
+            SELECT d.profile_id, d.full_name, d.department, d.designation,
+                   COUNT(e.entry_id)::int AS published_slot_count
+              FROM campus_private.public_teacher_directory AS d
+              LEFT JOIN campus_private.public_teacher_timetable_entries AS e
+                ON e.profile_id = d.profile_id
+             WHERE d.campus_id = %s
+               AND (%s::text IS NULL OR lower(COALESCE(d.department, '')) = lower(%s))
+             GROUP BY d.profile_id, d.full_name, d.department, d.designation
+             ORDER BY lower(btrim(d.full_name)) ASC
+            """,
+            (campus["id"], dept_filter, dept_filter),
+        )
+        teachers = [
+            PublicCampusScheduleTeacherOut(
+                id=row["profile_id"],
+                full_name=row["full_name"],
+                department=row["department"],
+                designation=row["designation"],
+                published_slot_count=int(row["published_slot_count"] or 0),
+            )
+            for row in await teacher_cur.fetchall()
+        ]
+
+        slot_cur = await conn.execute(
+            """
+            SELECT e.entry_id, d.profile_id AS teacher_id, d.full_name AS teacher_full_name,
+                   d.department AS department, e.day_of_week, e.start_time, e.end_time,
+                   e.entry_type, e.subject_name, e.class_course, e.class_section,
+                   e.building_name, e.building_code, e.room_code, e.room_public_label, e.room_type
+              FROM campus_private.public_teacher_timetable_entries AS e
+              JOIN campus_private.public_teacher_directory AS d
+                ON d.profile_id = e.profile_id
+             WHERE d.campus_id = %s
+               AND e.day_of_week = %s
+               AND (%s::text IS NULL OR lower(COALESCE(d.department, '')) = lower(%s))
+             ORDER BY e.start_time ASC, lower(btrim(d.full_name)) ASC, e.entry_id ASC
+            """,
+            (campus["id"], selected_day, dept_filter, dept_filter),
+        )
+
+        classes: list[PublicCampusScheduleSlotOut] = []
+        free_slots: list[PublicCampusScheduleSlotOut] = []
+        for row in await slot_cur.fetchall():
+            slot = PublicCampusScheduleSlotOut.model_validate(row)
+            if slot.entry_type in {"free_period", "office_hour"}:
+                free_slots.append(slot)
+            elif slot.entry_type != "break":
+                classes.append(slot)
+
+        return PublicCampusTimetableOverviewOut(
+            campus_id=campus["id"],
+            campus_slug=campus["slug"],
+            campus_name=campus["name"],
+            campus_timezone=campus["timezone"],
+            operating_days=operating_days,
+            selected_day=selected_day,
+            teachers=teachers,
+            classes=classes,
+            free_slots=free_slots,
         )

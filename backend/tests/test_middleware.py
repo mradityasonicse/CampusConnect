@@ -4,9 +4,9 @@ import math
 from pathlib import Path
 from uuid import UUID, uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
-import pytest
 
 from app.core.config import Settings
 from app.core.logging_config import configure_logging

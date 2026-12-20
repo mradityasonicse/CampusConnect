@@ -524,3 +524,42 @@ export interface AdminTimetableOverview {
   teacher_timetables: AdminTeacherTimetableSummary[];
   room_conflicts: TimetableConflictWarning[];
 }
+
+export interface PublicCampusScheduleTeacher {
+  id: string;
+  full_name: string;
+  department: string | null;
+  designation: string | null;
+  published_slot_count: number;
+}
+
+export interface PublicCampusScheduleSlot {
+  entry_id: string;
+  teacher_id: string;
+  teacher_full_name: string;
+  department: string | null;
+  day_of_week: DayOfWeek;
+  start_time: string;
+  end_time: string;
+  entry_type: TimetableEntryType;
+  subject_name: string | null;
+  class_course: string | null;
+  class_section: string | null;
+  building_name: string | null;
+  building_code: string | null;
+  room_code: string | null;
+  room_public_label: string | null;
+  room_type: "classroom" | "lab" | "office" | "other" | null;
+}
+
+export interface PublicCampusTimetableOverview {
+  campus_id: string;
+  campus_slug: string;
+  campus_name: string;
+  campus_timezone: string;
+  operating_days: DayOfWeek[];
+  selected_day: DayOfWeek;
+  teachers: PublicCampusScheduleTeacher[];
+  classes: PublicCampusScheduleSlot[];
+  free_slots: PublicCampusScheduleSlot[];
+}

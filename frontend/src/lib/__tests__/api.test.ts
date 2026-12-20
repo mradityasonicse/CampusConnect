@@ -160,4 +160,34 @@ describe("CampusConnect frontend API client", () => {
     expect(tt.slots[0].building_name).toBe("Turing Academic Block");
     expect(tt.slots[0].room_code).toBe("TAB-204");
   });
+
+  it("fetches campus-wide timetable overview with day and department filters", async () => {
+    let capturedUrl = "";
+    globalThis.fetch = mock(async (input: RequestInfo | URL) => {
+      capturedUrl = String(input);
+      return new Response(
+        JSON.stringify({
+          campus_id: "11111111-1111-1111-1111-111111111111",
+          campus_slug: "rungta-bhilai",
+          campus_name: "Rungta International Skills University",
+          campus_timezone: "Asia/Kolkata",
+          operating_days: ["mon", "tue", "wed", "thu", "fri", "sat"],
+          selected_day: "tue",
+          teachers: [],
+          classes: [],
+          free_slots: [],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }) as unknown as typeof fetch;
+
+    const overview = await api.getCampusTimetableOverview({
+      day_of_week: "tue",
+      department: "BCA",
+    });
+    expect(capturedUrl).toContain(
+      "/api/v1/timetables/overview?day_of_week=tue&department=BCA"
+    );
+    expect(overview.selected_day).toBe("tue");
+  });
 });

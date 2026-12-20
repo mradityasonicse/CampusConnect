@@ -15,6 +15,7 @@ import type {
   OwnerOverview,
   PhotoStageResponse,
   PrivateContact,
+  PublicCampusTimetableOverview,
   PublicTaxonomyCatalog,
   PublicTeacherDirectoryItem,
   PublicTeacherDirectoryPage,
@@ -152,6 +153,24 @@ export const api = {
     const qs = weekDate ? `?week_date=${encodeURIComponent(weekDate)}` : "";
     return apiFetch<PublicTeacherTimetable>(
       `/teachers/${encodeURIComponent(teacherId)}/timetable${qs}`
+    );
+  },
+
+  getCampusTimetableOverview: (params: {
+    campus_slug?: string;
+    day_of_week?: DayOfWeek;
+    department?: string;
+  } = {}) => {
+    if (isSamplePreviewActive()) {
+      return previewApi.getCampusTimetableOverview(params);
+    }
+    const search = new URLSearchParams();
+    if (params.campus_slug) search.set("campus_slug", params.campus_slug);
+    if (params.day_of_week) search.set("day_of_week", params.day_of_week);
+    if (params.department) search.set("department", params.department);
+    const qs = search.toString();
+    return apiFetch<PublicCampusTimetableOverview>(
+      `/timetables/overview${qs ? `?${qs}` : ""}`
     );
   },
 

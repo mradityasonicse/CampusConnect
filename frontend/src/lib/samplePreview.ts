@@ -15,6 +15,8 @@ import type {
   OwnerOverview,
   PhotoStageResponse,
   PrivateContact,
+  PublicCampusScheduleSlot,
+  PublicCampusTimetableOverview,
   PublicTaxonomyCatalog,
   PublicTeacherDirectoryItem,
   PublicTeacherDirectoryPage,
@@ -1813,4 +1815,91 @@ export const previewApi = {
     ],
     room_conflicts: [],
   }),
+
+  getCampusTimetableOverview: async (params: {
+    campus_slug?: string;
+    day_of_week?: DayOfWeek;
+    department?: string;
+  } = {}): Promise<PublicCampusTimetableOverview> => {
+    const operatingDays: DayOfWeek[] = [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+    ];
+    const selectedDay: DayOfWeek =
+      params.day_of_week && operatingDays.includes(params.day_of_week)
+        ? params.day_of_week
+        : "mon";
+    const deptFilter = params.department?.trim().toLowerCase() || "";
+    const teachers = sampleDirectoryItems
+      .filter(
+        (t) =>
+          !deptFilter || (t.department ?? "").toLowerCase() === deptFilter
+      )
+      .map((t) => ({
+        id: t.id,
+        full_name: t.full_name,
+        department: t.department,
+        designation: t.designation,
+        published_slot_count:
+          t.id === TEACHER_PROFILE_ID
+            ? sampleTimetableEntries.filter((e) => e.status === "published")
+                .length
+            : 0,
+      }));
+    const primaryTeacher = sampleDirectoryItems.find(
+      (t) => t.id === TEACHER_PROFILE_ID
+    );
+    const matchingEntries: PublicCampusScheduleSlot[] =
+      !primaryTeacher ||
+      (deptFilter &&
+        (primaryTeacher.department ?? "").toLowerCase() !== deptFilter)
+        ? []
+        : sampleTimetableEntries
+            .filter(
+              (e) =>
+                e.status === "published" && e.day_of_week === selectedDay
+            )
+            .sort((a, b) => a.start_time.localeCompare(b.start_time))
+            .map((e) => ({
+              entry_id: e.id,
+              teacher_id: primaryTeacher.id,
+              teacher_full_name: primaryTeacher.full_name,
+              department: primaryTeacher.department,
+              day_of_week: e.day_of_week,
+              start_time: e.start_time,
+              end_time: e.end_time,
+              entry_type: e.entry_type,
+              subject_name: e.subject_name ?? e.subject_label,
+              class_course: e.class_course,
+              class_section: e.class_section,
+              building_name: e.building_name,
+              building_code: e.building_code,
+              room_code: e.room_code,
+              room_public_label: e.room_public_label,
+              room_type: e.room_type ?? null,
+            }));
+
+    return {
+      campus_id: CAMPUS_ID,
+      campus_slug: sampleCampus.slug,
+      campus_name: sampleCampus.name,
+      campus_timezone: sampleCampus.timezone,
+      operating_days: operatingDays,
+      selected_day: selectedDay,
+      teachers,
+      classes: matchingEntries.filter(
+        (s) =>
+          s.entry_type !== "free_period" &&
+          s.entry_type !== "office_hour" &&
+          s.entry_type !== "break"
+      ),
+      free_slots: matchingEntries.filter(
+        (s) => s.entry_type === "free_period" || s.entry_type === "office_hour"
+      ),
+    };
+  },
 };
