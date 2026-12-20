@@ -47,8 +47,8 @@ export default function HomePage() {
     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-12">
       {/* Editorial Hero — Warm Paper + Deep Forest + Electric Lime */}
       <section className="mx-auto max-w-3xl text-center">
-        <p className="inline-flex items-center gap-2 rounded-full border border-[#173f32]/20 bg-[#d0df83] px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#123527]">
-          <span className="h-2 w-2 rounded-full bg-[#173f32]" />
+        <p className="inline-flex items-center gap-2 rounded-full border border-[#173f32]/20 bg-[#d0df83] px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#123527] sm:px-4 sm:text-[11px] sm:tracking-[0.14em]">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-[#173f32]" />
           {taxonomy?.campus?.name || "Rungta International Skills University"}
         </p>
 
