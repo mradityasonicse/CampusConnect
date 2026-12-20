@@ -58,17 +58,16 @@ export default function HomePage() {
             sentence="Your campus, connected and verified."
             manualMode={false}
             focusStyle="brackets"
-            easing="spring"
+            easing="smooth"
             order="sequential"
-            blurAmount={3}
-            focusScale={1.04}
-            unfocusedOpacity={0.78}
-            borderColor="#173f32"
-            glowColor="rgba(208, 223, 131, 0.85)"
+            blurAmount={5}
+            focusScale={1}
+            unfocusedOpacity={1}
+            borderColor="#5227FF"
             cornerSize={16}
             borderWidth={3}
             animationDuration={0.5}
-            pauseBetweenAnimations={1.1}
+            pauseBetweenAnimations={1}
           />
         </h1>
 
