@@ -4,13 +4,13 @@ import { CheckCircle2, Lock, ShieldCheck, Users } from "lucide-react";
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#ffb700]">
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#2f6b53]">
         Platform Guide &amp; Governance
       </p>
-      <h1 className="mt-2 font-serif text-4xl text-white sm:text-5xl">
+      <h1 className="mt-2 font-serif text-4xl text-[#123527] sm:text-5xl">
         How CampusConnect verifies and protects faculty information
       </h1>
-      <p className="mt-4 text-base leading-relaxed text-zinc-300">
+      <p className="mt-4 text-base leading-relaxed text-[#35463c]">
         CampusConnect is designed from the ground up for trustworthy campus
         information discovery. No legacy data is pre-populated—every teacher
         profile enters the directory through verified authentication and

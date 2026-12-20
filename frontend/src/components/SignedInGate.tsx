@@ -19,7 +19,7 @@ export function SignedInGate({
   if (loading) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <div className="h-56 animate-pulse rounded-2xl border border-white/15 bg-white/10" />
+        <div className="editorial-card h-56 animate-pulse rounded-2xl" />
       </div>
     );
   }
@@ -27,27 +27,27 @@ export function SignedInGate({
   if (!accessToken && !previewMode) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 sm:px-6">
-        <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-8 text-center backdrop-blur-md">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#ffb700]/40 bg-[#ffb700]/15 text-[#ffe066]">
+        <div className="editorial-card rounded-2xl p-8 text-center sm:p-10">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#d0df83] text-[#123527]">
             <Lock className="h-5 w-5" />
           </div>
-          <h1 className="mt-4 text-2xl font-semibold text-white">{title}</h1>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-300">
+          <h1 className="mt-5 font-serif text-4xl text-[#123527]">{title}</h1>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#35463c]">
             {description}
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/auth/login"
-              className="btn-press inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff2b00] via-[#ff6a00] to-[#ffb700] px-6 py-2.5 text-sm font-semibold text-[#050507]"
+              className="btn-press sv-btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-sm font-medium"
             >
               <KeyRound className="h-4 w-4" />
               Sign In
             </Link>
             <Link
               href="/auth/register"
-              className="btn-press inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-2.5 text-sm font-medium text-white hover:bg-white/15"
+              className="btn-press inline-flex items-center gap-2 rounded-full border border-[#173f32]/25 bg-[#fbfbf7] px-6 py-2.5 text-sm font-medium text-[#123527] hover:bg-[#e4ebdf]"
             >
-              <GraduationCap className="h-4 w-4 text-[#ffe066]" />
+              <GraduationCap className="h-4 w-4 text-[#2f6b53]" />
               Create Student Account
             </Link>
           </div>

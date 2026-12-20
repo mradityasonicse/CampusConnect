@@ -45,28 +45,29 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-12">
-      {/* Minimal Public Hero sitting directly over the interactive dark WebGL fluid backdrop */}
+      {/* Editorial Hero — Warm Paper + Deep Forest + Electric Lime */}
       <section className="mx-auto max-w-3xl text-center">
-        <p className="inline-flex items-center gap-2 rounded-full border border-[#ffb700]/40 bg-[#ffb700]/10 px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#ffe066]">
-          <span className="h-2 w-2 rounded-full bg-[#ff6a00]" />
+        <p className="inline-flex items-center gap-2 rounded-full border border-[#173f32]/20 bg-[#d0df83] px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#123527]">
+          <span className="h-2 w-2 rounded-full bg-[#173f32]" />
           {taxonomy?.campus?.name || "Rungta International Skills University"}
         </p>
 
-        <h1 className="mt-7 text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-6xl">
-          CampusConnect
+        <h1 className="mt-7 font-serif text-5xl font-normal leading-[1.02] tracking-[-0.02em] text-[#123527] sm:text-7xl">
+          Your campus, <em className="italic text-[#2f6b53]">connected</em> and
+          verified.
         </h1>
 
-        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-300 sm:text-lg">
-          One verified platform for campus faculty directories, live timetables,
+        <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#35463c] sm:text-lg">
+          One clean portal for verified faculty directories, live timetables,
           building &amp; room locations, and free slots. Sign in to enter your
-          role-specific portal.
+          role-specific workspace.
         </p>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
           {isSignedIn ? (
             <Link
               href={portalHref}
-              className="btn-press inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff2b00] via-[#ff6a00] to-[#ffb700] px-7 py-3.5 text-sm font-semibold text-[#050507] shadow-[0_0_32px_rgba(255,106,0,0.45)] hover:brightness-110"
+              className="btn-press sv-btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-medium shadow-[0_12px_28px_-10px_rgba(23,63,50,0.55)]"
             >
               {portalLabel}
               <ArrowRight className="h-4 w-4" />
@@ -75,23 +76,23 @@ export default function HomePage() {
             <>
               <Link
                 href="/auth/login"
-                className="btn-press inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff2b00] via-[#ff6a00] to-[#ffb700] px-7 py-3.5 text-sm font-semibold text-[#050507] shadow-[0_0_32px_rgba(255,106,0,0.45)] hover:brightness-110"
+                className="btn-press sv-btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-medium shadow-[0_12px_28px_-10px_rgba(23,63,50,0.55)]"
               >
                 <KeyRound className="h-4 w-4" />
                 Sign In to Portal
               </Link>
               <Link
                 href="/auth/register"
-                className="btn-press inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-sm hover:border-[#ffb700]/70 hover:bg-white/15"
+                className="btn-press inline-flex items-center gap-2 rounded-full border border-[#173f32]/25 bg-[#fbfbf7] px-7 py-3.5 text-sm font-medium text-[#123527] hover:border-[#173f32] hover:bg-[#e4ebdf]"
               >
-                <GraduationCap className="h-4 w-4 text-[#ffe066]" />
+                <GraduationCap className="h-4 w-4 text-[#2f6b53]" />
                 Create Student Account
               </Link>
             </>
           )}
         </div>
 
-        <p className="mt-5 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+        <p className="mt-5 font-mono text-[11px] uppercase tracking-wider text-[#5d6b61]">
           {taxonomy && taxonomy.departments.length > 0
             ? `${taxonomy.departments.length} Programmes · `
             : ""}
@@ -99,30 +100,42 @@ export default function HomePage() {
         </p>
       </section>
 
-      {/* Clean 3-role overview (no cluttered buttons — all portals open after login) */}
-      <section className="mx-auto mt-16 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-white/12 bg-white/[0.06] p-6 backdrop-blur-md">
-          <GraduationCap className="h-5 w-5 text-[#ffe066]" />
-          <h2 className="mt-3 text-lg font-medium text-white">Student Portal</h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
+      {/* Clean 3-role overview (all portals open after login) */}
+      <section className="mx-auto mt-16 grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-3">
+        <div className="editorial-card rounded-2xl p-7">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#d0df83] text-[#123527]">
+            <GraduationCap className="h-5 w-5" />
+          </span>
+          <h2 className="mt-4 font-serif text-3xl text-[#123527]">
+            Student Portal
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#35463c]">
             Browse approved faculty, free slots, and weekly timetables after
             student sign-in.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/12 bg-white/[0.06] p-6 backdrop-blur-md">
-          <UserCheck className="h-5 w-5 text-[#ff6a00]" />
-          <h2 className="mt-3 text-lg font-medium text-white">Teacher Portal</h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
+        <div className="rounded-2xl border border-[#173f32] bg-[#173f32] p-7 text-[#faf8f1] shadow-[0_14px_30px_-16px_rgba(18,53,39,0.45)]">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#d0df83] text-[#123527]">
+            <UserCheck className="h-5 w-5" />
+          </span>
+          <h2 className="mt-4 font-serif text-3xl text-[#faf8f1]">
+            Teacher Portal
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#e4ebdf]">
             Manage faculty profiles, building &amp; room schedules, and office
             hours. Invite-only.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/12 bg-white/[0.06] p-6 backdrop-blur-md">
-          <ShieldCheck className="h-5 w-5 text-[#ffb700]" />
-          <h2 className="mt-3 text-lg font-medium text-white">Admin Portal</h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
+        <div className="editorial-card rounded-2xl bg-[#f4f6ee] p-7">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#b8432a] text-[#fffdf8]">
+            <ShieldCheck className="h-5 w-5" />
+          </span>
+          <h2 className="mt-4 font-serif text-3xl text-[#123527]">
+            Admin Portal
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#35463c]">
             Issue faculty invites, approve profile changes, manage rooms, and
             inspect audit logs.
           </p>

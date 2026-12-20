@@ -164,14 +164,14 @@ export default function OwnerGovernancePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="border-b border-white/15 pb-6">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#ffb700]">
+      <div className="border-b border-[#173f32]/15 pb-6">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#2f6b53]">
           Three-Owner Governance &amp; Authority Separation
         </p>
-        <h1 className="mt-2 font-serif text-4xl text-white sm:text-5xl">
+        <h1 className="mt-2 font-serif text-4xl text-[#123527] sm:text-5xl">
           Project Owner Governance Console
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-zinc-300">
+        <p className="mt-2 max-w-3xl text-sm text-[#35463c]">
           Campus Administrator appointments and revocations require 2/3 owner
           approval; owner roster changes and recovery require unanimous approval.
           Owner authority is separated from routine teacher personal data.

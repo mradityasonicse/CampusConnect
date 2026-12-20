@@ -24,15 +24,15 @@ export default function DirectoryPage() {
   return (
     <SignedInGate title="Sign in to browse the Faculty Directory">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col justify-between gap-4 border-b border-white/15 pb-6 sm:flex-row sm:items-end">
+      <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#173f32]/15 pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#ffb700]">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#2f6b53]">
             Public Teacher Directory &middot; Name A–Z
           </p>
-          <h1 className="mt-2 font-serif text-4xl text-white sm:text-5xl">
+          <h1 className="mt-2 font-serif text-4xl text-[#123527] sm:text-5xl">
             Verified College Faculty Directory
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-zinc-300">
+          <p className="mt-2 max-w-2xl text-sm text-[#35463c]">
             Search approved educators across departments, academic designations,
             and teaching subjects without creating an account.
           </p>

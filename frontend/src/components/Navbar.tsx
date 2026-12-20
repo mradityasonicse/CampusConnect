@@ -62,7 +62,7 @@ export function Navbar() {
   ].filter((item) => item.show);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#dddddd] bg-white/98">
+    <header className="sticky top-0 z-40 border-b border-[#173f32]/15 bg-[#faf8f1]/95 backdrop-blur-md">
       {previewMode && (
         <div className="border-b border-amber-300 bg-amber-100/90 px-4 py-1.5 text-xs text-amber-950">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
@@ -125,10 +125,10 @@ export function Navbar() {
             className="h-9 w-9 shrink-0 rounded-[10px] border border-[#dddddd] bg-white object-contain p-0.5"
           />
           <div className="min-w-0">
-            <span className="text-lg font-medium tracking-tight text-[#181d26]">
+            <span className="font-serif text-2xl font-normal tracking-tight text-[#123527]">
               CampusConnect
             </span>
-            <span className="ml-2 hidden rounded-[6px] bg-[#f5e9d4] px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#181d26] xl:inline-block">
+            <span className="ml-2 hidden rounded-full bg-[#d0df83] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#123527] xl:inline-block">
               Verified Atlas
             </span>
           </div>
@@ -150,10 +150,10 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`shrink-0 whitespace-nowrap rounded-[6px] px-2.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-[#181d26] text-white"
-                    : "text-[#333840] hover:bg-[#f8fafc] hover:text-[#181d26]"
+                    ? "bg-[#173f32] text-[#faf8f1]"
+                    : "text-[#35463c] hover:bg-[#e4ebdf] hover:text-[#123527]"
                 }`}
               >
                 {link.label}
@@ -201,7 +201,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/auth/login"
-              className="btn-press ml-2 shrink-0 whitespace-nowrap rounded-[12px] bg-[#181d26] px-4 py-2 text-sm font-medium text-white hover:bg-[#0d1218] active:bg-[#0d1218]"
+              className="btn-press ml-2 shrink-0 whitespace-nowrap rounded-full bg-[#173f32] px-5 py-2 text-sm font-medium text-[#faf8f1] hover:bg-[#0f2018]"
             >
               Sign in
             </Link>
@@ -213,7 +213,7 @@ export function Navbar() {
           {!accessToken && (
             <Link
               href="/auth/login"
-              className="btn-press rounded-[12px] bg-[#181d26] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#0d1218]"
+              className="btn-press rounded-full bg-[#173f32] px-4 py-1.5 text-xs font-medium text-[#faf8f1] hover:bg-[#0f2018]"
             >
               Sign in
             </Link>
@@ -236,7 +236,7 @@ export function Navbar() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="border-t border-[var(--border-hairline)] bg-white px-4 py-3 lg:hidden">
+        <div className="border-t border-[#173f32]/15 bg-[#faf8f1] px-4 py-3 lg:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             {navLinks.map((link) => {
               const active =
@@ -250,10 +250,10 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`rounded-[6px] px-4 py-2 text-sm font-medium ${
+                  className={`rounded-full px-4 py-2 text-sm font-medium ${
                     active
-                      ? "bg-[#181d26] text-white"
-                      : "text-[#333840] hover:bg-[#f8fafc]"
+                      ? "bg-[#173f32] text-[#faf8f1]"
+                      : "text-[#35463c] hover:bg-[#e4ebdf]"
                   }`}
                 >
                   {link.label}

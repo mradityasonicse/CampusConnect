@@ -62,32 +62,31 @@ export function FluidCursorBackground() {
         try {
           const sim = new FluidCtor(container);
           sim.setConfig({
-            colorPalette: ["#ff2b00", "#ff6a00", "#ffb700", "#ffe066"],
-            brightness: 0.9,
+            // Harmonized with Not Your College editorial forest, lime & terracotta palette
+            colorPalette: ["#173f32", "#2f6b53", "#d0df83", "#14ae5c", "#b8432a"],
+            brightness: 0.65,
             colorful: true,
             colorUpdateSpeed: 4,
             transparent: true,
+            inverted: false,
             simResolution: 128,
             dyeResolution: 512,
-            densityDissipation: 2.5,
+            densityDissipation: 2.3,
             velocityDissipation: 2,
             pressure: 0.8,
             pressureIterations: 10,
-            curl: 15,
-            splatRadius: 0.12,
-            splatForce: 2500,
+            curl: 16,
+            splatRadius: 0.14,
+            splatForce: 2400,
             shading: true,
-            bloom: true,
-            bloomIntensity: 0.2,
-            bloomThreshold: 0.2,
+            bloom: false,
           });
           sim.start();
           stopSim = () => sim.stop();
           canvas = container.querySelector("canvas");
 
-          // Gentle initial burst so the backdrop feels alive immediately
           if (typeof sim.multipleSplats === "function") {
-            sim.multipleSplats(4);
+            sim.multipleSplats(3);
           }
 
           window.addEventListener("mousemove", onMouseMove, { passive: true });
@@ -96,11 +95,11 @@ export function FluidCursorBackground() {
           window.addEventListener("touchmove", onTouchMove, { passive: true });
           motionQuery.addEventListener("change", onMotionChange);
         } catch {
-          // Gracefully degrade to static dark ember backdrop when WebGL is unavailable
+          // Gracefully degrade to static editorial dot-grid paper backdrop
         }
       })
       .catch(() => {
-        // Ignore dynamic import error on restricted environments
+        // Ignore dynamic import errors in restricted environments
       });
 
     return () => {
@@ -125,20 +124,20 @@ export function FluidCursorBackground() {
 
   return (
     <>
-      {/* Deep dark obsidian + warm ember ambient backdrop */}
+      {/* Warm ivory editorial paper backdrop with forest-green dot matrix */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050507]"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#faf8f1]"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(65%_55%_at_18%_12%,rgba(255,80,0,0.16),transparent_65%),radial-gradient(55%_50%_at_84%_18%,rgba(255,183,0,0.12),transparent_65%),radial-gradient(60%_55%_at_50%_92%,rgba(255,43,0,0.11),transparent_70%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.028)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.028)_1px,transparent_1px)] bg-[size:64px_64px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(rgba(23,63,50,0.14)_0.9px,transparent_0.95px)] bg-[size:22px_22px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_16%_10%,rgba(208,223,131,0.30),transparent_65%),radial-gradient(50%_45%_at_86%_16%,rgba(47,107,83,0.10),transparent_65%),radial-gradient(65%_50%_at_50%_96%,rgba(23,63,50,0.08),transparent_70%)]" />
       </div>
 
-      {/* Full-viewport interactive WebGL fluid cursor trail (screen-blended so white cards stay 100% readable) */}
+      {/* Interactive WebGL fluid cursor trail sitting behind readable cards/content */}
       <div
         ref={containerRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-30 h-screen w-screen overflow-hidden mix-blend-screen"
+        className="pointer-events-none fixed inset-0 z-[1] h-screen w-screen overflow-hidden opacity-55"
       />
     </>
   );

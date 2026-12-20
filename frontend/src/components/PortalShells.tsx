@@ -143,7 +143,7 @@ export function TeacherPortalShell({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#173f32]/15 pb-4">
         <nav className="flex flex-wrap gap-2" aria-label="Teacher Portal Navigation">
           {links.map((item) => {
             const active = pathname === item.href;
@@ -151,10 +151,10 @@ export function TeacherPortalShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`btn-press inline-flex items-center gap-2 rounded-[12px] border px-4 py-2 text-xs font-medium ${
+                className={`btn-press inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium ${
                   active
-                    ? "border-[#ffb700] bg-[#ffb700] text-[#181d26]"
-                    : "border-white/20 bg-white/95 text-[#181d26] hover:bg-white"
+                    ? "border-[#173f32] bg-[#173f32] text-[#faf8f1]"
+                    : "border-[#173f32]/20 bg-[#fbfbf7] text-[#123527] hover:bg-[#e4ebdf]"
                 }`}
               >
                 {item.icon}
@@ -165,12 +165,12 @@ export function TeacherPortalShell({
         </nav>
         <Link
           href={`/teachers/${me.teacher_profile_id}`}
-          className="text-xs font-medium text-[#ffb700] hover:underline"
+          className="text-xs font-medium text-[#173f32] hover:underline"
         >
           View Public Directory Card &rarr;
         </Link>
       </div>
-      <div className="rounded-2xl border border-white/15 bg-white/96 p-5 shadow-2xl sm:p-8">
+      <div className="editorial-card rounded-2xl p-5 sm:p-8">
         {children}
       </div>
     </div>
@@ -274,7 +274,7 @@ export function AdminPortalShell({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-white/15 pb-4 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#173f32]/15 pb-4 sm:flex-row sm:items-center">
         <nav className="flex flex-wrap gap-2" aria-label="Administrator Portal Navigation">
           {links.map((item) => {
             const active = pathname === item.href;
@@ -282,10 +282,10 @@ export function AdminPortalShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`btn-press inline-flex items-center gap-2 rounded-[12px] border px-4 py-2 text-xs font-medium ${
+                className={`btn-press inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium ${
                   active
-                    ? "border-[#ffb700] bg-[#ffb700] text-[#181d26]"
-                    : "border-white/20 bg-white/95 text-[#181d26] hover:bg-white"
+                    ? "border-[#173f32] bg-[#173f32] text-[#faf8f1]"
+                    : "border-[#173f32]/20 bg-[#fbfbf7] text-[#123527] hover:bg-[#e4ebdf]"
                 }`}
               >
                 {item.icon}
@@ -299,7 +299,7 @@ export function AdminPortalShell({
           value={selectedCampusId}
           onChange={(e) => onSelectCampusId(e.target.value)}
           aria-label="Select campus"
-          className="rounded-lg border border-white/25 bg-white px-3 py-2 text-xs font-medium text-[#181d26]"
+          className="rounded-full border border-[#173f32]/20 bg-[#fbfbf7] px-4 py-2 text-xs font-medium text-[#123527]"
         >
           {adminRoles.map((role) => (
             <option key={role.campus_id} value={role.campus_id}>
@@ -308,7 +308,7 @@ export function AdminPortalShell({
           ))}
         </select>
       </div>
-      <div className="rounded-2xl border border-white/15 bg-white/96 p-5 shadow-2xl sm:p-8">
+      <div className="editorial-card rounded-2xl p-5 sm:p-8">
         {children}
       </div>
     </div>
