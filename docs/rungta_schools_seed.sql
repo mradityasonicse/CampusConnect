@@ -27,6 +27,12 @@ BEGIN
     RAISE EXCEPTION 'No campus found. Run campus_private.owner_bootstrap_campus_admin(...) first.';
   END IF;
 
+  -- Optional typo fix if live campus name is still 'Rugta International Skills University'
+  UPDATE campus_private.campuses
+     SET name = 'Rungta International Skills University'
+   WHERE id = v_campus_id
+     AND name = 'Rugta International Skills University';
+
   -- Designations
   INSERT INTO campus_private.designations (campus_id, name, is_active)
   VALUES

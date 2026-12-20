@@ -43,20 +43,20 @@ export function Navbar() {
     { href: "/directory", label: "Directory", show: true },
     { href: "/free-slots", label: "Free Slots", show: true },
     { href: "/timetables", label: "Timetables", show: true },
-    { href: "/student", label: "Student Portal", show: true },
+    { href: "/student", label: "Student", show: true },
     {
       href: "/teacher/dashboard",
-      label: "Teacher Portal",
+      label: "Teacher",
       show: !accessToken || isTeacher,
     },
     {
       href: "/admin/dashboard",
-      label: "Admin Portal",
+      label: "Admin",
       show: isAdmin,
     },
     {
       href: "/owner",
-      label: "Owner Console",
+      label: "Owner",
       show: isOwner || !accessToken,
     },
     { href: "/about", label: "About", show: true },
@@ -134,7 +134,7 @@ export function Navbar() {
 
         {/* Desktop Nav */}
         <nav
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-0.5 lg:flex"
           aria-label="Primary"
         >
           {navLinks.map((link) => {
@@ -148,7 +148,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-[6px] px-2.5 py-1.5 text-sm font-medium transition-colors ${
                   active
                     ? "bg-[#181d26] text-white"
                     : "text-[#333840] hover:bg-[#f8fafc] hover:text-[#181d26]"
@@ -196,7 +196,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/auth/login"
-              className="btn-press ml-2 rounded-[12px] bg-[#181d26] px-5 py-2 text-sm font-medium text-white hover:bg-[#0d1218] active:bg-[#0d1218]"
+              className="btn-press ml-2 shrink-0 whitespace-nowrap rounded-[12px] bg-[#181d26] px-4 py-2 text-sm font-medium text-white hover:bg-[#0d1218] active:bg-[#0d1218]"
             >
               Sign in
             </Link>
@@ -204,7 +204,7 @@ export function Navbar() {
         </nav>
 
         {/* Mobile Controls */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           {!accessToken && (
             <Link
               href="/auth/login"
@@ -231,7 +231,7 @@ export function Navbar() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="border-t border-[var(--border-hairline)] bg-white px-4 py-3 md:hidden">
+        <div className="border-t border-[var(--border-hairline)] bg-white px-4 py-3 lg:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             {navLinks.map((link) => {
               const active =
