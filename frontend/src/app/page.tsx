@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
+import TrueFocus from "@/components/TrueFocus";
 import { api } from "@/lib/api";
 import type { PublicTaxonomyCatalog } from "@/lib/types";
 
@@ -52,9 +53,23 @@ export default function HomePage() {
           {taxonomy?.campus?.name || "Rungta International Skills University"}
         </p>
 
-        <h1 className="mt-7 font-serif text-5xl font-normal leading-[1.02] tracking-[-0.02em] text-[#123527] sm:text-7xl">
-          Your campus, <em className="italic text-[#2f6b53]">connected</em> and
-          verified.
+        <h1 className="mt-7 font-serif text-5xl font-normal leading-[1.08] tracking-[-0.02em] text-[#123527] sm:text-7xl">
+          <TrueFocus
+            sentence="Your campus, connected and verified."
+            manualMode={false}
+            focusStyle="brackets"
+            easing="spring"
+            order="sequential"
+            blurAmount={3}
+            focusScale={1.04}
+            unfocusedOpacity={0.78}
+            borderColor="#173f32"
+            glowColor="rgba(208, 223, 131, 0.85)"
+            cornerSize={16}
+            borderWidth={3}
+            animationDuration={0.5}
+            pauseBetweenAnimations={1.1}
+          />
         </h1>
 
         <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#35463c] sm:text-lg">
