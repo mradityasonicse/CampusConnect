@@ -143,15 +143,18 @@ export function TeacherPortalShell({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#173f32]/15 pb-4">
-        <nav className="flex flex-wrap gap-2" aria-label="Teacher Portal Navigation">
+      <div className="mb-6 flex flex-col gap-3 border-b border-[#173f32]/15 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <nav
+          className="flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+          aria-label="Teacher Portal Navigation"
+        >
           {links.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`btn-press inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium ${
+                className={`btn-press inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-medium ${
                   active
                     ? "border-[#173f32] bg-[#173f32] text-[#faf8f1]"
                     : "border-[#173f32]/20 bg-[#fbfbf7] text-[#123527] hover:bg-[#e4ebdf]"
@@ -274,15 +277,18 @@ export function AdminPortalShell({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#173f32]/15 pb-4 sm:flex-row sm:items-center">
-        <nav className="flex flex-wrap gap-2" aria-label="Administrator Portal Navigation">
+      <div className="mb-6 flex flex-col gap-3 border-b border-[#173f32]/15 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <nav
+          className="flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+          aria-label="Administrator Portal Navigation"
+        >
           {links.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`btn-press inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium ${
+                className={`btn-press inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-medium ${
                   active
                     ? "border-[#173f32] bg-[#173f32] text-[#faf8f1]"
                     : "border-[#173f32]/20 bg-[#fbfbf7] text-[#123527] hover:bg-[#e4ebdf]"

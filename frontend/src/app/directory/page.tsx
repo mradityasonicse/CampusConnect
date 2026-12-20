@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Shield } from "lucide-react";
 
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DirectoryExplorer } from "@/components/DirectoryExplorer";
 import { SignedInGate } from "@/components/SignedInGate";
 
@@ -24,6 +25,7 @@ export default function DirectoryPage() {
   return (
     <SignedInGate title="Sign in to browse the Faculty Directory">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <Breadcrumbs items={[{ label: "Faculty Directory" }]} />
       <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#173f32]/15 pb-6 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#2f6b53]">

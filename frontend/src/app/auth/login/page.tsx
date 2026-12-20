@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  Eye,
+  EyeOff,
   FlaskConical,
   GraduationCap,
   KeyRound,
@@ -33,6 +35,7 @@ export default function LoginPage() {
   const [view, setView] = useState<"signin" | "forgot" | "recovery">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -173,31 +176,64 @@ export default function LoginPage() {
         {view === "signin" && (
           <form onSubmit={handleSignIn} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
-                Institutional Email
+              <label
+                htmlFor="login-email"
+                className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]"
+              >
+                Email Address
               </label>
               <input
+                id="login-email"
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="faculty@campus.edu"
+                placeholder="you@campus.edu"
                 className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3.5 py-2.5 text-sm focus:border-[var(--accent-cobalt)] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+              <label
+                htmlFor="login-password"
+                className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]"
+              >
                 Password
               </label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3.5 py-2.5 text-sm focus:border-[var(--accent-cobalt)] focus:bg-white focus:outline-none"
-              />
+              <div className="relative mt-1.5">
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={8}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] py-2.5 pl-3.5 pr-11 text-sm focus:border-[var(--accent-cobalt)] focus:bg-white focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[#5d6b61] hover:bg-[#e4ebdf] hover:text-[#123527]"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              {password.length > 0 && password.length < 8 && (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="mt-1 text-[11px] text-[#b8432a]"
+                >
+                  Password must be at least 8 characters ({password.length}/8).
+                </p>
+              )}
             </div>
 
             {error && (
@@ -249,15 +285,20 @@ export default function LoginPage() {
         {view === "forgot" && (
           <form onSubmit={handlePasswordResetRequest} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+              <label
+                htmlFor="forgot-email"
+                className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]"
+              >
                 Account Email
               </label>
               <input
+                id="forgot-email"
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="faculty@campus.edu"
+                placeholder="you@campus.edu"
                 className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3.5 py-2.5 text-sm"
               />
             </div>
@@ -298,13 +339,18 @@ export default function LoginPage() {
         {view === "recovery" && (
           <form onSubmit={handlePasswordUpdate} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+              <label
+                htmlFor="recovery-password"
+                className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]"
+              >
                 New Password (min 8 chars)
               </label>
               <input
+                id="recovery-password"
                 type="password"
                 required
                 minLength={8}
+                autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3.5 py-2.5 text-sm"
@@ -346,6 +392,7 @@ export default function LoginPage() {
             type="button"
             onClick={() => {
               enablePreviewMode("admin");
+              window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
               router.push("/admin/dashboard");
             }}
             className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#173f32] px-4 py-3 text-left text-[#faf8f1] hover:bg-[#0f2018]"
@@ -360,6 +407,7 @@ export default function LoginPage() {
             type="button"
             onClick={() => {
               enablePreviewMode("teacher");
+              window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
               router.push("/teacher/dashboard");
             }}
             className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#b8432a] px-4 py-3 text-left text-[#fffdf8] hover:bg-[#963520]"
@@ -374,6 +422,7 @@ export default function LoginPage() {
             type="button"
             onClick={() => {
               enablePreviewMode("student");
+              window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
               router.push("/student");
             }}
             className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#d0df83] px-4 py-3 text-left text-[#123527] hover:bg-[#c2d46e]"

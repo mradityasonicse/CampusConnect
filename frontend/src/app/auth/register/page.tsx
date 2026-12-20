@@ -7,6 +7,8 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  Eye,
+  EyeOff,
   GraduationCap,
   Lock,
   MailCheck,
@@ -32,6 +34,7 @@ export default function RegisterAndOnboardingPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [authFormError, setAuthFormError] = useState<string | null>(null);
   const [submittingAuth, setSubmittingAuth] = useState(false);
@@ -320,12 +323,17 @@ export default function RegisterAndOnboardingPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+                <label
+                  htmlFor="reg-email"
+                  className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]"
+                >
                   Email Address
                 </label>
                 <input
+                  id="reg-email"
                   type="email"
                   required
+                  autoComplete="email"
                   readOnly={inviteValid}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -335,17 +343,51 @@ export default function RegisterAndOnboardingPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+                <label
+                  htmlFor="reg-password"
+                  className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]"
+                >
                   Password (min 8 chars)
                 </label>
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3.5 py-2.5 text-sm"
-                />
+                <div className="relative mt-1.5">
+                  <input
+                    id="reg-password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] py-2.5 pl-3.5 pr-11 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[#5d6b61] hover:bg-[#e4ebdf] hover:text-[#123527]"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+                {password.length > 0 && (
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className={`mt-1 text-[11px] ${
+                      password.length >= 8
+                        ? "text-[#173f32]"
+                        : "text-[#b8432a]"
+                    }`}
+                  >
+                    {password.length >= 8
+                      ? "Strong length ready."
+                      : `Use at least 8 characters (${password.length}/8).`}
+                  </p>
+                )}
               </div>
 
               {authFormError && (
@@ -379,8 +421,8 @@ export default function RegisterAndOnboardingPage() {
             <ul className="space-y-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
               <li>
                 <strong className="text-[#181d26]">Students:</strong> Create a
-                free account here, or browse the directory, free slots, and
-                timetables directly without signing in.
+                free account here to sign in and browse the verified faculty
+                directory, free slots, and timetables.
               </li>
               <li>
                 <strong className="text-[#181d26]">Faculty / Teachers:</strong>{" "}

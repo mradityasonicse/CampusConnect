@@ -53,7 +53,7 @@ export default function HomePage() {
           {taxonomy?.campus?.name || "Rungta International Skills University"}
         </p>
 
-        <h1 className="mt-7 font-serif text-5xl font-normal leading-[1.08] tracking-[-0.02em] text-[#123527] sm:text-7xl">
+        <h1 className="mt-7 font-serif text-[42px] font-normal leading-[1.08] tracking-[-0.02em] text-[#123527] sm:text-7xl">
           <TrueFocus
             sentence="Your campus, connected and verified."
             manualMode={false}

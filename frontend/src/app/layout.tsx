@@ -47,10 +47,22 @@ export default function RootLayout({
       className={`${dmSans.variable} ${instrumentSerif.variable} ${spaceMono.variable}`}
     >
       <body className="min-h-screen flex flex-col overflow-x-clip bg-[#faf8f1] text-[#35463c]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#173f32] focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-[#faf8f1] focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <FluidCursorBackground />
         <AuthProvider>
           <Navbar />
-          <main className="relative z-10 min-w-0 w-full flex-1">{children}</main>
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="relative z-10 min-w-0 w-full flex-1 outline-none"
+          >
+            {children}
+          </main>
           <footer className="relative z-10 border-t border-[#173f32]/20 bg-[#0f2018] py-10 text-[#f4f6ee]">
             <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 text-sm sm:flex-row sm:items-center sm:px-6 lg:px-12">
               <p className="max-w-2xl leading-relaxed text-[#b9c9b6]">

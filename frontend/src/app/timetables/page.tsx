@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertCircle, Calendar, MapPin, RefreshCw } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SignedInGate } from "@/components/SignedInGate";
 import { TimetableScheduleView } from "@/components/TimetableScheduleView";
 import { api } from "@/lib/api";
@@ -135,6 +136,7 @@ export default function TimetablesHubPage() {
   return (
     <SignedInGate title="Sign in to view Campus Timetables">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-12">
+      <Breadcrumbs items={[{ label: "Student Portal", href: "/student" }, { label: "Timetables" }]} />
       <div className="editorial-card rounded-[12px] p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -159,9 +161,9 @@ export default function TimetablesHubPage() {
           </Link>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#dddddd] pt-5">
+        <div className="mt-6 flex flex-col gap-3 border-t border-[#dddddd] pt-5 sm:flex-row sm:items-center sm:justify-between">
           <div
-            className="flex flex-wrap gap-2"
+            className="flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
             role="group"
             aria-label="Choose day"
           >
@@ -173,10 +175,10 @@ export default function TimetablesHubPage() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedDay(day)}
-                  className={`btn-press rounded-[8px] px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`btn-press shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-[#181d26] text-white"
-                      : "border border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc]"
+                      ? "bg-[#173f32] text-[#faf8f1]"
+                      : "border border-[#173f32]/20 bg-white text-[#35463c] hover:bg-[#e4ebdf]"
                   }`}
                 >
                   {DAY_LABELS[day]}
@@ -192,7 +194,7 @@ export default function TimetablesHubPage() {
             id="tt-dept"
             value={department}
             onChange={(e) => setDepartment(e.target.value)}
-            className="h-10 min-w-[200px] rounded-[8px] border border-[#dddddd] bg-white px-3 text-sm text-[#181d26]"
+            className="h-10 w-full min-w-0 rounded-full border border-[#173f32]/20 bg-white px-4 text-sm text-[#123527] sm:w-auto sm:min-w-[200px]"
           >
             <option value="">All departments</option>
             {taxonomy?.departments.map((d) => (

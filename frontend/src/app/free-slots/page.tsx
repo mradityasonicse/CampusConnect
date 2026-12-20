@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertCircle, CalendarClock, Clock, MapPin, RefreshCw } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SignedInGate } from "@/components/SignedInGate";
 import { api } from "@/lib/api";
 import type {
@@ -110,12 +111,13 @@ export default function FreeSlotsPage() {
   return (
     <SignedInGate title="Sign in to view Faculty Free Slots">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-12">
+      <Breadcrumbs items={[{ label: "Student Portal", href: "/student" }, { label: "Free Slots" }]} />
       <div className="editorial-card rounded-[12px] p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#a8d8c4] px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#181d26]">
-              <CalendarClock className="h-3.5 w-3.5" />
-              Open Student Access &middot; No Login Required
+              <CalendarClock className="h-3.5 w-3.5 shrink-0" />
+              Student Portal &middot; Free Slots
             </p>
             <h1 className="mt-3 text-3xl font-normal tracking-tight text-[#181d26] sm:text-4xl">
               Faculty Free Slots &amp; Office Hours
@@ -135,9 +137,9 @@ export default function FreeSlotsPage() {
           </Link>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#dddddd] pt-5">
+        <div className="mt-6 flex flex-col gap-3 border-t border-[#dddddd] pt-5 sm:flex-row sm:items-center sm:justify-between">
           <div
-            className="flex flex-wrap gap-2"
+            className="flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
             role="group"
             aria-label="Filter by day"
           >
@@ -149,10 +151,10 @@ export default function FreeSlotsPage() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedDay(day)}
-                  className={`btn-press rounded-[8px] px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`btn-press shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-[#181d26] text-white"
-                      : "border border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc] hover:text-[#181d26]"
+                      ? "bg-[#173f32] text-[#faf8f1]"
+                      : "border border-[#173f32]/20 bg-white text-[#35463c] hover:bg-[#e4ebdf] hover:text-[#123527]"
                   }`}
                 >
                   {DAY_LABELS[day]}
@@ -161,7 +163,7 @@ export default function FreeSlotsPage() {
             })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="w-full sm:w-auto">
             <label htmlFor="free-dept" className="sr-only">
               Filter by department
             </label>
@@ -169,7 +171,7 @@ export default function FreeSlotsPage() {
               id="free-dept"
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
-              className="h-10 min-w-[200px] rounded-[8px] border border-[#dddddd] bg-white px-3 text-sm text-[#181d26]"
+              className="h-10 w-full min-w-0 rounded-full border border-[#173f32]/20 bg-white px-4 text-sm text-[#123527] sm:min-w-[200px]"
             >
               <option value="">All departments</option>
               {taxonomy?.departments.map((d) => (

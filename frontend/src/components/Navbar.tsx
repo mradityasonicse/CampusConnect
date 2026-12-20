@@ -94,6 +94,7 @@ export function Navbar() {
                       | "student"
                       | "owner";
                     changePreviewPersona(next);
+                    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
                     router.push(DEMO_HOME[next] ?? "/");
                   }}
                   className="rounded border border-amber-400 bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-950"
