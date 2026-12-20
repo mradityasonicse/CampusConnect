@@ -88,13 +88,13 @@ export default function AboutPage() {
         </Link>
         <Link
           href="/auth/login"
-          className="btn-press rounded-full border border-[#14523e]/25 bg-white/85 px-5 py-2.5 text-sm font-medium text-[#0f2920] hover:border-[#14523e]"
+          className="btn-press rounded-full border border-slate-300 bg-white/85 px-5 py-2.5 text-sm font-medium text-slate-900 hover:border-slate-400"
         >
           Staff / Admin Sign In
         </Link>
         <Link
           href="/auth/mfa"
-          className="btn-press rounded-full border border-[#4338ca]/30 bg-white/85 px-5 py-2.5 text-sm font-medium text-[#4338ca] hover:bg-indigo-50"
+          className="btn-press rounded-full border border-slate-300 bg-white/85 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
           MFA Security Setup
         </Link>

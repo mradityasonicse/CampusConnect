@@ -7,12 +7,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Filter,
-  FlaskConical,
   Search,
   Users,
 } from "lucide-react";
 
-import { useAuth } from "@/components/AuthProvider";
 import { TeacherCard } from "@/components/TeacherCard";
 import { api, ApiClientError } from "@/lib/api";
 import type {
@@ -36,7 +34,6 @@ export function DirectoryExplorer({
   initialDesignation = "",
   initialSubject = "",
 }: DirectoryExplorerProps) {
-  const { previewMode, enablePreviewMode } = useAuth();
   const [campuses, setCampuses] = useState<CampusPublic[]>([]);
   const [selectedCampusSlug, setSelectedCampusSlug] = useState<string>("");
   const [taxonomy, setTaxonomy] = useState<PublicTaxonomyCatalog | null>(null);
@@ -77,7 +74,7 @@ export function DirectoryExplorer({
     return () => {
       active = false;
     };
-  }, [previewMode]);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -92,7 +89,7 @@ export function DirectoryExplorer({
     return () => {
       active = false;
     };
-  }, [selectedCampusSlug, previewMode]);
+  }, [selectedCampusSlug]);
 
   const fetchDirectory = useCallback(async () => {
     setLoading(true);
@@ -164,7 +161,7 @@ export function DirectoryExplorer({
 
   useEffect(() => {
     fetchDirectory();
-  }, [fetchDirectory, previewMode]);
+  }, [fetchDirectory]);
 
   const [searchHint, setSearchHint] = useState<string | null>(null);
 
@@ -208,7 +205,7 @@ export function DirectoryExplorer({
                   setDepartment("");
                   setPage(1);
                 }}
-                className={`btn-press h-[34px] rounded-[6px] border px-3.5 text-xs font-medium ${
+                className={`h-[34px] rounded-[6px] border px-3.5 text-xs font-medium transition-colors ${
                   department === ""
                     ? "border-[#181d26] bg-[#181d26] text-white"
                     : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc] hover:text-[#181d26]"
@@ -224,7 +221,7 @@ export function DirectoryExplorer({
                     setDepartment(d.name);
                     setPage(1);
                   }}
-                  className={`btn-press h-[34px] rounded-[6px] border px-3.5 text-xs font-medium ${
+                  className={`h-[34px] rounded-[6px] border px-3.5 text-xs font-medium transition-colors ${
                     department === d.name
                       ? "border-[#181d26] bg-[#181d26] text-white"
                       : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc]"
@@ -250,7 +247,7 @@ export function DirectoryExplorer({
                       setSubject((prev) => (prev === s.name ? "" : s.name));
                       setPage(1);
                     }}
-                    className={`btn-press h-[34px] rounded-[6px] border px-3.5 font-mono text-[11px] font-medium ${
+                    className={`h-[34px] rounded-[6px] border px-3.5 font-mono text-[11px] font-medium transition-colors ${
                       subject === s.name
                         ? "border-[#181d26] bg-[#181d26] text-white"
                         : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc]"
@@ -435,16 +432,6 @@ export function DirectoryExplorer({
               </p>
             </div>
           </div>
-          {!previewMode && (
-            <button
-              type="button"
-              onClick={() => enablePreviewMode("student")}
-              className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-amber-400 bg-white px-3.5 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-100"
-            >
-              <FlaskConical className="h-3.5 w-3.5" />
-              Open Sample UI Preview
-            </button>
-          )}
         </div>
       )}
 

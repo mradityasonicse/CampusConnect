@@ -1,7 +1,7 @@
 "use client";
 
-import { WireNetworkBackground } from "./WireNetworkBackground";
+import { PetalBackground } from "./PetalBackground";
 
 export function FluidCursorBackground() {
-  return <WireNetworkBackground />;
+  return <PetalBackground />;
 }

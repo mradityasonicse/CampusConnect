@@ -1,0 +1,94 @@
+/*
+ * From Uiverse.io by BHARGAVPATEL1244 - https://uiverse.io/BHARGAVPATEL1244/great-catfish-18
+ * MIT License, Copyright (c) BHARGAVPATEL1244
+ */
+
+.cc-uiverse-btn {
+  outline: none;
+  cursor: pointer;
+  border: none;
+  padding: 0.9rem 2rem;
+  margin: 0;
+  font-family: inherit;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.05rem;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.2;
+  border-radius: 500px;
+  overflow: hidden;
+  background: #66ff66;
+  color: ghostwhite;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cc-uiverse-btn--sm {
+  padding: 0.55rem 1.35rem;
+  font-size: 14px;
+  letter-spacing: 0.03rem;
+}
+
+.cc-uiverse-btn__content {
+  position: relative;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: color 0.4s;
+}
+
+.cc-uiverse-btn:hover .cc-uiverse-btn__content,
+.cc-uiverse-btn:focus-visible .cc-uiverse-btn__content {
+  color: #000000;
+}
+
+.cc-uiverse-btn::before,
+.cc-uiverse-btn::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.cc-uiverse-btn::before {
+  content: "";
+  background: #000000;
+  width: 190%;
+  left: -45%;
+  top: -2px;
+  height: calc(100% + 4px);
+  transform: skew(30deg);
+  transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
+}
+
+.cc-uiverse-btn:hover::before,
+.cc-uiverse-btn:focus-visible::before {
+  transform: translate3d(100%, 0, 0);
+}
+
+.cc-uiverse-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.cc-uiverse-btn:disabled:hover::before {
+  transform: skew(30deg);
+}
+
+.cc-uiverse-btn:disabled:hover .cc-uiverse-btn__content {
+  color: ghostwhite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-uiverse-btn::before,
+  .cc-uiverse-btn__content {
+    transition-duration: 0.01ms;
+  }
+}

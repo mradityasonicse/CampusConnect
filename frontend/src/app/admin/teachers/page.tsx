@@ -131,12 +131,12 @@ export default function AdminTeachersAndTaxonomyPage() {
       )}
 
       {/* Direct Add Teacher (Admin Control) */}
-      <section className="editorial-card mt-6 rounded-2xl border border-[#14523e]/15 bg-gradient-to-r from-[#ecfdf5]/85 to-[#eef2ff]/85 p-5">
-        <h2 className="flex items-center gap-2 font-serif text-2xl text-[#0f2920]">
-          <UserPlus className="h-5 w-5 text-[#0f766e]" />
+      <section className="editorial-card mt-6 rounded-2xl border border-slate-200 bg-slate-50/90 p-5">
+        <h2 className="flex items-center gap-2 font-serif text-2xl text-slate-900">
+          <UserPlus className="h-5 w-5 text-slate-600" />
           Add New Teacher Directly
         </h2>
-        <p className="mt-0.5 text-xs text-[#2c433a]">
+        <p className="mt-0.5 text-xs text-slate-600">
           Campus Admins can directly add or remove teachers and assign their
           free-time sitting building/cabin. Teachers can then edit their own
           details inside the Teacher Portal.
@@ -182,12 +182,12 @@ export default function AdminTeachersAndTaxonomyPage() {
             placeholder="Full name (e.g. Dr. Priya Verma)"
             value={newTeacherName}
             onChange={(e) => setNewTeacherName(e.target.value)}
-            className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs lg:col-span-2"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs lg:col-span-2"
           />
           <select
             value={newTeacherDept}
             onChange={(e) => setNewTeacherDept(e.target.value)}
-            className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
           >
             <option value="">Department...</option>
             {taxonomy?.departments.map((d) => (
@@ -201,7 +201,7 @@ export default function AdminTeachersAndTaxonomyPage() {
             placeholder="Designation"
             value={newTeacherDesig}
             onChange={(e) => setNewTeacherDesig(e.target.value)}
-            className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
           />
           <input
             type="text"
@@ -209,7 +209,7 @@ export default function AdminTeachersAndTaxonomyPage() {
             placeholder="Qualifications (e.g. Ph.D. CSE)"
             value={newTeacherQual}
             onChange={(e) => setNewTeacherQual(e.target.value)}
-            className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
           />
           <button
             type="submit"
@@ -222,7 +222,7 @@ export default function AdminTeachersAndTaxonomyPage() {
             <select
               value={newTeacherRoom}
               onChange={(e) => setNewTeacherRoom(e.target.value)}
-              className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs sm:col-span-2 lg:col-span-3"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:col-span-2 lg:col-span-3"
             >
               <option value="">
                 Optional: Free-time sitting building &amp; cabin...
@@ -317,7 +317,7 @@ export default function AdminTeachersAndTaxonomyPage() {
                           );
                         }
                       }}
-                      className="btn-press inline-flex items-center gap-1 rounded-md bg-[#4338ca] px-3 py-1.5 text-xs font-medium text-white"
+                      className="btn-press inline-flex items-center gap-1 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Undo ({t.last_state_action})

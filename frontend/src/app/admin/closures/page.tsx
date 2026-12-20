@@ -128,7 +128,7 @@ export default function AdminClosureRequestsPage() {
             Self-approval is prohibited.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#4338ca]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-700">
           <Clock className="h-3.5 w-3.5" />
           6-Hour Redo Window Active
         </span>
@@ -256,7 +256,7 @@ export default function AdminClosureRequestsPage() {
                         <button
                           type="button"
                           onClick={() => redo(req.id, "reopen")}
-                          className="btn-press inline-flex items-center gap-1 rounded-md bg-[#4338ca] px-3 py-1.5 text-xs font-medium text-white"
+                          className="btn-press inline-flex items-center gap-1 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
                           Undo &amp; Reopen
@@ -265,7 +265,7 @@ export default function AdminClosureRequestsPage() {
                           <button
                             type="button"
                             onClick={() => redo(req.id, "rejected")}
-                            className="btn-press inline-flex items-center gap-1 rounded-md border border-[#14523e]/25 bg-white px-3 py-1.5 text-xs font-medium text-[#0f2920]"
+                            className="btn-press inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-900"
                           >
                             Switch to Rejected
                           </button>

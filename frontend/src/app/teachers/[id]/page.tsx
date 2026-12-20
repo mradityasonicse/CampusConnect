@@ -15,7 +15,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { useAuth } from "@/components/AuthProvider";
 import { TimetableScheduleView } from "@/components/TimetableScheduleView";
 import { api, ApiClientError } from "@/lib/api";
 import type {
@@ -36,7 +35,6 @@ const DAY_SHORT: Record<string, string> = {
 export default function TeacherDetailPage() {
   const params = useParams<{ id: string }>();
   const teacherId = params?.id ?? "";
-  const { previewMode } = useAuth();
 
   const [teacher, setTeacher] = useState<PublicTeacherDirectoryItem | null>(
     null
@@ -78,7 +76,7 @@ export default function TeacherDetailPage() {
     return () => {
       active = false;
     };
-  }, [teacherId, previewMode, weekDate]);
+  }, [teacherId, weekDate]);
 
   const freeSlots =
     timetable?.slots.filter(
@@ -102,7 +100,7 @@ export default function TeacherDetailPage() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <Link
         href="/directory"
-        className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3.5 py-1.5 text-sm font-medium text-[#0f2920] shadow-sm backdrop-blur-sm hover:bg-white"
+        className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3.5 py-1.5 text-sm font-medium text-slate-900 shadow-sm backdrop-blur-sm hover:bg-white"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to Faculty Directory
@@ -123,7 +121,7 @@ export default function TeacherDetailPage() {
       ) : (
         <>
           <article className="editorial-card mt-6 overflow-hidden rounded-2xl">
-            <div className="border-b border-[#14523e]/12 bg-gradient-to-r from-[#ecfdf5]/85 via-white/80 to-[#e0e7ff]/85 px-6 py-8 sm:px-8">
+            <div className="border-b border-slate-200/80 bg-slate-50/80 px-6 py-8 sm:px-8">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-5">
                   {teacher.photo_url ? (
@@ -132,22 +130,22 @@ export default function TeacherDetailPage() {
                       alt={teacher.full_name}
                       width={80}
                       height={80}
-                      className="h-20 w-20 rounded-full border-2 border-white object-cover shadow-md"
+                      className="h-20 w-20 rounded-full border-2 border-white object-cover shadow-sm"
                     />
                   ) : (
-                    <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#14523e] via-[#0f766e] to-[#4338ca] font-serif text-3xl text-white shadow-md">
+                    <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-slate-900 font-serif text-3xl text-white shadow-sm">
                       {teacher.full_name.slice(0, 2).toUpperCase()}
                     </div>
                   )}
                   <div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-[#0f766e] shadow-sm">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-600 shadow-sm">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       Verified Rungta Faculty
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl leading-tight text-[#0f2920] sm:text-5xl">
+                    <h1 className="mt-2 font-serif text-4xl leading-tight text-slate-900 sm:text-5xl">
                       {teacher.full_name}
                     </h1>
-                    <p className="mt-1 text-base text-[#2c433a]">
+                    <p className="mt-1 text-base text-slate-600">
                       {[teacher.designation, teacher.department]
                         .filter(Boolean)
                         .join(" · ") || "Faculty"}
@@ -155,22 +153,22 @@ export default function TeacherDetailPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1.5 font-mono text-xs text-[#22372f] shadow-sm">
-                  <Building2 className="h-4 w-4 text-[#4338ca]" />
+                <div className="flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1.5 font-mono text-xs text-slate-700 shadow-sm">
+                  <Building2 className="h-4 w-4 text-slate-700" />
                   {teacher.campus_name}
                 </div>
               </div>
             </div>
 
             {/* Dedicated Free-Time Sitting Building Card */}
-            <div className="border-b border-[#14523e]/12 bg-gradient-to-r from-[#eef2ff]/90 via-[#fdf2f8]/70 to-[#fef3c7]/80 px-6 py-5 sm:px-8">
+            <div className="border-b border-slate-200/80 bg-slate-50/90 px-6 py-5 sm:px-8">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#c81e2b] to-[#f97316] text-white shadow-sm">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#c81e2b]">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-700">
                       Where to Find in Free Time (Aside from Lectures)
                     </p>
                     {sitting &&
@@ -178,18 +176,18 @@ export default function TeacherDetailPage() {
                       sitting.room_label ||
                       sitting.room_code) ? (
                       <>
-                        <p className="mt-0.5 text-lg font-semibold text-[#0f2920]">
+                        <p className="mt-0.5 text-lg font-semibold text-slate-900">
                           {sitting.building_name || "Assigned Building"}
                           {sitting.building_code
                             ? ` (${sitting.building_code})`
                             : ""}
                           {(sitting.room_label || sitting.room_code) && (
-                            <span className="ml-2 rounded-md bg-white/90 px-2 py-0.5 font-mono text-sm font-semibold text-[#4338ca] shadow-sm">
+                            <span className="ml-2 rounded-md bg-white/90 px-2 py-0.5 font-mono text-sm font-semibold text-slate-700 shadow-sm">
                               {sitting.room_label || sitting.room_code}
                             </span>
                           )}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#2c433a]">
+                        <p className="mt-0.5 text-xs text-slate-600">
                           {[
                             sitting.floor_label,
                             sitting.hours_note,
@@ -203,7 +201,7 @@ export default function TeacherDetailPage() {
                         </p>
                       </>
                     ) : (
-                      <p className="mt-0.5 text-sm text-[#2c433a]">
+                      <p className="mt-0.5 text-sm text-slate-600">
                         Free-time sitting building has not been updated by this
                         faculty member yet.
                       </p>
@@ -216,9 +214,9 @@ export default function TeacherDetailPage() {
                     {freeSlots.slice(0, 4).map((slot) => (
                       <span
                         key={slot.entry_id}
-                        className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 font-mono text-[11px] font-medium text-[#0f2920] shadow-sm"
+                        className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-900 shadow-sm"
                       >
-                        <Clock className="h-3 w-3 text-[#0f766e]" />
+                        <Clock className="h-3 w-3 text-slate-600" />
                         {DAY_SHORT[slot.day_of_week] ?? slot.day_of_week}{" "}
                         {slot.start_time.slice(0, 5)}–{slot.end_time.slice(0, 5)}
                       </span>
@@ -242,7 +240,7 @@ export default function TeacherDetailPage() {
 
                 <section>
                   <h2 className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
-                    <BookOpen className="h-3.5 w-3.5 text-[#4338ca]" />
+                    <BookOpen className="h-3.5 w-3.5 text-slate-700" />
                     Subjects Taught
                   </h2>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -250,7 +248,7 @@ export default function TeacherDetailPage() {
                       teacher.subjects.map((subj) => (
                         <span
                           key={subj}
-                          className="rounded-lg border border-[#4338ca]/15 bg-white/85 px-3 py-1.5 text-xs font-medium text-[#0f2920] shadow-sm"
+                          className="rounded-lg border border-slate-200 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-900 shadow-sm"
                         >
                           {subj}
                         </span>
@@ -265,17 +263,17 @@ export default function TeacherDetailPage() {
               </div>
 
               <aside className="space-y-5 md:col-span-5">
-                <div className="rounded-xl border border-[#10b981]/25 bg-gradient-to-br from-[#ecfdf5]/90 to-white/90 p-5">
-                  <h2 className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#0f766e]">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-5">
+                  <h2 className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-slate-600">
                     <GraduationCap className="h-3.5 w-3.5" />
                     Educational Qualifications
                   </h2>
-                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#0f2920]">
+                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-900">
                     {teacher.educational_qualifications}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-white/80 bg-white/75 p-4 text-xs leading-relaxed text-[#4b6158]">
+                <div className="rounded-xl border border-white/80 bg-white/75 p-4 text-xs leading-relaxed text-slate-500">
                   Privacy Policy: Personal phone numbers and personal email
                   addresses are excluded from public views. Only academic
                   profile info, free-time sitting building/cabin, and published
@@ -286,21 +284,21 @@ export default function TeacherDetailPage() {
           </article>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-2 text-xs text-[#22372f] shadow-sm backdrop-blur-sm">
-              <Calendar className="h-4 w-4 text-[#4338ca]" />
+            <div className="flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-2 text-xs text-slate-700 shadow-sm backdrop-blur-sm">
+              <Calendar className="h-4 w-4 text-slate-700" />
               <span>Filter timetable exceptions for a specific week:</span>
               <input
                 type="date"
                 value={weekDate}
                 onChange={(e) => setWeekDate(e.target.value)}
                 aria-label="Select week date"
-                className="rounded-lg border border-[#14523e]/15 bg-white px-2.5 py-1 text-xs"
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs"
               />
               {weekDate && (
                 <button
                   type="button"
                   onClick={() => setWeekDate("")}
-                  className="text-xs font-medium text-[#4338ca] hover:underline"
+                  className="text-xs font-medium text-slate-700 hover:underline"
                 >
                   Clear
                 </button>

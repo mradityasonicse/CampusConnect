@@ -9,7 +9,6 @@ import {
   Check,
   CheckCircle2,
   Crown,
-  FlaskConical,
   History,
   KeyRound,
   Lock,
@@ -76,7 +75,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 export default function OwnerGovernancePage() {
-  const { loading, previewMode, enablePreviewMode, accessToken } = useAuth();
+  const { loading, accessToken } = useAuth();
 
   const [tab, setTab] = useState<OwnerTab>("overview");
   const [overview, setOverview] = useState<OwnerOverview | null>(null);
@@ -218,13 +217,13 @@ export default function OwnerGovernancePage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
         <div className="editorial-card rounded-2xl p-10">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4338ca] to-[#7c3aed] text-white shadow-md">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-sm">
             <Lock className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 font-serif text-4xl text-[#0f2920]">
+          <h1 className="mt-4 font-serif text-4xl text-slate-900">
             Project Owner Control Console
           </h1>
-          <p className="mt-2 text-sm text-[#2c433a]">
+          <p className="mt-2 text-sm text-slate-600">
             {error ||
               "Only active MFA-verified Project Owners can manage admin accounts, assign RBAC roles, view audit logs, monitor API health, and configure institution settings."}
           </p>
@@ -237,21 +236,11 @@ export default function OwnerGovernancePage() {
             </Link>
             <Link
               href="/auth/mfa"
-              className="btn-press inline-flex items-center gap-1.5 rounded-full border border-[#4338ca]/30 bg-white px-5 py-2.5 text-sm font-medium text-[#4338ca]"
+              className="btn-press inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700"
             >
               <KeyRound className="h-4 w-4" />
               Configure MFA
             </Link>
-            {!previewMode && (
-              <button
-                type="button"
-                onClick={() => enablePreviewMode("owner")}
-                className="btn-press inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-medium text-amber-950"
-              >
-                <FlaskConical className="h-4 w-4" />
-                Try Demo Owner Console
-              </button>
-            )}
           </div>
         </div>
       </div>
@@ -282,11 +271,11 @@ export default function OwnerGovernancePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#14523e]/15 pb-6 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 lg:flex-row lg:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#4338ca] to-[#7c3aed] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
-              <Crown className="h-3.5 w-3.5 text-[#fde68a]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
+              <Crown className="h-3.5 w-3.5 text-slate-300" />
               Owner Control Console
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald-900">
@@ -294,10 +283,10 @@ export default function OwnerGovernancePage() {
               MFA / AAL2 Ready
             </span>
           </div>
-          <h1 className="mt-3 font-serif text-4xl text-[#0f2920] sm:text-5xl">
+          <h1 className="mt-3 font-serif text-4xl text-slate-900 sm:text-5xl">
             Institution Governance &amp; Control
           </h1>
-          <p className="mt-2 max-w-3xl text-sm text-[#2c433a]">
+          <p className="mt-2 max-w-3xl text-sm text-slate-600">
             Create &amp; deactivate admin accounts, assign RBAC roles &amp;
             permissions, manage teachers &amp; department admins, approve system
             changes, audit logs, monitor API health, and track total users.
@@ -313,7 +302,7 @@ export default function OwnerGovernancePage() {
           />
           <Link
             href="/auth/mfa"
-            className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#4338ca] hover:bg-indigo-100"
+            className="rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
           >
             MFA Setup &rarr;
           </Link>
@@ -334,8 +323,8 @@ export default function OwnerGovernancePage() {
               onClick={() => setTab(item.id)}
               className={`btn-press inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-medium ${
                 active
-                  ? "border-transparent bg-gradient-to-r from-[#4338ca] via-[#0f766e] to-[#14523e] text-white shadow-md"
-                  : "border-white/85 bg-white/78 text-[#0f2920] shadow-sm hover:bg-white"
+                  ? "border-transparent bg-slate-900 text-white shadow-sm"
+                  : "border-white/85 bg-white/78 text-slate-900 shadow-sm hover:bg-white"
               }`}
             >
               {item.icon}
@@ -361,39 +350,39 @@ export default function OwnerGovernancePage() {
       {tab === "overview" && (
         <div className="mt-6 space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="editorial-card rounded-2xl border-l-4 border-l-[#4338ca] p-5">
-              <p className="font-mono text-[11px] uppercase text-[#4338ca]">
+            <div className="editorial-card rounded-2xl border-slate-200 p-5">
+              <p className="font-mono text-[11px] uppercase text-slate-700">
                 Total Users
               </p>
-              <p className="mt-2 font-serif text-4xl text-[#0f2920]">
+              <p className="mt-2 font-serif text-4xl text-slate-900">
                 {latestTotalUsers.toLocaleString()}
               </p>
-              <p className="text-xs text-[#4b6158]">Students, Teachers &amp; Admins</p>
+              <p className="text-xs text-slate-500">Students, Teachers &amp; Admins</p>
             </div>
-            <div className="editorial-card rounded-2xl border-l-4 border-l-[#10b981] p-5">
-              <p className="font-mono text-[11px] uppercase text-[#0f766e]">
+            <div className="editorial-card rounded-2xl border-slate-200 p-5">
+              <p className="font-mono text-[11px] uppercase text-slate-600">
                 Active Admins
               </p>
-              <p className="mt-2 font-serif text-4xl text-[#0f2920]">
+              <p className="mt-2 font-serif text-4xl text-slate-900">
                 {activeAdminCount}
               </p>
-              <p className="text-xs text-[#4b6158]">Campus &amp; Dept Admins</p>
+              <p className="text-xs text-slate-500">Campus &amp; Dept Admins</p>
             </div>
-            <div className="editorial-card rounded-2xl border-l-4 border-l-[#c81e2b] p-5">
-              <p className="font-mono text-[11px] uppercase text-[#c81e2b]">
+            <div className="editorial-card rounded-2xl border-slate-200 p-5">
+              <p className="font-mono text-[11px] uppercase text-slate-700">
                 Pending Approvals
               </p>
-              <p className="mt-2 font-serif text-4xl text-[#0f2920]">
+              <p className="mt-2 font-serif text-4xl text-slate-900">
                 {pendingChangesCount}
               </p>
-              <p className="text-xs text-[#4b6158]">System &amp; Quorum Changes</p>
+              <p className="text-xs text-slate-500">System &amp; Quorum Changes</p>
             </div>
             <div className="editorial-card rounded-2xl border-l-4 border-l-[#f59e0b] p-5">
               <p className="font-mono text-[11px] uppercase text-[#b45309]">
                 Avg API Uptime
               </p>
-              <p className="mt-2 font-serif text-4xl text-[#0f2920]">99.95%</p>
-              <p className="text-xs text-[#4b6158]">All 4 core services healthy</p>
+              <p className="mt-2 font-serif text-4xl text-slate-900">99.95%</p>
+              <p className="text-xs text-slate-500">All 4 core services healthy</p>
             </div>
           </div>
 
@@ -403,20 +392,20 @@ export default function OwnerGovernancePage() {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <section className="editorial-card rounded-2xl p-6">
                 <h2 className="flex items-center gap-2 font-serif text-2xl">
-                  <ShieldCheck className="h-5 w-5 text-[#0f766e]" />
+                  <ShieldCheck className="h-5 w-5 text-slate-600" />
                   Project Owner Roster ({overview.owners.length})
                 </h2>
                 <ul className="mt-4 space-y-2.5">
                   {overview.owners.map((o) => (
                     <li
                       key={o.id}
-                      className="flex items-center justify-between rounded-xl border border-[#14523e]/12 bg-white/80 p-3.5 text-xs"
+                      className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white/80 p-3.5 text-xs"
                     >
                       <div>
-                        <p className="font-semibold text-[#0f2920]">
+                        <p className="font-semibold text-slate-900">
                           {o.display_name}
                         </p>
-                        <p className="font-mono text-[10px] text-[#4b6158]">
+                        <p className="font-mono text-[10px] text-slate-500">
                           {o.mfa_verified_at ? "MFA Verified" : "MFA Pending"}
                         </p>
                       </div>
@@ -428,28 +417,28 @@ export default function OwnerGovernancePage() {
 
               <section className="editorial-card rounded-2xl p-6">
                 <h2 className="flex items-center gap-2 font-serif text-2xl">
-                  <UserCog className="h-5 w-5 text-[#4338ca]" />
+                  <UserCog className="h-5 w-5 text-slate-700" />
                   Quick Owner Actions
                 </h2>
                 <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => setTab("admins")}
-                    className="btn-press rounded-xl border border-[#4338ca]/20 bg-indigo-50/80 p-3.5 text-left text-xs font-medium text-[#1e1b4b] hover:bg-indigo-100"
+                    className="btn-press rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs font-medium text-slate-900 hover:bg-slate-100"
                   >
                     + Create / Deactivate Admin
                   </button>
                   <button
                     type="button"
                     onClick={() => setTab("roles")}
-                    className="btn-press rounded-xl border border-[#10b981]/25 bg-emerald-50/80 p-3.5 text-left text-xs font-medium text-[#064e3b] hover:bg-emerald-100"
+                    className="btn-press rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs font-medium text-slate-900 hover:bg-slate-100"
                   >
                     Edit RBAC Permissions
                   </button>
                   <button
                     type="button"
                     onClick={() => setTab("changes")}
-                    className="btn-press rounded-xl border border-[#c81e2b]/20 bg-rose-50/80 p-3.5 text-left text-xs font-medium text-[#881337] hover:bg-rose-100"
+                    className="btn-press rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs font-medium text-slate-900 hover:bg-slate-100"
                   >
                     Approve System Changes ({pendingChangesCount})
                   </button>
@@ -502,10 +491,10 @@ export default function OwnerGovernancePage() {
             className="editorial-card rounded-2xl p-6"
           >
             <h2 className="flex items-center gap-2 font-serif text-2xl">
-              <UserPlus className="h-5 w-5 text-[#4338ca]" />
+              <UserPlus className="h-5 w-5 text-slate-700" />
               1. Create New Admin Account
             </h2>
-            <p className="mt-1 text-xs text-[#2c433a]">
+            <p className="mt-1 text-xs text-slate-600">
               Admins cannot sign up publicly. Create and control Campus Admins
               and Department Admins directly here from the Owner Portal.
             </p>
@@ -516,7 +505,7 @@ export default function OwnerGovernancePage() {
                 placeholder="Full name"
                 value={newAdminName}
                 onChange={(e) => setNewAdminName(e.target.value)}
-                className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
               />
               <input
                 type="email"
@@ -524,14 +513,14 @@ export default function OwnerGovernancePage() {
                 placeholder="Official email"
                 value={newAdminEmail}
                 onChange={(e) => setNewAdminEmail(e.target.value)}
-                className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
               />
               <select
                 value={newAdminRole}
                 onChange={(e) =>
                   setNewAdminRole(e.target.value as "campus_admin" | "dept_admin")
                 }
-                className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
               >
                 <option value="campus_admin">Campus Admin</option>
                 <option value="dept_admin">Department Admin</option>
@@ -541,7 +530,7 @@ export default function OwnerGovernancePage() {
                 placeholder="Department (optional)"
                 value={newAdminDept}
                 onChange={(e) => setNewAdminDept(e.target.value)}
-                className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
               />
               <button
                 type="submit"
@@ -561,13 +550,13 @@ export default function OwnerGovernancePage() {
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-serif text-2xl text-[#0f2920]">
+                    <h3 className="font-serif text-2xl text-slate-900">
                       {adm.full_name}
                     </h3>
                     <StatusBadge
                       status={adm.status === "active" ? "approved" : "suspended"}
                     />
-                    <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#4338ca]">
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-slate-700">
                       {adm.role_key.replace("_", " ")}
                     </span>
                     <span
@@ -580,7 +569,7 @@ export default function OwnerGovernancePage() {
                       {adm.mfa_enabled ? "MFA On" : "MFA Off"}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#2c433a]">
+                  <p className="mt-1 text-xs text-slate-600">
                     {adm.email} &middot; {adm.department_name || "All Departments"} &middot;{" "}
                     {adm.permissions.length} permissions
                   </p>
@@ -601,7 +590,7 @@ export default function OwnerGovernancePage() {
                   className={`btn-press inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium ${
                     adm.status === "active"
                       ? "bg-red-700 text-white hover:bg-red-800"
-                      : "bg-[#0f766e] text-white hover:bg-[#115e59]"
+                      : "bg-slate-900 text-white hover:bg-slate-800"
                   }`}
                 >
                   <Power className="h-3.5 w-3.5" />
@@ -616,16 +605,16 @@ export default function OwnerGovernancePage() {
       {/* TAB 3: ASSIGN ROLES & PERMISSIONS */}
       {tab === "roles" && consoleData && (
         <section className="editorial-card mt-6 overflow-x-auto rounded-2xl p-6">
-          <h2 className="font-serif text-2xl text-[#0f2920]">
+          <h2 className="font-serif text-2xl text-slate-900">
             2. RBAC Roles &amp; Permissions Matrix
           </h2>
-          <p className="mt-1 text-xs text-[#2c433a]">
+          <p className="mt-1 text-xs text-slate-600">
             Click any cell to grant or revoke permissions per role. All changes
             are recorded in the system-wide audit log.
           </p>
           <table className="mt-5 w-full min-w-[680px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#14523e]/15 font-mono uppercase text-[#4b6158]">
+              <tr className="border-b border-slate-200 font-mono uppercase text-slate-500">
                 <th className="py-3 pr-4">Permission</th>
                 {Object.keys(consoleData.role_permissions).map((roleKey) => (
                   <th key={roleKey} className="px-3 py-3 text-center">
@@ -634,10 +623,10 @@ export default function OwnerGovernancePage() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#14523e]/10">
+            <tbody className="divide-y divide-slate-200/70">
               {ALL_PERMISSIONS.map((perm) => (
                 <tr key={perm} className="hover:bg-white/50">
-                  <td className="py-2.5 pr-4 font-mono text-[11px] text-[#0f2920]">
+                  <td className="py-2.5 pr-4 font-mono text-[11px] text-slate-900">
                     {perm}
                   </td>
                   {Object.keys(consoleData.role_permissions).map((roleKey) => {
@@ -662,7 +651,7 @@ export default function OwnerGovernancePage() {
                           }}
                           className={`inline-flex h-6 w-12 items-center justify-center rounded-full font-mono text-[10px] font-semibold transition-colors ${
                             enabled
-                              ? "bg-[#10b981] text-white"
+                              ? "bg-slate-900 text-white"
                               : "bg-slate-200 text-slate-600 hover:bg-slate-300"
                           }`}
                         >
@@ -682,10 +671,10 @@ export default function OwnerGovernancePage() {
       {tab === "faculty" && consoleData && (
         <section className="mt-6 space-y-3">
           <div className="editorial-card rounded-2xl p-5">
-            <h2 className="font-serif text-2xl text-[#0f2920]">
+            <h2 className="font-serif text-2xl text-slate-900">
               3. Manage Teachers &amp; Department Administrators
             </h2>
-            <p className="mt-1 text-xs text-[#2c433a]">
+            <p className="mt-1 text-xs text-slate-600">
               Promote verified faculty to Department Admin or revoke department
               admin privileges directly. View each teacher&apos;s free-time
               sitting building.
@@ -698,21 +687,21 @@ export default function OwnerGovernancePage() {
             >
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-serif text-2xl text-[#0f2920]">
+                  <h3 className="font-serif text-2xl text-slate-900">
                     {m.full_name}
                   </h3>
                   {m.is_dept_admin && (
-                    <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#4338ca]">
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-slate-700">
                       Department Admin
                     </span>
                   )}
                   <StatusBadge status={m.status === "active" ? "published" : m.status} />
                 </div>
-                <p className="mt-1 text-xs text-[#2c433a]">
+                <p className="mt-1 text-xs text-slate-600">
                   {m.designation} &middot; {m.department} &middot; {m.email}
                 </p>
                 {m.free_time_building && (
-                  <p className="mt-1 text-xs font-medium text-[#4338ca]">
+                  <p className="mt-1 text-xs font-medium text-slate-700">
                     Free-time sitting: {m.free_time_building}
                   </p>
                 )}
@@ -730,7 +719,7 @@ export default function OwnerGovernancePage() {
                 className={`btn-press rounded-full px-4 py-2 text-xs font-medium ${
                   m.is_dept_admin
                     ? "border border-red-300 bg-white text-red-700 hover:bg-red-50"
-                    : "bg-[#4338ca] text-white hover:bg-[#3730a3]"
+                    : "bg-slate-900 text-white hover:bg-slate-800"
                 }`}
               >
                 {m.is_dept_admin ? "Revoke Dept Admin" : "Promote to Dept Admin"}
@@ -744,7 +733,7 @@ export default function OwnerGovernancePage() {
       {tab === "changes" && (
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
           <section className="space-y-4 lg:col-span-6">
-            <h2 className="font-serif text-2xl text-[#0f2920]">
+            <h2 className="font-serif text-2xl text-slate-900">
               4. Important System Change Approvals
             </h2>
             {consoleData?.system_change_requests.map((req) => (
@@ -761,10 +750,10 @@ export default function OwnerGovernancePage() {
                   </span>
                   <StatusBadge status={req.status} />
                 </div>
-                <h3 className="mt-2 font-serif text-xl text-[#0f2920]">
+                <h3 className="mt-2 font-serif text-xl text-slate-900">
                   {req.title}
                 </h3>
-                <p className="mt-1 text-xs text-[#2c433a]">{req.summary}</p>
+                <p className="mt-1 text-xs text-slate-600">{req.summary}</p>
                 {req.status === "pending" && (
                   <div className="mt-4 flex gap-2">
                     <button
@@ -779,7 +768,7 @@ export default function OwnerGovernancePage() {
                         setConsoleData(updated);
                         setNotice(`Approved: ${req.title}`);
                       }}
-                      className="btn-press inline-flex items-center gap-1 rounded-full bg-[#0f766e] px-3.5 py-1.5 text-xs font-medium text-white"
+                      className="btn-press inline-flex items-center gap-1 rounded-full bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-white"
                     >
                       <Check className="h-3.5 w-3.5" />
                       Approve Change
@@ -808,7 +797,7 @@ export default function OwnerGovernancePage() {
           </section>
 
           <section className="space-y-4 lg:col-span-6">
-            <h2 className="font-serif text-2xl text-[#0f2920]">
+            <h2 className="font-serif text-2xl text-slate-900">
               Multi-Owner Quorum Proposals (2/3 &amp; Unanimous)
             </h2>
             <form
@@ -821,7 +810,7 @@ export default function OwnerGovernancePage() {
                   onChange={(e) =>
                     setProposalType(e.target.value as typeof proposalType)
                   }
-                  className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
                 >
                   <option value="appoint_campus_admin">Appoint Campus Admin (2/3)</option>
                   <option value="revoke_campus_admin">Revoke Campus Admin (2/3)</option>
@@ -834,7 +823,7 @@ export default function OwnerGovernancePage() {
                   <select
                     value={campusId}
                     onChange={(e) => setCampusId(e.target.value)}
-                    className="rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
                   >
                     {campuses.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -850,7 +839,7 @@ export default function OwnerGovernancePage() {
                 placeholder="Target User UUID"
                 value={targetUserId}
                 onChange={(e) => setTargetUserId(e.target.value)}
-                className="w-full rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 font-mono text-xs"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs"
               />
               <textarea
                 rows={2}
@@ -858,7 +847,7 @@ export default function OwnerGovernancePage() {
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Governance justification..."
-                className="w-full rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
               />
               <button
                 type="submit"
@@ -879,18 +868,18 @@ export default function OwnerGovernancePage() {
               return (
                 <div key={p.id} className="editorial-card rounded-2xl p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold uppercase text-[#4338ca]">
+                    <span className="font-mono text-xs font-semibold uppercase text-slate-700">
                       {p.proposal_type.replace(/_/g, " ")} ({approvals}/{needed})
                     </span>
                     <StatusBadge status={p.status} />
                   </div>
-                  <p className="mt-2 text-xs text-[#0f2920]">{p.reason}</p>
+                  <p className="mt-2 text-xs text-slate-900">{p.reason}</p>
                   {p.status === "open" && (
                     <div className="mt-3 flex gap-2">
                       <button
                         type="button"
                         onClick={() => handleVote(p.id, "approve")}
-                        className="btn-press inline-flex items-center gap-1 rounded-full bg-[#0f766e] px-3 py-1 text-xs font-medium text-white"
+                        className="btn-press inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white"
                       >
                         <Check className="h-3.5 w-3.5" />
                         Approve
@@ -917,29 +906,29 @@ export default function OwnerGovernancePage() {
         <section className="editorial-card mt-6 rounded-2xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-serif text-2xl text-[#0f2920]">
+              <h2 className="font-serif text-2xl text-slate-900">
                 5. System-Wide Immutable Audit Logs
               </h2>
-              <p className="text-xs text-[#2c433a]">
+              <p className="text-xs text-slate-600">
                 Cross-campus record of admin creations, RBAC edits, 6-hour
                 decision redos, and institution settings changes.
               </p>
             </div>
             <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4b6158]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
               <input
                 type="text"
                 placeholder="Filter action or reason..."
                 value={auditSearch}
                 onChange={(e) => setAuditSearch(e.target.value)}
-                className="w-full rounded-full border border-[#14523e]/20 bg-white py-1.5 pl-8 pr-3 text-xs"
+                className="w-full rounded-full border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs"
               />
             </div>
           </div>
 
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-xs">
-              <thead className="border-b border-[#14523e]/15 font-mono uppercase text-[#4b6158]">
+              <thead className="border-b border-slate-200 font-mono uppercase text-slate-500">
                 <tr>
                   <th className="px-3 py-2.5">Timestamp</th>
                   <th className="px-3 py-2.5">Action</th>
@@ -947,10 +936,10 @@ export default function OwnerGovernancePage() {
                   <th className="px-3 py-2.5">Reason</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#14523e]/10">
+              <tbody className="divide-y divide-slate-200/70">
                 {filteredAudits.map((ev) => (
                   <tr key={ev.id}>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-[#4b6158]">
+                    <td className="px-3 py-2.5 font-mono text-[11px] text-slate-500">
                       {new Date(ev.occurred_at).toLocaleString()}
                     </td>
                     <td className="px-3 py-2.5">
@@ -959,7 +948,7 @@ export default function OwnerGovernancePage() {
                     <td className="px-3 py-2.5 font-mono text-[11px]">
                       {ev.entity_type}
                     </td>
-                    <td className="px-3 py-2.5 text-[#0f2920]">
+                    <td className="px-3 py-2.5 text-slate-900">
                       {ev.reason || ev.request_id}
                     </td>
                   </tr>
@@ -975,10 +964,10 @@ export default function OwnerGovernancePage() {
         <div className="mt-6 space-y-6">
           <div className="editorial-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">
             <div>
-              <h2 className="font-serif text-2xl text-[#0f2920]">
+              <h2 className="font-serif text-2xl text-slate-900">
                 6. System Health &amp; API Usage Monitor
               </h2>
-              <p className="text-xs text-[#2c433a]">
+              <p className="text-xs text-slate-600">
                 Real-time service status, latency, error rate, and endpoint
                 volume.
               </p>
@@ -994,13 +983,13 @@ export default function OwnerGovernancePage() {
                 >
                   {livePing.ok
                     ? `Live API OK · ${livePing.latencyMs}ms`
-                    : "API offline / demo mode"}
+                    : "API unreachable"}
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => void runLivePing()}
-                className="btn-press inline-flex items-center gap-1.5 rounded-full bg-[#4338ca] px-4 py-2 text-xs font-medium text-white"
+                className="btn-press inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-medium text-white"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Ping /api/v1/health
@@ -1012,18 +1001,18 @@ export default function OwnerGovernancePage() {
             {consoleData.system_health.map((svc) => (
               <div key={svc.id} className="editorial-card rounded-2xl p-5">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase text-[#4b6158]">
+                  <span className="font-mono text-[10px] uppercase text-slate-500">
                     {svc.uptime_pct}% uptime
                   </span>
                   <StatusBadge status={svc.status === "healthy" ? "approved" : "suspended"} />
                 </div>
-                <h3 className="mt-2 text-base font-semibold text-[#0f2920]">
+                <h3 className="mt-2 text-base font-semibold text-slate-900">
                   {svc.service}
                 </h3>
-                <p className="mt-2 font-mono text-xs text-[#2c433a]">
+                <p className="mt-2 font-mono text-xs text-slate-600">
                   {svc.latency_ms}ms avg &middot; {svc.requests_24h.toLocaleString()} req/24h
                 </p>
-                <p className="font-mono text-[11px] text-[#0f766e]">
+                <p className="font-mono text-[11px] text-slate-600">
                   Error rate: {svc.error_rate_pct}%
                 </p>
               </div>
@@ -1031,7 +1020,7 @@ export default function OwnerGovernancePage() {
           </div>
 
           <section className="editorial-card rounded-2xl p-6">
-            <h3 className="font-serif text-2xl text-[#0f2920]">
+            <h3 className="font-serif text-2xl text-slate-900">
               API Endpoint Usage (Last 24 Hours)
             </h3>
             <div className="mt-4 space-y-3">
@@ -1044,20 +1033,20 @@ export default function OwnerGovernancePage() {
                 return (
                   <div key={`${u.method}-${u.endpoint}`} className="space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-mono font-medium text-[#0f2920]">
-                        <span className="mr-2 rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-[#4338ca]">
+                      <span className="font-mono font-medium text-slate-900">
+                        <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
                           {u.method}
                         </span>
                         {u.endpoint}
                       </span>
-                      <span className="font-mono text-[11px] text-[#4b6158]">
+                      <span className="font-mono text-[11px] text-slate-500">
                         {u.calls_24h.toLocaleString()} calls &middot; {u.avg_ms}ms &middot;{" "}
                         {u.error_pct}% err
                       </span>
                     </div>
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/75">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#4338ca] via-[#0ea5e9] to-[#10b981]"
+                        className="h-full rounded-full bg-slate-900"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -1073,12 +1062,12 @@ export default function OwnerGovernancePage() {
       {tab === "settings" && consoleData && (
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
           <section className="editorial-card space-y-4 rounded-2xl p-6 lg:col-span-7">
-            <h2 className="font-serif text-2xl text-[#0f2920]">
+            <h2 className="font-serif text-2xl text-slate-900">
               7. Institution-Wide Settings
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[#4b6158]">
+                <label className="block font-mono text-[10px] uppercase text-slate-500">
                   Institution Name
                 </label>
                 <input
@@ -1091,11 +1080,11 @@ export default function OwnerGovernancePage() {
                     });
                     setConsoleData(updated);
                   }}
-                  className="mt-1 w-full rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
                 />
               </div>
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[#4b6158]">
+                <label className="block font-mono text-[10px] uppercase text-slate-500">
                   Admin Decision Redo Window (Hours)
                 </label>
                 <input
@@ -1112,7 +1101,7 @@ export default function OwnerGovernancePage() {
                     setConsoleData(updated);
                     setNotice(`Admin redo window set to ${hrs} hours.`);
                   }}
-                  className="mt-1 w-full rounded-lg border border-[#14523e]/20 bg-white px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
                 />
               </div>
             </div>
@@ -1132,9 +1121,9 @@ export default function OwnerGovernancePage() {
                 return (
                   <div
                     key={key}
-                    className="flex items-center justify-between rounded-xl border border-[#14523e]/12 bg-white/80 px-4 py-3 text-xs"
+                    className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white/80 px-4 py-3 text-xs"
                   >
-                    <span className="font-medium text-[#0f2920]">{label}</span>
+                    <span className="font-medium text-slate-900">{label}</span>
                     <button
                       type="button"
                       onClick={async () => {
@@ -1148,7 +1137,7 @@ export default function OwnerGovernancePage() {
                       }}
                       className={`rounded-full px-3 py-1 font-mono text-[10px] font-semibold ${
                         enabled
-                          ? "bg-[#10b981] text-white"
+                          ? "bg-slate-900 text-white"
                           : "bg-slate-200 text-slate-700"
                       }`}
                     >
@@ -1160,12 +1149,12 @@ export default function OwnerGovernancePage() {
             </div>
           </section>
 
-          <section className="editorial-card space-y-4 rounded-2xl border border-[#4338ca]/20 bg-gradient-to-br from-indigo-50/90 to-white/90 p-6 lg:col-span-5">
-            <h2 className="flex items-center gap-2 font-serif text-2xl text-[#1e1b4b]">
-              <ShieldAlert className="h-5 w-5 text-[#4338ca]" />
+          <section className="editorial-card space-y-4 rounded-2xl border border-slate-200 bg-slate-50/90 p-6 lg:col-span-5">
+            <h2 className="flex items-center gap-2 font-serif text-2xl text-slate-900">
+              <ShieldAlert className="h-5 w-5 text-slate-700" />
               How Owner, Admin &amp; MFA Work
             </h2>
-            <ol className="space-y-3 text-xs leading-relaxed text-[#22372f]">
+            <ol className="space-y-3 text-xs leading-relaxed text-slate-700">
               <li>
                 <strong>1. First Owner Bootstrap:</strong> Insert the first
                 Owner UUID directly in Supabase SQL into{" "}
@@ -1204,7 +1193,7 @@ export default function OwnerGovernancePage() {
                     Every Owner/Admin scans QR code at{" "}
                     <Link
                       href="/auth/mfa"
-                      className="font-semibold text-[#4338ca] underline"
+                      className="font-semibold text-slate-700 underline"
                     >
                       /auth/mfa
                     </Link>

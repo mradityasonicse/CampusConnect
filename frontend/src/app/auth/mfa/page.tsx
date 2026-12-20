@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   CheckCircle2,
   Copy,
-  FlaskConical,
   KeyRound,
   ShieldAlert,
   ShieldCheck,
@@ -25,7 +24,7 @@ interface TotpFactor {
 }
 
 export default function MfaSecurityPage() {
-  const { configured, previewMode, accessToken, me, refreshMe } = useAuth();
+  const { configured, accessToken, me, refreshMe } = useAuth();
   const [factors, setFactors] = useState<TotpFactor[]>([]);
   const [aal, setAal] = useState<string>("aal1");
   const [enrolling, setEnrolling] = useState<{
@@ -37,13 +36,8 @@ export default function MfaSecurityPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [demoMfaOn, setDemoMfaOn] = useState(true);
 
   const loadFactors = useCallback(async () => {
-    if (previewMode) {
-      setAal(demoMfaOn ? "aal2" : "aal1");
-      return;
-    }
     const supabase = getSupabaseBrowserClient();
     if (!supabase || !accessToken) return;
     const [{ data: factorData, error: fErr }, { data: aalData }] =
@@ -57,7 +51,7 @@ export default function MfaSecurityPage() {
     }
     setFactors((factorData?.totp ?? []) as TotpFactor[]);
     setAal(aalData?.currentLevel ?? "aal1");
-  }, [previewMode, demoMfaOn, accessToken]);
+  }, [accessToken]);
 
   useEffect(() => {
     void loadFactors();
@@ -66,14 +60,6 @@ export default function MfaSecurityPage() {
   const startEnroll = async () => {
     setError(null);
     setNotice(null);
-    if (previewMode) {
-      setEnrolling({
-        id: "demo-totp-factor",
-        qrCode: "",
-        secret: "JBSWY3DPEHPK3PXP-DEMO",
-      });
-      return;
-    }
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     setBusy(true);
@@ -101,14 +87,6 @@ export default function MfaSecurityPage() {
     if (!enrolling || code.trim().length !== 6) return;
     setError(null);
     setNotice(null);
-    if (previewMode) {
-      setDemoMfaOn(true);
-      setEnrolling(null);
-      setCode("");
-      setAal("aal2");
-      setNotice("Demo MFA enabled and session upgraded to AAL2.");
-      return;
-    }
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     setBusy(true);
@@ -141,12 +119,6 @@ export default function MfaSecurityPage() {
   const removeFactor = async (factorId: string) => {
     setError(null);
     setNotice(null);
-    if (previewMode) {
-      setDemoMfaOn(false);
-      setAal("aal1");
-      setNotice("Demo MFA disabled (simulated AAL1).");
-      return;
-    }
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     setBusy(true);
@@ -176,23 +148,23 @@ export default function MfaSecurityPage() {
                 ? "/teacher/profile"
                 : "/auth/login"
         }
-        className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-1.5 text-xs font-medium text-[#0f2920] shadow-sm hover:bg-white"
+        className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-1.5 text-xs font-medium text-slate-900 shadow-sm hover:bg-white"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Portal
       </Link>
 
       <div className="editorial-card mt-6 rounded-2xl p-6 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#14523e]/12 pb-5">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200/80 pb-5">
           <div>
-            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#4338ca]">
+            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-700">
               <KeyRound className="h-3.5 w-3.5" />
               Multi-Factor Authentication (TOTP / AAL2)
             </p>
-            <h1 className="mt-2 font-serif text-4xl text-[#0f2920]">
+            <h1 className="mt-2 font-serif text-4xl text-slate-900">
               Security &amp; MFA Setup
             </h1>
-            <p className="mt-1 text-sm text-[#2c433a]">
+            <p className="mt-1 text-sm text-slate-600">
               Add a 6-digit authenticator app (Google Authenticator, Microsoft
               Authenticator, Authy) for Owner, Admin, and Teacher accounts.
             </p>
@@ -226,21 +198,13 @@ export default function MfaSecurityPage() {
                 {aal === "aal2" ? "(MFA Verified)" : "(Password Only)"}
               </p>
               <p className="text-[11px] opacity-85">
-                {previewMode
-                  ? "Demo simulation active — changes stay in your browser."
-                  : "Enforced on backend when REQUIRE_PRIVILEGED_MFA=true."}
+                Enforced on backend when <code>REQUIRE_PRIVILEGED_MFA=true</code>.
               </p>
             </div>
           </div>
-          {previewMode && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-900">
-              <FlaskConical className="h-3 w-3" />
-              DEMO
-            </span>
-          )}
         </div>
 
-        {!configured && !previewMode && (
+        {!configured && (
           <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
             Live Supabase Auth is not configured yet in{" "}
             <code>frontend/.env.local</code>. Add{" "}
@@ -263,61 +227,40 @@ export default function MfaSecurityPage() {
         )}
 
         {/* Active factors */}
-        {(factors.length > 0 || (previewMode && demoMfaOn)) && !enrolling && (
+        {factors.length > 0 && !enrolling && (
           <div className="mt-6 space-y-3">
-            <h2 className="font-mono text-xs uppercase tracking-wider text-[#4b6158]">
+            <h2 className="font-mono text-xs uppercase tracking-wider text-slate-500">
               Enrolled Authenticator Factors
             </h2>
-            {previewMode ? (
-              <div className="flex items-center justify-between rounded-xl border border-[#14523e]/15 bg-white/85 px-4 py-3 text-xs">
+            {factors.map((f) => (
+              <div
+                key={f.id}
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white/85 px-4 py-3 text-xs"
+              >
                 <div>
-                  <p className="font-semibold text-[#0f2920]">
-                    CampusConnect Authenticator (Demo TOTP)
+                  <p className="font-semibold text-slate-900">
+                    {f.friendly_name || "TOTP Authenticator"}
                   </p>
-                  <p className="font-mono text-[10px] text-emerald-700">
-                    Verified · AAL2 Active
+                  <p className="font-mono text-[10px] uppercase text-slate-500">
+                    {f.status}
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => void removeFactor("demo")}
+                  disabled={busy}
+                  onClick={() => void removeFactor(f.id)}
                   className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Remove
                 </button>
               </div>
-            ) : (
-              factors.map((f) => (
-                <div
-                  key={f.id}
-                  className="flex items-center justify-between rounded-xl border border-[#14523e]/15 bg-white/85 px-4 py-3 text-xs"
-                >
-                  <div>
-                    <p className="font-semibold text-[#0f2920]">
-                      {f.friendly_name || "TOTP Authenticator"}
-                    </p>
-                    <p className="font-mono text-[10px] uppercase text-[#4b6158]">
-                      {f.status}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void removeFactor(f.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Remove
-                  </button>
-                </div>
-              ))
-            )}
+            ))}
           </div>
         )}
 
         {/* Enrollment Step */}
-        {!enrolling && (previewMode ? !demoMfaOn : accessToken) && (
+        {!enrolling && accessToken && (
           <div className="mt-6">
             <button
               type="button"
@@ -331,7 +274,7 @@ export default function MfaSecurityPage() {
           </div>
         )}
 
-        {!accessToken && !previewMode && (
+        {!accessToken && (
           <div className="mt-6">
             <Link
               href="/auth/login"
@@ -345,9 +288,9 @@ export default function MfaSecurityPage() {
         {enrolling && (
           <form
             onSubmit={verifyEnroll}
-            className="mt-6 space-y-4 rounded-2xl border border-[#4338ca]/20 bg-indigo-50/75 p-5"
+            className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5"
           >
-            <h2 className="font-serif text-2xl text-[#1e1b4b]">
+            <h2 className="font-serif text-2xl text-slate-900">
               Scan QR Code in Your Authenticator App
             </h2>
             {enrolling.qrCode ? (
@@ -360,14 +303,14 @@ export default function MfaSecurityPage() {
                 />
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-[#4338ca]/40 bg-white p-4 text-xs text-[#2c433a]">
-                Demo Mode QR placeholder — use secret key below or enter any
-                6-digit code (e.g. <code>123456</code>) to test verification.
+              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-xs text-slate-600">
+                QR code preview unavailable — enter the manual secret key below
+                into your authenticator app and verify with the 6-digit code.
               </div>
             )}
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-mono text-[#4b6158]">Manual secret:</span>
-              <code className="rounded bg-white px-2 py-1 font-mono font-semibold text-[#0f2920]">
+              <span className="font-mono text-slate-500">Manual secret:</span>
+              <code className="rounded bg-white px-2 py-1 font-mono font-semibold text-slate-900">
                 {enrolling.secret}
               </code>
               <button
@@ -376,7 +319,7 @@ export default function MfaSecurityPage() {
                   navigator.clipboard?.writeText(enrolling.secret);
                   setNotice("Secret key copied to clipboard.");
                 }}
-                className="inline-flex items-center gap-1 rounded-md border border-[#4338ca]/25 bg-white px-2 py-1 font-medium text-[#4338ca]"
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 font-medium text-slate-700"
               >
                 <Copy className="h-3 w-3" />
                 Copy
@@ -385,7 +328,7 @@ export default function MfaSecurityPage() {
             <div>
               <label
                 htmlFor="mfa-code"
-                className="block font-mono text-[11px] uppercase text-[#4b6158]"
+                className="block font-mono text-[11px] uppercase text-slate-500"
               >
                 Enter 6-digit verification code
               </label>
@@ -398,7 +341,7 @@ export default function MfaSecurityPage() {
                 placeholder="123456"
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                className="mt-1 w-48 rounded-lg border border-[#4338ca]/30 bg-white px-3 py-2 font-mono text-lg tracking-[0.25em]"
+                className="mt-1 w-48 rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-lg tracking-[0.25em]"
               />
             </div>
             <div className="flex gap-2">
@@ -415,7 +358,7 @@ export default function MfaSecurityPage() {
                   setEnrolling(null);
                   setCode("");
                 }}
-                className="rounded-full border border-[#14523e]/20 bg-white px-4 py-2 text-xs font-medium"
+                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium"
               >
                 Cancel
               </button>
@@ -424,8 +367,8 @@ export default function MfaSecurityPage() {
         )}
 
         {/* Quick Setup Checklist */}
-        <div className="mt-8 rounded-xl border border-white/85 bg-white/75 p-5 text-xs text-[#22372f]">
-          <h2 className="font-semibold text-[#0f2920]">
+        <div className="mt-8 rounded-xl border border-white/85 bg-white/75 p-5 text-xs text-slate-700">
+          <h2 className="font-semibold text-slate-900">
             Production MFA Activation Checklist
           </h2>
           <ol className="mt-2 list-decimal space-y-1.5 pl-4">

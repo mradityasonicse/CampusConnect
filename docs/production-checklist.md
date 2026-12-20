@@ -4,7 +4,7 @@ This checklist separates what is already built in the repository from the manual
 
 ## Already Prepared in the Repository
 
-- **Database Migrations (7 sequential files in `supabase/migrations/`):**
+- **Database Migrations (8 sequential files in `supabase/migrations/`):**
   1. `20261207000100_campusconnect_core_schema.sql` (19 core tables, constraints, triggers, unassignable `platform_admin`)
   2. `20261207000200_campusconnect_rls_lockdown.sql` (RLS enabled & forced on all 19 tables, public API revokes)
   3. `20261213000100_campusconnect_phase55_rls_and_grants.sql` (least-privilege `campusconnect_runtime` policies & grants)
@@ -12,13 +12,14 @@ This checklist separates what is already built in the repository from the manual
   5. `20261213000300_campusconnect_phase56_full_spec.sql` (per-field sensitive requests + cancellation, admin-reviewed account closure, 3-owner governance voting, notification outbox)
   6. `20261213000400_campusconnect_teacher_invitations.sql` (time-limited teacher onboarding invitations & revocation)
   7. `20261214000100_campusconnect_public_timetable_and_spec_updates.sql` (public teacher timetables with building/room allowlist, exceptions, conflict detection, audit trail, closure privilege revocation)
+  8. `20261220000100_campusconnect_redo_window_and_owner_controls.sql` (6-hour admin decision redo tracking, teacher free-time location note, institution-wide owner governance settings table with forced RLS)
 - **Backend Hardening:**
   - `ENVIRONMENT=production` fails closed if `DEBUG=true`, wildcard CORS `*`, or missing `SUPABASE_URL` / `SUPABASE_DATABASE_URL`.
   - Non-root `backend/Dockerfile` with `/api/v1/health` healthcheck.
 - **Frontend Hardening:**
   - HTTP `X-Robots-Tag: noindex, nofollow`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` in `frontend/next.config.ts` plus `robots.txt` (`Disallow: /`).
-  - Sample UI Preview is automatically disabled whenever real `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are configured.
-- **CI Workflow:** `.github/workflows/ci.yml` runs backend `pytest` + `ruff` and frontend `bun test` + `typecheck` + `lint` + `build`.
+  - All demo/preview fallback UI and unused background/sample assets have been removed; the frontend connects strictly to the configured API and Supabase Auth.
+- **CI Workflow Template:** `docs/ci-workflow.example.yml` provides backend `pytest` + `ruff` and frontend `bun test` + `typecheck` + `lint` + `build` jobs (copy to `.github/workflows/ci.yml` when enabling GitHub Actions).
 
 ---
 
@@ -27,7 +28,7 @@ This checklist separates what is already built in the repository from the manual
 ### 1. Create & Configure Hosted Supabase Project
 1. Create a new Supabase project in your target region and select **Asymmetric JWT signing keys** (JWKS) under Auth Settings.
 2. Under **Database / API Settings**, confirm **`campus_private` is NOT in Exposed Schemas** (keep only `public` or none for app tables).
-3. In **Supabase SQL Editor**, run all 7 migration files in exact timestamp order (`20261207000100` → `20261214000100`).
+3. In **Supabase SQL Editor**, run all 8 migration files in exact timestamp order (`20261207000100` → `20261220000100`).
 4. Set strong, unique passwords for the two least-privilege runtime roles (never commit these):
    ```sql
    ALTER ROLE campusconnect_runtime WITH PASSWORD '<strong-runtime-password>';
@@ -78,8 +79,9 @@ This checklist separates what is already built in the repository from the manual
      - `SUPABASE_DATABASE_URL=postgresql://campusconnect_runtime:<pw>@<db-host>:5432/postgres?sslmode=require`
      - `SUPABASE_DIRECTORY_DATABASE_URL=postgresql://campusconnect_directory_reader:<pw>@<db-host>:5432/postgres?sslmode=require`
      - `CORS_ORIGINS=["https://your-frontend-domain.edu"]`
-2. **Frontend (Next.js — Vercel / Cloudflare / Node server):**
-   - Root directory: `frontend`.
+     - `REQUIRE_PRIVILEGED_MFA=true` (recommended after enrolling Owner/Admin TOTP MFA via `/auth/mfa`)
+2. **Frontend (Next.js — Vercel / Cloudflare / Render / Node server):**
+   - Root directory: `frontend` (uses `bun.lock`; on Render use `bun` or ensure lockfile matches your build command).
    - Set public env vars only (never put DB URLs or `service_role` keys here):
      - `NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co`
      - `NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>`

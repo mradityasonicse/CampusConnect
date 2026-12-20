@@ -361,12 +361,12 @@ export default function TeacherProfileEditorPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-[#4338ca]/20 bg-indigo-50/75 p-3.5 sm:col-span-2">
-                <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#4338ca]">
-                  <MapPin className="h-3.5 w-3.5 text-[#c81e2b]" />
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:col-span-2">
+                <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <MapPin className="h-3.5 w-3.5 text-slate-700" />
                   Free-Time Sitting Building &amp; Cabin (Visible to Students)
                 </label>
-                <p className="mt-1 text-[11px] text-[#2c433a]">
+                <p className="mt-1 text-[11px] text-slate-600">
                   Select the specific building and room/cabin where students can
                   find you during free time aside from lectures. This updates
                   your public student-facing profile immediately.
@@ -375,7 +375,7 @@ export default function TeacherProfileEditorPage() {
                   value={officeRoomId}
                   onChange={(e) => setOfficeRoomId(e.target.value)}
                   disabled={locked}
-                  className="mt-2 w-full rounded-lg border border-[#4338ca]/25 bg-white px-3 py-2 text-sm text-[#0f2920]"
+                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
                 >
                   <option value="">Not specified</option>
                   {portal.available_rooms.map((r) => (
@@ -486,18 +486,18 @@ export default function TeacherProfileEditorPage() {
               </button>
             </form>
 
-            <div className="rounded-2xl border border-[#4338ca]/20 bg-indigo-50/75 p-5">
-              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-[#1e1b4b]">
-                <ShieldCheck className="h-4 w-4 text-[#4338ca]" />
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                <ShieldCheck className="h-4 w-4 text-slate-700" />
                 Two-Factor Security (MFA)
               </h2>
-              <p className="mt-1 text-xs text-[#2c433a]">
+              <p className="mt-1 text-xs text-slate-600">
                 Protect your faculty editing access with TOTP authenticator MFA
                 (Google Authenticator / Authy).
               </p>
               <Link
                 href="/auth/mfa"
-                className="btn-press mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#4338ca] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#3730a3]"
+                className="btn-press mt-3 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-[#3730a3]"
               >
                 Configure MFA &rarr;
               </Link>

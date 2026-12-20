@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Calendar, MapPin, RefreshCw } from "lucide-react";
 
-import { useAuth } from "@/components/AuthProvider";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TimetableScheduleView } from "@/components/TimetableScheduleView";
 import { api } from "@/lib/api";
@@ -47,7 +46,6 @@ function fmtTime(val: string): string {
 }
 
 export default function TimetablesHubPage() {
-  const { previewMode } = useAuth();
   const initialDay = useMemo(() => currentCampusDay(), []);
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>(initialDay.day);
   const [department, setDepartment] = useState<string>("");
@@ -67,7 +65,7 @@ export default function TimetablesHubPage() {
       .getPublicTaxonomy()
       .then((data) => setTaxonomy(data))
       .catch(() => setTaxonomy(null));
-  }, [previewMode]);
+  }, []);
 
   const loadOverview = useCallback(async () => {
     setLoadingOverview(true);
@@ -98,7 +96,7 @@ export default function TimetablesHubPage() {
 
   useEffect(() => {
     void loadOverview();
-  }, [loadOverview, previewMode]);
+  }, [loadOverview]);
 
   useEffect(() => {
     if (!selectedTeacherId) {
@@ -121,7 +119,7 @@ export default function TimetablesHubPage() {
     return () => {
       cancelled = true;
     };
-  }, [selectedTeacherId, previewMode]);
+  }, [selectedTeacherId]);
 
   const operatingDays: DayOfWeek[] = overview?.operating_days ?? [
     "mon",

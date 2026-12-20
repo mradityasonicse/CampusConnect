@@ -6,7 +6,6 @@ import {
   Calendar,
   ClipboardCheck,
   FileDiff,
-  FlaskConical,
   History,
   LayoutDashboard,
   Lock,
@@ -50,8 +49,7 @@ export function TeacherPortalShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { loading, previewMode, enablePreviewMode, accessToken, me } =
-    useAuth();
+  const { loading, accessToken, me } = useAuth();
 
   if (loading) {
     return (
@@ -76,20 +74,10 @@ export function TeacherPortalShell({
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/auth/login"
-              className="btn-press rounded-lg bg-[var(--ink-primary)] px-5 py-2.5 text-sm font-medium text-white"
+              className="btn-press rounded-full bg-slate-900 px-6 py-2.5 text-sm font-medium text-white"
             >
               Sign In
             </Link>
-            {!previewMode && (
-              <button
-                type="button"
-                onClick={() => enablePreviewMode("teacher")}
-                className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-medium text-amber-950 hover:bg-amber-100"
-              >
-                <FlaskConical className="h-4 w-4" />
-                Try Demo Teacher
-              </button>
-            )}
           </div>
         </div>
       </div>
@@ -190,8 +178,7 @@ export function AdminPortalShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { loading, previewMode, enablePreviewMode, accessToken, me } =
-    useAuth();
+  const { loading, accessToken, me } = useAuth();
   const adminRoles = me?.roles.filter((r) => r.role_key === "campus_admin") ?? [];
 
   if (loading) {
@@ -217,20 +204,10 @@ export function AdminPortalShell({
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/auth/login"
-              className="btn-press inline-block rounded-lg bg-[var(--ink-primary)] px-5 py-2.5 text-sm font-medium text-white"
+              className="btn-press inline-block rounded-full bg-slate-900 px-6 py-2.5 text-sm font-medium text-white"
             >
-              Sign In / Check Roles
+              Sign In
             </Link>
-            {!previewMode && (
-              <button
-                type="button"
-                onClick={() => enablePreviewMode("admin")}
-                className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-medium text-amber-950 hover:bg-amber-100"
-              >
-                <FlaskConical className="h-4 w-4" />
-                Try Demo Admin
-              </button>
-            )}
           </div>
         </div>
       </div>

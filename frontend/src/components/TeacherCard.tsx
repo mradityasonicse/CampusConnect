@@ -35,36 +35,36 @@ export function TeacherCard({
                 className="h-14 w-14 rounded-full border border-white object-cover shadow-sm"
               />
             ) : (
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#14523e] via-[#0f766e] to-[#4338ca] text-xl font-medium text-white shadow-sm">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-900 text-lg font-medium text-white">
                 {initialsFor(teacher.full_name)}
               </div>
             )}
             <div className="min-w-0">
-              <h2 className="truncate text-xl font-medium leading-tight text-[#0f2920] group-hover:text-[#4338ca]">
+              <h2 className="truncate text-xl font-medium leading-tight text-slate-900 group-hover:underline group-hover:underline-offset-4">
                 {teacher.full_name}
               </h2>
-              <p className="mt-0.5 truncate text-sm font-normal text-[#2c433a]">
+              <p className="mt-0.5 truncate text-sm font-normal text-slate-600">
                 {[teacher.designation, teacher.department]
                   .filter(Boolean)
                   .join(" · ") || "Faculty Member"}
               </p>
             </div>
           </div>
-          <ArrowUpRight className="h-4 w-4 shrink-0 text-[#4b6158] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4338ca]" />
+          <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-slate-900" />
         </div>
 
-        <div className="mt-4 flex items-start gap-2 rounded-xl bg-gradient-to-r from-[#fef3c7]/80 to-[#ecfdf5]/80 px-3 py-2.5 text-xs text-[#22372f]">
-          <GraduationCap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#b45309]" />
+        <div className="mt-4 flex items-start gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2.5 text-xs text-slate-700">
+          <GraduationCap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
           <span className="line-clamp-2 leading-relaxed">
             {teacher.educational_qualifications}
           </span>
         </div>
 
         {freeTimeLocation && (
-          <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-[#4338ca]/20 bg-indigo-50/85 px-3 py-2 text-xs text-[#1e1b4b]">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#c81e2b]" />
+          <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-500" />
             <span className="truncate font-medium">
-              Free time: <strong>{freeTimeLocation}</strong>
+              Free time: <strong className="text-slate-900">{freeTimeLocation}</strong>
             </span>
           </div>
         )}
@@ -82,7 +82,7 @@ export function TeacherCard({
             teacher.subjects.slice(0, 3).map((subj) => (
               <span
                 key={subj}
-                className="rounded-lg border border-[#14523e]/15 bg-white/85 px-2 py-0.5 font-mono text-[11px] text-[#22372f]"
+                className="rounded-lg border border-slate-200 bg-white/85 px-2 py-0.5 font-mono text-[11px] text-slate-700"
               >
                 {subj}
               </span>
@@ -93,7 +93,7 @@ export function TeacherCard({
             </span>
           )}
           {teacher.subjects.length > 3 && (
-            <span className="rounded-lg bg-white/75 px-2 py-0.5 font-mono text-[11px] text-[#22372f]">
+            <span className="rounded-lg bg-white/75 px-2 py-0.5 font-mono text-[11px] text-slate-700">
               +{teacher.subjects.length - 3}
             </span>
           )}

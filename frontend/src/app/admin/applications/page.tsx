@@ -132,7 +132,7 @@ export default function AdminApplicationsPage() {
             audit history.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#4338ca]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-700">
           <Clock className="h-3.5 w-3.5" />
           6-Hour Redo Window
         </span>
@@ -262,7 +262,7 @@ export default function AdminApplicationsPage() {
                         <button
                           type="button"
                           onClick={() => redo(app.id, "reopen")}
-                          className="btn-press inline-flex items-center gap-1 rounded-md bg-[#4338ca] px-3 py-1.5 text-xs font-medium text-white"
+                          className="btn-press inline-flex items-center gap-1 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
                           Undo &amp; Reopen
@@ -279,7 +279,7 @@ export default function AdminApplicationsPage() {
                           <button
                             type="button"
                             onClick={() => redo(app.id, "approved")}
-                            className="btn-press rounded-md bg-[#0f766e] px-3 py-1.5 text-xs font-medium text-white"
+                            className="btn-press rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
                           >
                             Switch to Approved
                           </button>

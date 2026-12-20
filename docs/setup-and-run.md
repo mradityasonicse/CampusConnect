@@ -2,7 +2,7 @@
 
 ## 1. Apply Supabase PostgreSQL Migrations (Hosted Supabase)
 
-Run all seven SQL migrations in exact timestamp order via the Supabase SQL Editor (or `supabase db push` once linked):
+Run all eight SQL migrations in exact timestamp order via the Supabase SQL Editor (or `supabase db push` once linked):
 
 1. `supabase/migrations/20261207000100_campusconnect_core_schema.sql`
 2. `supabase/migrations/20261207000200_campusconnect_rls_lockdown.sql`
@@ -11,6 +11,7 @@ Run all seven SQL migrations in exact timestamp order via the Supabase SQL Edito
 5. `supabase/migrations/20261213000300_campusconnect_phase56_full_spec.sql`
 6. `supabase/migrations/20261213000400_campusconnect_teacher_invitations.sql`
 7. `supabase/migrations/20261214000100_campusconnect_public_timetable_and_spec_updates.sql`
+8. `supabase/migrations/20261220000100_campusconnect_redo_window_and_owner_controls.sql`
 
 After bootstrapping your campus (Step 2), you can optionally run `docs/rungta_schools_seed.sql` to populate non-PII institutional taxonomy (9 Rungta Schools/departments, designations, and building blocks).
 
@@ -71,7 +72,7 @@ Open `http://localhost:3000`:
 - `/student` — Student Portal (department-first faculty exploration, no login required)
 - `/teachers/[id]` — Public Faculty Detail Page & Weekly Timetable (building & room)
 - `/about` — Platform Guide & Privacy Policy
-- `/auth/login` & `/auth/register` — Supabase Auth Sign In / Password Reset / Verified Teacher Registration
+- `/auth/login`, `/auth/register` & `/auth/mfa` — Supabase Auth Sign In / Password Reset / Verified Teacher Registration / TOTP MFA Enrollment
 - `/teacher/dashboard`, `/teacher/profile`, `/teacher/changes`, `/teacher/timetable` — Teacher Portal
 - `/admin/dashboard`, `/admin/applications`, `/admin/changes`, `/admin/closures`, `/admin/teachers`, `/admin/timetables`, `/admin/audit` — Campus Administrator Console
 - `/owner` — Project Owner Governance Console

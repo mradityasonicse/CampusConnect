@@ -36,7 +36,16 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:file(campusconnect-mark.png|campusconnect-logo.jpg|ocean-waves-poster.jpg|icon.png)",
+        source: "/:file(campusconnect-mark.png|campusconnect-logo.jpg|rungta-logo.jpg|icon.png)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/bg/:file*",
         headers: [
           {
             key: "Cache-Control",

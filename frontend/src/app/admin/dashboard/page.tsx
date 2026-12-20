@@ -69,7 +69,7 @@ export default function AdminDashboardPage() {
           </span>
           <Link
             href="/auth/mfa"
-            className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#4338ca] hover:bg-indigo-100"
+            className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
           >
             <KeyRound className="h-3.5 w-3.5" />
             MFA Security

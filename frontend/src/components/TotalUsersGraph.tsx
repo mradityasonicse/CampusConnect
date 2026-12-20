@@ -84,20 +84,20 @@ export function TotalUsersGraph({
     <section className="editorial-card rounded-2xl p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#4338ca]">
+          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-slate-500">
             <Users className="h-3.5 w-3.5" />
             Total Users Growth &amp; Breakdown
           </p>
           <div className="mt-1.5 flex flex-wrap items-baseline gap-3">
-            <h2 className="font-serif text-4xl text-[#0f2920]">
+            <h2 className="font-serif text-4xl text-slate-900">
               {activePoint ? activePoint.total.toLocaleString() : "0"}
             </h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-emerald-900">
+            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-800">
               <TrendingUp className="h-3.5 w-3.5" />+{growthPct}% ({range})
             </span>
           </div>
           {activePoint && (
-            <p className="mt-1 text-xs text-[#2c433a]">
+            <p className="mt-1 text-xs text-slate-600">
               <strong>{activePoint.label}:</strong>{" "}
               {activePoint.students.toLocaleString()} Students &middot;{" "}
               {activePoint.teachers} Teachers &middot; {activePoint.admins}{" "}
@@ -107,7 +107,7 @@ export function TotalUsersGraph({
         </div>
 
         <div
-          className="flex items-center gap-1 rounded-full border border-[#4338ca]/15 bg-white/80 p-1"
+          className="flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 p-1"
           role="group"
           aria-label="Chart range"
         >
@@ -119,10 +119,10 @@ export function TotalUsersGraph({
                 setRange(r);
                 setHoveredIdx(null);
               }}
-              className={`rounded-full px-3 py-1 font-mono text-[11px] font-semibold uppercase transition-colors ${
+              className={`rounded-full px-3 py-1 font-mono text-[11px] font-medium uppercase transition-colors ${
                 range === r
-                  ? "bg-gradient-to-r from-[#4338ca] to-[#0f766e] text-white"
-                  : "text-[#2c433a] hover:bg-indigo-50"
+                  ? "bg-slate-900 text-white"
+                  : "text-slate-600 hover:bg-white hover:text-slate-900"
               }`}
             >
               {r}
@@ -142,14 +142,8 @@ export function TotalUsersGraph({
         >
           <defs>
             <linearGradient id="ccUsersFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.34" />
-              <stop offset="55%" stopColor="#0ea5e9" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
-            </linearGradient>
-            <linearGradient id="ccUsersStroke" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#4338ca" />
-              <stop offset="50%" stopColor="#0284c7" />
-              <stop offset="100%" stopColor="#10b981" />
+              <stop offset="0%" stopColor="#0f172a" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#0f172a" stopOpacity="0.01" />
             </linearGradient>
           </defs>
 
@@ -164,14 +158,14 @@ export function TotalUsersGraph({
                   y1={y}
                   x2="616"
                   y2={y}
-                  stroke="rgba(15, 41, 32, 0.1)"
+                  stroke="rgba(15, 23, 42, 0.08)"
                   strokeDasharray="4 4"
                 />
                 <text
                   x="22"
                   y={y - 4}
                   fontSize="9"
-                  fill="#4b6158"
+                  fill="#64748b"
                   textAnchor="start"
                   className="font-mono"
                 >
@@ -186,8 +180,8 @@ export function TotalUsersGraph({
             <path
               d={linePath}
               fill="none"
-              stroke="url(#ccUsersStroke)"
-              strokeWidth="3"
+              stroke="#0f172a"
+              strokeWidth="2.25"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -215,25 +209,25 @@ export function TotalUsersGraph({
                     y1={20}
                     x2={c.x}
                     y2={200}
-                    stroke="#4f46e5"
-                    strokeOpacity="0.35"
-                    strokeWidth="1.5"
+                    stroke="#0f172a"
+                    strokeOpacity="0.2"
+                    strokeWidth="1.25"
                     strokeDasharray="3 3"
                   />
                 )}
                 <circle
                   cx={c.x}
                   cy={c.y}
-                  r={active ? 6 : 4}
-                  fill="#ffffff"
-                  stroke={active ? "#c81e2b" : "#4338ca"}
-                  strokeWidth={active ? 3 : 2}
+                  r={active ? 5 : 3.5}
+                  fill={active ? "#0f172a" : "#ffffff"}
+                  stroke="#0f172a"
+                  strokeWidth={2}
                 />
                 <text
                   x={c.x}
                   y="224"
                   fontSize="10"
-                  fill={active ? "#0f2920" : "#4b6158"}
+                  fill={active ? "#0f172a" : "#64748b"}
                   fontWeight={active ? "700" : "400"}
                   textAnchor="middle"
                   className="font-mono"
@@ -248,41 +242,41 @@ export function TotalUsersGraph({
 
       {/* Role Distribution Stacked Bar */}
       {activePoint && (
-        <div className="mt-4 space-y-2 border-t border-[#14523e]/12 pt-4">
-          <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-200/70">
+        <div className="mt-4 space-y-2 border-t border-slate-200/80 pt-4">
+          <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
             <div
-              className="bg-gradient-to-r from-[#0ea5e9] to-[#4338ca]"
+              className="bg-slate-900"
               style={{
                 width: `${(activePoint.students / Math.max(1, activePoint.total)) * 100}%`,
               }}
               title="Students"
             />
             <div
-              className="bg-[#10b981]"
+              className="bg-slate-500"
               style={{
                 width: `${(activePoint.teachers / Math.max(1, activePoint.total)) * 100}%`,
               }}
               title="Teachers"
             />
             <div
-              className="bg-[#c81e2b]"
+              className="bg-slate-300"
               style={{
                 width: `${(activePoint.admins / Math.max(1, activePoint.total)) * 100}%`,
               }}
               title="Admins & Owners"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-[#2c433a]">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#4338ca]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-slate-900" />
               Students ({activePoint.students.toLocaleString()})
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-slate-500" />
               Teachers ({activePoint.teachers})
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#c81e2b]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
               Admins &amp; Owners ({activePoint.admins})
             </span>
           </div>

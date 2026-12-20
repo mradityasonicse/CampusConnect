@@ -10,30 +10,16 @@ import {
 } from "react";
 
 import { api, ApiClientError } from "@/lib/api";
-import {
-  buildSampleMe,
-  getSamplePreviewPersona,
-  isSamplePreviewActive,
-  type PreviewPersona,
-  SAMPLE_PREVIEW_TOKEN,
-  setSamplePreviewActive,
-  setSamplePreviewPersona,
-} from "@/lib/samplePreview";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 import type { MeResponse } from "@/lib/types";
 
 interface AuthContextValue {
   configured: boolean;
   loading: boolean;
-  previewMode: boolean;
-  previewPersona: PreviewPersona;
   accessToken: string | null;
   userEmail: string | null;
   me: MeResponse | null;
   authError: string | null;
-  enablePreviewMode: (persona?: PreviewPersona) => void;
-  disablePreviewMode: () => void;
-  changePreviewPersona: (persona: PreviewPersona) => void;
   refreshMe: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -42,8 +28,6 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
-  const [previewMode, setPreviewMode] = useState(false);
-  const [previewPersona, setPreviewPersonaState] = useState<PreviewPersona>("dual");
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [me, setMe] = useState<MeResponse | null>(null);
@@ -69,28 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const applyPreviewState = useCallback((persona: PreviewPersona) => {
-    setPreviewMode(true);
-    setPreviewPersonaState(persona);
-    if (persona === "student") {
-      setAccessToken(null);
-      setUserEmail(null);
-      setMe(null);
-    } else {
-      setAccessToken(SAMPLE_PREVIEW_TOKEN);
-      setUserEmail("kavita.sample@example.test");
-      setMe(buildSampleMe(persona));
-    }
-    setAuthError(null);
-    setLoading(false);
-  }, []);
-
   useEffect(() => {
-    if (isSamplePreviewActive()) {
-      applyPreviewState(getSamplePreviewPersona());
-      return;
-    }
-
     const supabase = getSupabaseBrowserClient();
     if (!supabase) {
       setLoading(false);
@@ -123,43 +86,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
       listener.subscription.unsubscribe();
     };
-  }, [loadMe, applyPreviewState]);
-
-  const enablePreviewMode = useCallback(
-    (persona: PreviewPersona = "dual") => {
-      setSamplePreviewActive(true);
-      setSamplePreviewPersona(persona);
-      applyPreviewState(persona);
-    },
-    [applyPreviewState]
-  );
-
-  const changePreviewPersona = useCallback(
-    (persona: PreviewPersona) => {
-      setSamplePreviewPersona(persona);
-      applyPreviewState(persona);
-    },
-    [applyPreviewState]
-  );
-
-  const disablePreviewMode = useCallback(() => {
-    setSamplePreviewActive(false);
-    setPreviewMode(false);
-    setAccessToken(null);
-    setUserEmail(null);
-    setMe(null);
-    setAuthError(null);
-  }, []);
+  }, [loadMe]);
 
   const refreshMe = useCallback(async () => {
     await loadMe(accessToken);
   }, [accessToken, loadMe]);
 
   const signOut = useCallback(async () => {
-    if (previewMode) {
-      disablePreviewMode();
-      return;
-    }
     const supabase = getSupabaseBrowserClient();
     if (supabase) {
       await supabase.auth.signOut();
@@ -168,22 +101,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUserEmail(null);
     setMe(null);
     setAuthError(null);
-  }, [previewMode, disablePreviewMode]);
+  }, []);
 
   return (
     <AuthContext.Provider
       value={{
         configured: isSupabaseConfigured,
         loading,
-        previewMode,
-        previewPersona,
         accessToken,
         userEmail,
         me,
         authError,
-        enablePreviewMode,
-        disablePreviewMode,
-        changePreviewPersona,
         refreshMe,
         signOut,
       }}

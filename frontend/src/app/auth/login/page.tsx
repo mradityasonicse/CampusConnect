@@ -6,16 +6,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  Crown,
   Eye,
   EyeOff,
-  FlaskConical,
-  GraduationCap,
   KeyRound,
   Mail,
   RefreshCw,
-  ShieldCheck,
-  UserCheck,
 } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
@@ -25,9 +20,6 @@ export default function LoginPage() {
   const router = useRouter();
   const {
     configured,
-    previewMode,
-    enablePreviewMode,
-    disablePreviewMode,
     accessToken,
     me,
     authError,
@@ -81,7 +73,6 @@ export default function LoginPage() {
     setError(null);
     setNotice(null);
     try {
-      if (previewMode) disablePreviewMode();
       const { error: signInErr } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -207,18 +198,18 @@ export default function LoginPage() {
           className="h-8 w-auto object-contain"
         />
       </div>
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#4338ca]">
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-slate-700">
         CampusConnect Staff &amp; Governance Login
       </p>
-      <h1 className="mt-2 font-serif text-5xl text-[#0f2920]">
+      <h1 className="mt-2 font-serif text-5xl text-slate-900">
         {view === "signin" && "Sign in to your portal"}
         {view === "mfa" && "Enter 6-digit MFA code"}
         {view === "forgot" && "Reset your password"}
         {view === "recovery" && "Set a new password"}
       </h1>
-      <p className="mt-2 text-xs text-[#2c433a]">
+      <p className="mt-2 text-xs text-slate-600">
         Students do <strong>not</strong> need to log in —{" "}
-        <Link href="/student" className="font-semibold text-[#4338ca] underline">
+        <Link href="/student" className="font-semibold text-slate-700 underline">
           open the Student Portal directly &rarr;
         </Link>
       </p>
@@ -353,7 +344,7 @@ export default function LoginPage() {
 
         {view === "mfa" && (
           <form onSubmit={handleMfaVerify} className="space-y-4">
-            <p className="text-xs text-[#2c433a]">
+            <p className="text-xs text-slate-600">
               Open your authenticator app and enter the 6-digit verification
               code to complete AAL2 sign-in.
             </p>
@@ -367,7 +358,7 @@ export default function LoginPage() {
               onChange={(e) =>
                 setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))
               }
-              className="w-full rounded-lg border border-[#4338ca]/30 bg-white px-4 py-3 text-center font-mono text-2xl tracking-[0.35em]"
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-center font-mono text-2xl tracking-[0.35em]"
             />
             {error && (
               <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">
@@ -475,90 +466,6 @@ export default function LoginPage() {
             </button>
           </form>
         )}
-      </div>
-
-      {/* Dedicated Interactive Demo Portals Launcher (isolated in browser) */}
-      <div className="editorial-card mt-6 rounded-2xl border-[#173f32]/20 bg-[#f4f6ee] p-6">
-        <div className="flex items-center gap-2 text-[#123527]">
-          <FlaskConical className="h-4 w-4 shrink-0 text-[#2f6b53]" />
-          <h2 className="font-serif text-2xl">
-            Try Interactive Demo Portals
-          </h2>
-        </div>
-        <p className="mt-1 text-xs leading-relaxed text-[#35463c]">
-          Fictional sample data only. Each role opens its own separate portal in
-          your browser without touching the real database.
-        </p>
-        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          <button
-            type="button"
-            onClick={() => {
-              enablePreviewMode("owner");
-              window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-              router.push("/owner");
-            }}
-            className="btn-press flex flex-col items-start gap-1 rounded-xl bg-gradient-to-br from-[#312e81] to-[#6d28d9] px-4 py-3 text-left text-white hover:opacity-95"
-          >
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-              <Crown className="h-4 w-4 text-[#fde68a]" />
-              Demo Owner
-            </span>
-            <span className="text-[11px] text-indigo-100">/owner</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              enablePreviewMode("admin");
-              window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-              router.push("/admin/dashboard");
-            }}
-            className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#14523e] px-4 py-3 text-left text-white hover:bg-[#0b241c]"
-          >
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-              <ShieldCheck className="h-4 w-4 text-[#c8e65e]" />
-              Demo Admin
-            </span>
-            <span className="text-[11px] text-emerald-100">/admin</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              enablePreviewMode("teacher");
-              window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-              router.push("/teacher/dashboard");
-            }}
-            className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#c81e2b] px-4 py-3 text-left text-white hover:bg-[#991b1b]"
-          >
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-              <UserCheck className="h-4 w-4 text-[#fdba74]" />
-              Demo Teacher
-            </span>
-            <span className="text-[11px] text-rose-100">/teacher</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              enablePreviewMode("student");
-              window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-              router.push("/student");
-            }}
-            className="btn-press flex flex-col items-start gap-1 rounded-xl bg-[#c8e65e] px-4 py-3 text-left text-[#0f2920] hover:bg-[#b7d94a]"
-          >
-            <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-              <GraduationCap className="h-4 w-4 text-[#14523e]" />
-              Student (Open)
-            </span>
-            <span className="text-[11px] text-[#2c433a]">/student</span>
-          </button>
-        </div>
-        <div className="mt-3 text-right">
-          <Link
-            href="/auth/mfa"
-            className="text-xs font-semibold text-[#4338ca] hover:underline"
-          >
-            Configure Two-Factor MFA (/auth/mfa) &rarr;
-          </Link>
-        </div>
       </div>
     </div>
   );

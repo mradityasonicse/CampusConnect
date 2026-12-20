@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CalendarClock, Clock, MapPin, RefreshCw } from "lucide-react";
 
-import { useAuth } from "@/components/AuthProvider";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { api } from "@/lib/api";
 import type {
@@ -46,7 +45,6 @@ function fmtTime(val: string): string {
 }
 
 export default function FreeSlotsPage() {
-  const { previewMode } = useAuth();
   const initialDay = useMemo(() => currentCampusDay(), []);
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>(initialDay.day);
   const [department, setDepartment] = useState<string>("");
@@ -62,7 +60,7 @@ export default function FreeSlotsPage() {
       .getPublicTaxonomy()
       .then((data) => setTaxonomy(data))
       .catch(() => setTaxonomy(null));
-  }, [previewMode]);
+  }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -85,7 +83,7 @@ export default function FreeSlotsPage() {
 
   useEffect(() => {
     void loadData();
-  }, [loadData, previewMode]);
+  }, [loadData]);
 
   const operatingDays: DayOfWeek[] = overview?.operating_days ?? [
     "mon",

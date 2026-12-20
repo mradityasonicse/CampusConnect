@@ -132,7 +132,7 @@ export default function AdminSensitiveChangesPage() {
             or Qualification updates. Decided items can be redone within 6 hours.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#4338ca]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-700">
           <Clock className="h-3.5 w-3.5" />
           6-Hour Redo Window
         </span>
@@ -180,7 +180,7 @@ export default function AdminSensitiveChangesPage() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-4">
+                <div className="rounded-lg border border-indigo-200 bg-slate-50/60 p-4">
                   <p className="font-mono text-[10px] uppercase text-[var(--accent-cobalt)]">
                     Proposed Change
                   </p>
@@ -270,7 +270,7 @@ export default function AdminSensitiveChangesPage() {
       {/* Recently Decided (Redoable under 6 hours) */}
       {history.length > 0 && (
         <section className="mt-10 space-y-3">
-          <h2 className="font-serif text-2xl text-[#0f2920]">
+          <h2 className="font-serif text-2xl text-slate-900">
             Recently Decided Changes (6-Hour Redo)
           </h2>
           {history.map((h) => {
@@ -296,10 +296,10 @@ export default function AdminSensitiveChangesPage() {
                         : redoInfo.remainingLabel}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-sm font-medium text-[#0f2920]">
+                  <p className="mt-1.5 text-sm font-medium text-slate-900">
                     {h.current_full_name} &rarr; {h.requested_full_name}
                   </p>
-                  <p className="text-xs text-[#4b6158]">
+                  <p className="text-xs text-slate-500">
                     {h.changed_sensitive_fields.join(", ")} &middot;{" "}
                     {new Date(h.reviewed_at).toLocaleString()}
                   </p>
@@ -322,7 +322,7 @@ export default function AdminSensitiveChangesPage() {
                     <button
                       type="button"
                       onClick={() => redo(h.revision_id, "reopen")}
-                      className="btn-press inline-flex items-center gap-1 rounded-md bg-[#4338ca] px-3 py-1.5 text-xs font-medium text-white"
+                      className="btn-press inline-flex items-center gap-1 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Undo &amp; Reopen
@@ -331,7 +331,7 @@ export default function AdminSensitiveChangesPage() {
                       <button
                         type="button"
                         onClick={() => redo(h.revision_id, "approved")}
-                        className="btn-press rounded-md bg-[#0f766e] px-3 py-1.5 text-xs font-medium text-white"
+                        className="btn-press rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
                       >
                         Approve Instead
                       </button>

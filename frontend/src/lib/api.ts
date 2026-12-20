@@ -1,4 +1,3 @@
-import { isSamplePreviewActive, previewApi } from "./samplePreview";
 import type {
   APIErrorResponse,
   AdminAuditEventPage,
@@ -110,12 +109,9 @@ async function apiFetch<T>(
 export const api = {
   // Public directory & catalog
   listCampuses: () =>
-    isSamplePreviewActive()
-      ? previewApi.listCampuses()
-      : apiFetch<CampusPublic[]>("/campuses"),
+    apiFetch<CampusPublic[]>("/campuses"),
 
   getPublicTaxonomy: (campusSlug?: string) => {
-    if (isSamplePreviewActive()) return previewApi.getPublicTaxonomy();
     const qs = campusSlug ? `?campus_slug=${encodeURIComponent(campusSlug)}` : "";
     return apiFetch<PublicTaxonomyCatalog>(`/catalog/taxonomy${qs}`);
   },
@@ -129,7 +125,6 @@ export const api = {
     page?: number;
     page_size?: number;
   }) => {
-    if (isSamplePreviewActive()) return previewApi.searchTeachers(params);
     const search = new URLSearchParams();
     if (params.q) search.set("q", params.q);
     if (params.campus_slug) search.set("campus_slug", params.campus_slug);
@@ -143,16 +138,11 @@ export const api = {
   },
 
   getTeacher: (teacherId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.getTeacher(teacherId)
-      : apiFetch<PublicTeacherDirectoryItem>(
+    apiFetch<PublicTeacherDirectoryItem>(
           `/teachers/${encodeURIComponent(teacherId)}`
         ),
 
   getTeacherTimetable: (teacherId: string, weekDate?: string) => {
-    if (isSamplePreviewActive()) {
-      return previewApi.getTeacherTimetable(teacherId);
-    }
     const qs = weekDate ? `?week_date=${encodeURIComponent(weekDate)}` : "";
     return apiFetch<PublicTeacherTimetable>(
       `/teachers/${encodeURIComponent(teacherId)}/timetable${qs}`
@@ -164,9 +154,6 @@ export const api = {
     day_of_week?: DayOfWeek;
     department?: string;
   } = {}) => {
-    if (isSamplePreviewActive()) {
-      return previewApi.getCampusTimetableOverview(params);
-    }
     const search = new URLSearchParams();
     if (params.campus_slug) search.set("campus_slug", params.campus_slug);
     if (params.day_of_week) search.set("day_of_week", params.day_of_week);
@@ -178,36 +165,26 @@ export const api = {
   },
 
   verifyTeacherInvitation: (token: string) =>
-    isSamplePreviewActive()
-      ? previewApi.verifyTeacherInvitation(token)
-      : apiFetch<TeacherInvitationVerify>(
+    apiFetch<TeacherInvitationVerify>(
           `/teacher-invitations/verify?token=${encodeURIComponent(token)}`
         ),
 
   // Authenticated account & registration
   getMe: (token: string) =>
-    isSamplePreviewActive()
-      ? previewApi.getMe()
-      : apiFetch<MeResponse>("/me", { token }),
+    apiFetch<MeResponse>("/me", { token }),
 
   updateDisplayName: (token: string, displayName: string) =>
-    isSamplePreviewActive()
-      ? previewApi.getMe()
-      : apiFetch<MeResponse>("/me", {
+    apiFetch<MeResponse>("/me", {
           method: "PATCH",
           token,
           body: { display_name: displayName },
         }),
 
   deactivateMe: (token: string) =>
-    isSamplePreviewActive()
-      ? previewApi.getMe()
-      : apiFetch<MeResponse>("/me/deactivate", { method: "POST", token }),
+    apiFetch<MeResponse>("/me/deactivate", { method: "POST", token }),
 
   listMyRegistrations: (token: string) =>
-    isSamplePreviewActive()
-      ? previewApi.listMyRegistrations()
-      : apiFetch<RegistrationApplication[]>("/teacher-registrations/me", {
+    apiFetch<RegistrationApplication[]>("/teacher-registrations/me", {
           token,
         }),
 
@@ -229,9 +206,7 @@ export const api = {
 
   // Teacher Portal
   getTeacherPortal: (token: string) =>
-    isSamplePreviewActive()
-      ? previewApi.getTeacherPortal()
-      : apiFetch<TeacherPortalState>("/teacher/profile", { token }),
+    apiFetch<TeacherPortalState>("/teacher/profile", { token }),
 
   publishDirect: (
     token: string,
@@ -248,18 +223,14 @@ export const api = {
       primary_subject_id: string | null;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.publishDirect(body)
-      : apiFetch<TeacherPortalState>("/teacher/profile/publish-direct", {
+    apiFetch<TeacherPortalState>("/teacher/profile/publish-direct", {
           method: "POST",
           token,
           body,
         }),
 
   setVisibility: (token: string, publication_state: "published" | "unpublished") =>
-    isSamplePreviewActive()
-      ? previewApi.setVisibility(publication_state)
-      : apiFetch<TeacherPortalState>("/teacher/profile/visibility", {
+    apiFetch<TeacherPortalState>("/teacher/profile/visibility", {
           method: "PATCH",
           token,
           body: { publication_state },
@@ -274,18 +245,14 @@ export const api = {
       submit_now: boolean;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.upsertSensitiveRequest(body)
-      : apiFetch<TeacherPortalState>("/teacher/profile/sensitive-requests", {
+    apiFetch<TeacherPortalState>("/teacher/profile/sensitive-requests", {
           method: "POST",
           token,
           body,
         }),
 
   deleteSensitiveDraft: (token: string, revisionId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.deleteSensitiveDraft()
-      : apiFetch<TeacherPortalState>(
+    apiFetch<TeacherPortalState>(
           `/teacher/profile/sensitive-requests/${encodeURIComponent(revisionId)}`,
           { method: "DELETE", token }
         ),
@@ -294,9 +261,7 @@ export const api = {
     token: string,
     body: { contact_email: string | null; contact_phone: string | null }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.updatePrivateContact(body)
-      : apiFetch<PrivateContact>("/teacher/profile/private-contact", {
+    apiFetch<PrivateContact>("/teacher/profile/private-contact", {
           method: "PUT",
           token,
           body,
@@ -304,9 +269,6 @@ export const api = {
 
   // Campus Admin Console
   listAdminRegistrations: (token: string, campusId: string, statusFilter?: string) => {
-    if (isSamplePreviewActive()) {
-      return previewApi.listAdminRegistrations(statusFilter);
-    }
     const qs = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : "";
     return apiFetch<RegistrationApplication[]>(
       `/admin/campuses/${encodeURIComponent(campusId)}/registrations${qs}`,
@@ -324,9 +286,7 @@ export const api = {
       internal_notes?: string | null;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.decideRegistration(applicationId, body)
-      : apiFetch<RegistrationApplication>(
+    apiFetch<RegistrationApplication>(
           `/admin/campuses/${encodeURIComponent(campusId)}/registrations/${encodeURIComponent(
             applicationId
           )}/decision`,
@@ -342,9 +302,7 @@ export const api = {
       reason: string;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.redoRegistrationDecision(applicationId, body)
-      : apiFetch<RegistrationApplication>(
+    apiFetch<RegistrationApplication>(
           `/admin/campuses/${encodeURIComponent(campusId)}/registrations/${encodeURIComponent(
             applicationId
           )}/redo`,
@@ -352,9 +310,7 @@ export const api = {
         ),
 
   listAdminProfileReviewHistory: (token: string, campusId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.listAdminProfileReviewHistory()
-      : apiFetch<AdminSensitiveReviewHistoryItem[]>(
+    apiFetch<AdminSensitiveReviewHistoryItem[]>(
           `/admin/campuses/${encodeURIComponent(campusId)}/profile-reviews/history`,
           { token }
         ),
@@ -368,9 +324,7 @@ export const api = {
       reason: string;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.redoProfileReviewDecision(revisionId, body)
-      : apiFetch<Record<string, unknown>>(
+    apiFetch<Record<string, unknown>>(
           `/admin/campuses/${encodeURIComponent(campusId)}/profile-reviews/${encodeURIComponent(
             revisionId
           )}/redo`,
@@ -388,9 +342,7 @@ export const api = {
       office_room_id?: string | null;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.addAdminTeacher(body)
-      : apiFetch<AdminTeacherProfileSummary>(
+    apiFetch<AdminTeacherProfileSummary>(
           `/admin/campuses/${encodeURIComponent(campusId)}/teachers`,
           { method: "POST", token, body }
         ),
@@ -401,9 +353,7 @@ export const api = {
     profileId: string,
     body: { reason: string }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.redoTeacherState(profileId, body)
-      : apiFetch<AdminTeacherProfileSummary>(
+    apiFetch<AdminTeacherProfileSummary>(
           `/admin/campuses/${encodeURIComponent(campusId)}/teachers/${encodeURIComponent(
             profileId
           )}/state/redo`,
@@ -411,9 +361,7 @@ export const api = {
         ),
 
   listAdminProfileReviews: (token: string, campusId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.listAdminProfileReviews()
-      : apiFetch<AdminSensitiveReviewQueueItem[]>(
+    apiFetch<AdminSensitiveReviewQueueItem[]>(
           `/admin/campuses/${encodeURIComponent(campusId)}/profile-reviews`,
           { token }
         ),
@@ -429,9 +377,7 @@ export const api = {
       expected_request_version?: number | null;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.decideProfileReview(revisionId, body)
-      : apiFetch<Record<string, unknown>>(
+    apiFetch<Record<string, unknown>>(
           `/admin/campuses/${encodeURIComponent(campusId)}/profile-reviews/${encodeURIComponent(
             revisionId
           )}/decision`,
@@ -439,9 +385,7 @@ export const api = {
         ),
 
   listAdminTeachers: (token: string, campusId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.listAdminTeachers()
-      : apiFetch<AdminTeacherProfileSummary[]>(
+    apiFetch<AdminTeacherProfileSummary[]>(
           `/admin/campuses/${encodeURIComponent(campusId)}/teachers`,
           { token }
         ),
@@ -452,9 +396,7 @@ export const api = {
     profileId: string,
     body: { action: "suspended" | "reinstated" | "archived"; reason: string }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.updateAdminTeacherState(profileId, body)
-      : apiFetch<AdminTeacherProfileSummary>(
+    apiFetch<AdminTeacherProfileSummary>(
           `/admin/campuses/${encodeURIComponent(campusId)}/teachers/${encodeURIComponent(
             profileId
           )}/state`,
@@ -462,9 +404,7 @@ export const api = {
         ),
 
   getAdminTaxonomy: (token: string, campusId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.getAdminTaxonomy()
-      : apiFetch<AdminTaxonomyBundle>(
+    apiFetch<AdminTaxonomyBundle>(
           `/admin/campuses/${encodeURIComponent(campusId)}/taxonomy`,
           { token }
         ),
@@ -474,9 +414,7 @@ export const api = {
     campusId: string,
     body: { name: string; code?: string | null; description?: string | null }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.createDepartment(body)
-      : apiFetch<TaxonomyItemAdmin>(
+    apiFetch<TaxonomyItemAdmin>(
           `/admin/campuses/${encodeURIComponent(campusId)}/departments`,
           { method: "POST", token, body }
         ),
@@ -487,9 +425,7 @@ export const api = {
     id: string,
     body: { is_active?: boolean; name?: string }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.updateDepartment(id, body)
-      : apiFetch<TaxonomyItemAdmin>(
+    apiFetch<TaxonomyItemAdmin>(
           `/admin/campuses/${encodeURIComponent(campusId)}/departments/${encodeURIComponent(
             id
           )}`,
@@ -501,9 +437,7 @@ export const api = {
     campusId: string,
     body: { name: string; code?: string | null }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.createDesignation(body)
-      : apiFetch<TaxonomyItemAdmin>(
+    apiFetch<TaxonomyItemAdmin>(
           `/admin/campuses/${encodeURIComponent(campusId)}/designations`,
           { method: "POST", token, body }
         ),
@@ -514,9 +448,7 @@ export const api = {
     id: string,
     body: { is_active?: boolean; name?: string }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.updateDesignation(id, body)
-      : apiFetch<TaxonomyItemAdmin>(
+    apiFetch<TaxonomyItemAdmin>(
           `/admin/campuses/${encodeURIComponent(campusId)}/designations/${encodeURIComponent(
             id
           )}`,
@@ -528,9 +460,7 @@ export const api = {
     campusId: string,
     body: { name: string; code?: string | null; department_id?: string | null }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.createSubject(body)
-      : apiFetch<TaxonomyItemAdmin>(
+    apiFetch<TaxonomyItemAdmin>(
           `/admin/campuses/${encodeURIComponent(campusId)}/subjects`,
           { method: "POST", token, body }
         ),
@@ -541,9 +471,7 @@ export const api = {
     id: string,
     body: { is_active?: boolean; name?: string }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.updateSubject(id, body)
-      : apiFetch<TaxonomyItemAdmin>(
+    apiFetch<TaxonomyItemAdmin>(
           `/admin/campuses/${encodeURIComponent(campusId)}/subjects/${encodeURIComponent(
             id
           )}`,
@@ -555,9 +483,7 @@ export const api = {
     campusId: string,
     body: { name: string; code?: string | null; address?: string | null }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.createBuilding(body)
-      : apiFetch<BuildingAdmin>(
+    apiFetch<BuildingAdmin>(
           `/admin/campuses/${encodeURIComponent(campusId)}/buildings`,
           { method: "POST", token, body }
         ),
@@ -568,9 +494,7 @@ export const api = {
     buildingId: string,
     body: { is_active?: boolean; name?: string; code?: string | null }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.updateBuilding(buildingId, body)
-      : apiFetch<BuildingAdmin>(
+    apiFetch<BuildingAdmin>(
           `/admin/campuses/${encodeURIComponent(campusId)}/buildings/${encodeURIComponent(
             buildingId
           )}`,
@@ -588,9 +512,7 @@ export const api = {
       room_type?: "classroom" | "lab" | "office" | "other";
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.createRoom(body)
-      : apiFetch<RoomOption>(
+    apiFetch<RoomOption>(
           `/admin/campuses/${encodeURIComponent(campusId)}/rooms`,
           { method: "POST", token, body }
         ),
@@ -605,9 +527,7 @@ export const api = {
       public_label?: string | null;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.updateRoom(roomId, body)
-      : apiFetch<RoomOption>(
+    apiFetch<RoomOption>(
           `/admin/campuses/${encodeURIComponent(campusId)}/rooms/${encodeURIComponent(
             roomId
           )}`,
@@ -615,9 +535,7 @@ export const api = {
         ),
 
   listTeacherInvitations: (token: string, campusId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.listTeacherInvitations()
-      : apiFetch<TeacherInvitation[]>(
+    apiFetch<TeacherInvitation[]>(
           `/admin/campuses/${encodeURIComponent(campusId)}/invitations`,
           { token }
         ),
@@ -632,9 +550,7 @@ export const api = {
       notes?: string | null;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.createTeacherInvitation(body)
-      : apiFetch<TeacherInvitationCreateResponse>(
+    apiFetch<TeacherInvitationCreateResponse>(
           `/admin/campuses/${encodeURIComponent(campusId)}/invitations`,
           { method: "POST", token, body }
         ),
@@ -644,9 +560,7 @@ export const api = {
     campusId: string,
     invitationId: string
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.revokeTeacherInvitation(invitationId)
-      : apiFetch<TeacherInvitation>(
+    apiFetch<TeacherInvitation>(
           `/admin/campuses/${encodeURIComponent(campusId)}/invitations/${encodeURIComponent(
             invitationId
           )}/revoke`,
@@ -654,17 +568,13 @@ export const api = {
         ),
 
   getAdminTimetables: (token: string, campusId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.getAdminTimetables()
-      : apiFetch<AdminTimetableOverview>(
+    apiFetch<AdminTimetableOverview>(
           `/admin/campuses/${encodeURIComponent(campusId)}/timetables`,
           { token }
         ),
 
   listAuditEvents: (token: string, campusId: string, page = 1, pageSize = 25) =>
-    isSamplePreviewActive()
-      ? previewApi.listAuditEvents(page, pageSize)
-      : apiFetch<AdminAuditEventPage>(
+    apiFetch<AdminAuditEventPage>(
           `/admin/campuses/${encodeURIComponent(
             campusId
           )}/audit-events?page=${page}&page_size=${pageSize}`,
@@ -681,18 +591,14 @@ export const api = {
       submit_now: boolean;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.upsertPerFieldSensitiveRequest(body)
-      : apiFetch<TeacherPortalState>("/teacher/profile/sensitive-requests/field", {
+    apiFetch<TeacherPortalState>("/teacher/profile/sensitive-requests/field", {
           method: "POST",
           token,
           body,
         }),
 
   cancelSensitiveRequest: (token: string, revisionId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.cancelSensitiveRequest(revisionId)
-      : apiFetch<TeacherPortalState>(
+    apiFetch<TeacherPortalState>(
           `/teacher/profile/sensitive-requests/${encodeURIComponent(
             revisionId
           )}/cancel`,
@@ -707,9 +613,7 @@ export const api = {
       size_bytes: number;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.stagePhoto(body)
-      : apiFetch<PhotoStageResponse>("/teacher/profile/photo-stage", {
+    apiFetch<PhotoStageResponse>("/teacher/profile/photo-stage", {
           method: "POST",
           token,
           body,
@@ -717,36 +621,26 @@ export const api = {
 
   // Controlled account closure & notifications
   listMyClosureRequests: (token: string) =>
-    isSamplePreviewActive()
-      ? previewApi.listMyClosureRequests()
-      : apiFetch<ClosureRequest[]>("/me/closure-requests", { token }),
+    apiFetch<ClosureRequest[]>("/me/closure-requests", { token }),
 
   submitClosureRequest: (token: string, body: { reason: string }) =>
-    isSamplePreviewActive()
-      ? previewApi.submitClosureRequest(body)
-      : apiFetch<ClosureRequest>("/me/closure-requests", {
+    apiFetch<ClosureRequest>("/me/closure-requests", {
           method: "POST",
           token,
           body,
         }),
 
   cancelClosureRequest: (token: string, closureId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.cancelClosureRequest(closureId)
-      : apiFetch<ClosureRequest>(
+    apiFetch<ClosureRequest>(
           `/me/closure-requests/${encodeURIComponent(closureId)}/cancel`,
           { method: "POST", token }
         ),
 
   listNotifications: (token: string) =>
-    isSamplePreviewActive()
-      ? previewApi.listNotifications()
-      : apiFetch<NotificationEvent[]>("/me/notifications", { token }),
+    apiFetch<NotificationEvent[]>("/me/notifications", { token }),
 
   listAdminClosureRequests: (token: string, campusId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.listAdminClosureRequests()
-      : apiFetch<ClosureRequest[]>(
+    apiFetch<ClosureRequest[]>(
           `/admin/campuses/${encodeURIComponent(campusId)}/closure-requests`,
           { token }
         ),
@@ -757,9 +651,7 @@ export const api = {
     closureId: string,
     body: { decision: "approved" | "rejected"; reviewer_message: string }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.decideClosureRequest(closureId, body)
-      : apiFetch<ClosureRequest>(
+    apiFetch<ClosureRequest>(
           `/admin/campuses/${encodeURIComponent(
             campusId
           )}/closure-requests/${encodeURIComponent(closureId)}/decision`,
@@ -775,9 +667,7 @@ export const api = {
       reason: string;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.redoClosureDecision(closureId, body)
-      : apiFetch<ClosureRequest>(
+    apiFetch<ClosureRequest>(
           `/admin/campuses/${encodeURIComponent(
             campusId
           )}/closure-requests/${encodeURIComponent(closureId)}/redo`,
@@ -786,9 +676,7 @@ export const api = {
 
   // Project Owner Console (8 Governance Controls + Total Users Graph)
   getOwnerConsoleData: (token: string) =>
-    isSamplePreviewActive()
-      ? previewApi.getOwnerConsoleData()
-      : apiFetch<OwnerConsoleData>("/owner/console", { token }),
+    apiFetch<OwnerConsoleData>("/owner/console", { token }),
 
   createOwnerAdminAccount: (
     token: string,
@@ -800,18 +688,14 @@ export const api = {
       permissions: string[];
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.createOwnerAdminAccount(body)
-      : apiFetch<OwnerConsoleData>("/owner/admins", {
+    apiFetch<OwnerConsoleData>("/owner/admins", {
           method: "POST",
           token,
           body,
         }),
 
   toggleOwnerAdminStatus: (token: string, adminId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.toggleOwnerAdminStatus(adminId)
-      : apiFetch<OwnerConsoleData>(
+    apiFetch<OwnerConsoleData>(
           `/owner/admins/${encodeURIComponent(adminId)}/toggle`,
           { method: "POST", token }
         ),
@@ -821,18 +705,14 @@ export const api = {
     roleKey: string,
     permission: string
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.updateRolePermissions(roleKey, permission)
-      : apiFetch<OwnerConsoleData>("/owner/roles/permissions", {
+    apiFetch<OwnerConsoleData>("/owner/roles/permissions", {
           method: "PATCH",
           token,
           body: { role_key: roleKey, permission },
         }),
 
   toggleDeptAdmin: (token: string, memberId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.toggleDeptAdmin(memberId)
-      : apiFetch<OwnerConsoleData>(
+    apiFetch<OwnerConsoleData>(
           `/owner/dept-admins/${encodeURIComponent(memberId)}/toggle`,
           { method: "POST", token }
         ),
@@ -842,9 +722,7 @@ export const api = {
     changeId: string,
     decision: "approved" | "rejected"
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.decideSystemChange(changeId, decision)
-      : apiFetch<OwnerConsoleData>(
+    apiFetch<OwnerConsoleData>(
           `/owner/system-changes/${encodeURIComponent(changeId)}/decision`,
           { method: "POST", token, body: { decision } }
         ),
@@ -853,9 +731,7 @@ export const api = {
     token: string,
     patch: Partial<OwnerInstitutionSettings>
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.updateOwnerSettings(patch)
-      : apiFetch<OwnerConsoleData>("/owner/settings", {
+    apiFetch<OwnerConsoleData>("/owner/settings", {
           method: "PATCH",
           token,
           body: patch,
@@ -873,9 +749,7 @@ export const api = {
 
   // Project Owner Governance
   getOwnerOverview: (token: string) =>
-    isSamplePreviewActive()
-      ? previewApi.getOwnerOverview()
-      : apiFetch<OwnerOverview>("/owner/overview", { token }),
+    apiFetch<OwnerOverview>("/owner/overview", { token }),
 
   createOwnerProposal: (
     token: string,
@@ -892,9 +766,7 @@ export const api = {
       reason: string;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.createOwnerProposal(body)
-      : apiFetch<OwnerOverview>("/owner/proposals", {
+    apiFetch<OwnerOverview>("/owner/proposals", {
           method: "POST",
           token,
           body,
@@ -905,18 +777,14 @@ export const api = {
     proposalId: string,
     body: { vote: "approve" | "reject" }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.castOwnerVote(proposalId, body)
-      : apiFetch<OwnerOverview>(
+    apiFetch<OwnerOverview>(
           `/owner/proposals/${encodeURIComponent(proposalId)}/vote`,
           { method: "POST", token, body }
         ),
 
   // Teacher Timetable Editor
   getMyTimetable: (token: string) =>
-    isSamplePreviewActive()
-      ? previewApi.getMyTimetable()
-      : apiFetch<TeacherTimetablePortal>("/teacher/timetable", { token }),
+    apiFetch<TeacherTimetablePortal>("/teacher/timetable", { token }),
 
   createTimetableEntry: (
     token: string,
@@ -937,9 +805,7 @@ export const api = {
       internal_notes?: string | null;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.createTimetableEntry(body)
-      : apiFetch<TeacherTimetablePortal>("/teacher/timetable/entries", {
+    apiFetch<TeacherTimetablePortal>("/teacher/timetable/entries", {
           method: "POST",
           token,
           body,
@@ -965,25 +831,19 @@ export const api = {
       internal_notes?: string | null;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.updateTimetableEntry(entryId, body)
-      : apiFetch<TeacherTimetablePortal>(
+    apiFetch<TeacherTimetablePortal>(
           `/teacher/timetable/entries/${encodeURIComponent(entryId)}`,
           { method: "PUT", token, body }
         ),
 
   deleteTimetableEntry: (token: string, entryId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.deleteTimetableEntry(entryId)
-      : apiFetch<TeacherTimetablePortal>(
+    apiFetch<TeacherTimetablePortal>(
           `/teacher/timetable/entries/${encodeURIComponent(entryId)}`,
           { method: "DELETE", token }
         ),
 
   publishTeacherTimetable: (token: string) =>
-    isSamplePreviewActive()
-      ? previewApi.publishTeacherTimetable()
-      : apiFetch<TeacherTimetablePortal>("/teacher/timetable/publish", {
+    apiFetch<TeacherTimetablePortal>("/teacher/timetable/publish", {
           method: "POST",
           token,
         }),
@@ -1001,17 +861,13 @@ export const api = {
       public_note?: string | null;
     }
   ) =>
-    isSamplePreviewActive()
-      ? previewApi.createTimetableException(entryId, body)
-      : apiFetch<TeacherTimetablePortal>(
+    apiFetch<TeacherTimetablePortal>(
           `/teacher/timetable/entries/${encodeURIComponent(entryId)}/exceptions`,
           { method: "POST", token, body }
         ),
 
   deleteTimetableException: (token: string, exceptionId: string) =>
-    isSamplePreviewActive()
-      ? previewApi.deleteTimetableException(exceptionId)
-      : apiFetch<TeacherTimetablePortal>(
+    apiFetch<TeacherTimetablePortal>(
           `/teacher/timetable/exceptions/${encodeURIComponent(exceptionId)}`,
           { method: "DELETE", token }
         ),
