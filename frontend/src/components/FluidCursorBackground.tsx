@@ -61,29 +61,37 @@ export function FluidCursorBackground() {
 
         try {
           const sim = new FluidCtor(container);
+          // Use solid #000000 background + inverted:true -> empty canvas becomes pure #FFFFFF.
+          // Paired with CSS mix-blend-multiply, white disappears 100% over #faf8f1 warm paper
+          // while pre-inverted complements render as true forest green, lime & terracotta ink swirls.
           sim.setConfig({
-            // Harmonized with Not Your College editorial forest, lime & terracotta palette
-            colorPalette: ["#173f32", "#2f6b53", "#d0df83", "#14ae5c", "#b8432a"],
-            brightness: 0.65,
+            colorPalette: ["#e8c0cd", "#d094ac", "#2f207c", "#eb51a3", "#47bcd5"],
+            backgroundColor: "#000000",
+            transparent: false,
+            inverted: true,
+            brightness: 0.72,
             colorful: true,
             colorUpdateSpeed: 4,
-            transparent: true,
-            inverted: false,
             simResolution: 128,
             dyeResolution: 512,
-            densityDissipation: 2.3,
-            velocityDissipation: 2,
+            densityDissipation: 2.2,
+            velocityDissipation: 2.0,
             pressure: 0.8,
             pressureIterations: 10,
             curl: 16,
             splatRadius: 0.14,
             splatForce: 2400,
-            shading: true,
+            shading: false,
             bloom: false,
           });
           sim.start();
           stopSim = () => sim.stop();
           canvas = container.querySelector("canvas");
+          if (canvas) {
+            canvas.style.display = "block";
+            canvas.style.width = "100%";
+            canvas.style.height = "100%";
+          }
 
           if (typeof sim.multipleSplats === "function") {
             sim.multipleSplats(3);
@@ -95,7 +103,7 @@ export function FluidCursorBackground() {
           window.addEventListener("touchmove", onTouchMove, { passive: true });
           motionQuery.addEventListener("change", onMotionChange);
         } catch {
-          // Gracefully degrade to static editorial dot-grid paper backdrop
+          // Gracefully degrade to static warm ivory dot-grid backdrop
         }
       })
       .catch(() => {
@@ -130,14 +138,14 @@ export function FluidCursorBackground() {
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#faf8f1]"
       >
         <div className="absolute inset-0 bg-[radial-gradient(rgba(23,63,50,0.14)_0.9px,transparent_0.95px)] bg-[size:22px_22px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_16%_10%,rgba(208,223,131,0.30),transparent_65%),radial-gradient(50%_45%_at_86%_16%,rgba(47,107,83,0.10),transparent_65%),radial-gradient(65%_50%_at_50%_96%,rgba(23,63,50,0.08),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_16%_10%,rgba(208,223,131,0.32),transparent_65%),radial-gradient(50%_45%_at_86%_16%,rgba(47,107,83,0.12),transparent_65%),radial-gradient(65%_50%_at_50%_96%,rgba(23,63,50,0.08),transparent_70%)]" />
       </div>
 
-      {/* Interactive WebGL fluid cursor trail sitting behind readable cards/content */}
+      {/* Interactive WebGL fluid cursor trail: pure white empty areas multiply to invisible on ivory paper */}
       <div
         ref={containerRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[1] h-screen w-screen overflow-hidden opacity-55"
+        className="pointer-events-none fixed inset-0 z-[1] h-screen w-screen overflow-hidden opacity-65 mix-blend-multiply"
       />
     </>
   );
