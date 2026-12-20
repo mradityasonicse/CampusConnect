@@ -173,7 +173,7 @@ export default function HomePage() {
                   Student Portal
                 </span>
                 <span className="rounded-[6px] bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-[#181d26]">
-                  No login required
+                  Open / Student Account
                 </span>
               </div>
               <h3 className="mt-4 text-[28px] font-normal leading-tight text-white">
@@ -282,11 +282,11 @@ export default function HomePage() {
             <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-[#181d26]" />
             <div>
               <h3 className="text-xl font-normal text-[#181d26]">
-                Joining faculty this semester?
+                Students: create a free CampusConnect account
               </h3>
               <p className="mt-1 text-sm text-[#333840]">
-                Verify your institutional email and submit your onboarding
-                application for campus approval.
+                Sign up freely as a student (or browse without logging in).
+                Faculty access is granted only by Campus Admin via invite link.
               </p>
             </div>
           </div>
@@ -294,7 +294,7 @@ export default function HomePage() {
             href="/auth/register"
             className="btn-press sv-btn-primary shrink-0 px-6 py-3 text-sm font-medium"
           >
-            Apply now &rarr;
+            Create Student Account &rarr;
           </Link>
         </div>
       </section>

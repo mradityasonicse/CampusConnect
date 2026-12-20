@@ -40,7 +40,7 @@ export default function LoginPage() {
       } else if (me.teacher_profile_id) {
         router.replace("/teacher/dashboard");
       } else {
-        router.replace("/auth/register");
+        router.replace("/student");
       }
     }
   }, [accessToken, me, view, router]);
@@ -217,9 +217,13 @@ export default function LoginPage() {
                 href="/auth/register"
                 className="font-medium text-[var(--ink-primary)] hover:underline"
               >
-                Create teacher account &rarr;
+                Create student account &rarr;
               </Link>
             </div>
+            <p className="rounded-lg border border-[#dddddd] bg-[#f8fafc] px-3 py-2 text-[11px] leading-relaxed text-[#41454d]">
+              Faculty &amp; Admin accounts have no public sign-up. Access is
+              granted directly by Campus Admin via an official invite link.
+            </p>
           </form>
         )}
 
