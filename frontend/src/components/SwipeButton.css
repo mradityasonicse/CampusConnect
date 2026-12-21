@@ -20,8 +20,8 @@
   line-height: 1.2;
   border-radius: 500px;
   overflow: hidden;
-  background: #66ff66;
-  color: ghostwhite;
+  background: #ebd800;
+  color: #faf8f1;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -44,7 +44,7 @@
 
 .cc-uiverse-btn:hover .cc-uiverse-btn__content,
 .cc-uiverse-btn:focus-visible .cc-uiverse-btn__content {
-  color: #000000;
+  color: #222e26;
 }
 
 .cc-uiverse-btn::before,
@@ -59,7 +59,7 @@
 
 .cc-uiverse-btn::before {
   content: "";
-  background: #000000;
+  background: #173f32;
   width: 190%;
   left: -45%;
   top: -2px;

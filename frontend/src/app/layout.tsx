@@ -48,10 +48,10 @@ export default function RootLayout({
       lang="en"
       className={`${dmSans.variable} ${instrumentSerif.variable} ${spaceMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col overflow-x-clip bg-white text-[#1e293b]">
+      <body className="min-h-screen flex flex-col overflow-x-clip bg-[#faf8f1] text-[#222e26]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#0f172a] focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#173f32] focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-[#faf8f1] focus:shadow-lg"
         >
           Skip to main content
         </a>
@@ -66,7 +66,7 @@ export default function RootLayout({
           >
             {children}
           </main>
-          <footer className="relative z-10 border-t border-slate-200/80 bg-white/90 py-6 text-slate-600 backdrop-blur-sm">
+          <footer className="relative z-10 border-t border-[#173f32]/15 bg-[#fffdf8]/90 py-6 text-[#4a584b] backdrop-blur-sm">
             <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 text-sm sm:flex-row sm:items-center sm:px-6 lg:px-12">
               <div className="flex items-center gap-3">
                 <Image
@@ -76,12 +76,12 @@ export default function RootLayout({
                   height={46}
                   className="h-7 w-auto object-contain mix-blend-multiply"
                 />
-                <span className="h-4 w-px bg-slate-200" />
-                <p className="text-slate-600">
+                <span className="h-4 w-px bg-[#173f32]/20" />
+                <p className="text-[#4a584b]">
                   CampusConnect &middot; Rungta International Skills University
                 </p>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#5a6b51]">
                 &copy; {new Date().getFullYear()} Rungta International Skills University
               </p>
             </div>

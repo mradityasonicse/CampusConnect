@@ -52,7 +52,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40">
       <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-6 lg:px-8">
-        <div className="flex h-14 items-center justify-between gap-3 rounded-full border border-slate-900/10 bg-white/88 px-3 shadow-[0_6px_20px_-14px_rgba(15,23,42,0.16)] backdrop-blur-xl sm:px-4">
+        <div className="flex h-14 items-center justify-between gap-3 rounded-full border border-[#173f32]/15 bg-[#fffdf8]/90 px-3 shadow-[0_6px_20px_-14px_rgba(23,63,50,0.2)] backdrop-blur-xl sm:px-4">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
@@ -64,15 +64,15 @@ export function Navbar() {
               width={36}
               height={36}
               priority
-              className="h-9 w-9 shrink-0 rounded-full border border-slate-200 bg-white object-contain p-0.5"
+              className="h-9 w-9 shrink-0 rounded-full border border-[#c8d2bd] bg-[#fffdf8] object-contain p-0.5"
             />
-            <span className="font-serif text-xl font-normal tracking-tight text-slate-900 sm:text-2xl">
+            <span className="font-serif text-xl font-normal tracking-tight text-[#173f32] sm:text-2xl">
               CampusConnect
             </span>
           </Link>
 
           <nav
-            className="hidden items-center gap-0.5 rounded-full border border-slate-200/80 bg-slate-50/80 p-1 lg:flex"
+            className="hidden items-center gap-0.5 rounded-full border border-[#173f32]/12 bg-[#f7f4eb]/90 p-1 lg:flex"
             aria-label="Primary"
             onMouseLeave={() => setHoveredHref(null)}
           >
@@ -86,14 +86,14 @@ export function Navbar() {
                   onMouseEnter={() => setHoveredHref(link.href)}
                   className={`relative shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                     active
-                      ? "text-white"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "text-[#faf8f1]"
+                      : "text-[#4a584b] hover:text-[#173f32]"
                   }`}
                 >
                   {hovered && !active && (
                     <motion.span
                       layoutId="nav-hover-pill"
-                      className="absolute inset-0 z-0 rounded-full bg-slate-200/70"
+                      className="absolute inset-0 z-0 rounded-full bg-[#edf1e6]"
                       transition={{
                         type: "spring",
                         stiffness: 420,
@@ -104,7 +104,7 @@ export function Navbar() {
                   {active && (
                     <motion.span
                       layoutId="nav-active-pill"
-                      className="absolute inset-0 z-0 rounded-full bg-slate-900"
+                      className="absolute inset-0 z-0 rounded-full bg-[#173f32]"
                       transition={{
                         type: "spring",
                         stiffness: 380,
@@ -187,8 +187,8 @@ export function Navbar() {
                     onClick={() => setMobileOpen(false)}
                     className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                       active
-                        ? "bg-slate-900 text-white"
-                        : "text-slate-600 hover:bg-slate-100"
+                        ? "bg-[#173f32] text-[#faf8f1]"
+                        : "text-[#4a584b] hover:bg-[#edf1e6]"
                     }`}
                   >
                     {link.label}

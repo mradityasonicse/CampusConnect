@@ -111,14 +111,14 @@ export default function FreeSlotsPage() {
       <div className="editorial-card rounded-[12px] p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#a8d8c4] px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#181d26]">
+            <p className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#a8d8c4] px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#173f32]">
               <CalendarClock className="h-3.5 w-3.5 shrink-0" />
               Student Portal &middot; Free Slots
             </p>
-            <h1 className="mt-3 text-3xl font-normal tracking-tight text-[#181d26] sm:text-4xl">
+            <h1 className="mt-3 text-3xl font-normal tracking-tight text-[#173f32] sm:text-4xl">
               Faculty Free Slots &amp; Office Hours
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#333840]">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#222e26]">
               Find published free periods and office hours by day and department.
               Building and room numbers appear when faculty assign a location.
               {initialDay.isSunday &&
@@ -127,13 +127,13 @@ export default function FreeSlotsPage() {
           </div>
           <Link
             href="/timetables"
-            className="btn-press rounded-[10px] border border-[#dddddd] bg-white px-4 py-2 text-sm font-medium text-[#181d26] hover:bg-[#f8fafc]"
+            className="btn-press rounded-[10px] border border-[#c8d2bd] bg-white px-4 py-2 text-sm font-medium text-[#173f32] hover:bg-[#f8fafc]"
           >
             View Full Timetables &rarr;
           </Link>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 border-t border-[#dddddd] pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-3 border-t border-[#c8d2bd] pt-5 sm:flex-row sm:items-center sm:justify-between">
           <div
             className="flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
             role="group"
@@ -193,14 +193,14 @@ export default function FreeSlotsPage() {
         ) : error ? (
           <div className="editorial-card rounded-[12px] p-8 text-center">
             <AlertCircle className="mx-auto h-8 w-8 text-[#aa2d00]" />
-            <h2 className="mt-3 text-xl font-medium text-[#181d26]">
+            <h2 className="mt-3 text-xl font-medium text-[#173f32]">
               Couldn&apos;t load free slots
             </h2>
             <p className="mt-1 text-sm text-[#41454d]">{error}</p>
             <button
               type="button"
               onClick={() => void loadData()}
-              className="btn-press mt-4 inline-flex items-center gap-2 rounded-[10px] bg-[#181d26] px-4 py-2 text-sm font-medium text-white"
+              className="btn-press mt-4 inline-flex items-center gap-2 rounded-[10px] bg-[#173f32] px-4 py-2 text-sm font-medium text-white"
             >
               <RefreshCw className="h-4 w-4" />
               Try again
@@ -209,7 +209,7 @@ export default function FreeSlotsPage() {
         ) : groupedByTime.length === 0 ? (
           <div className="editorial-card rounded-[12px] p-10 text-center">
             <Clock className="mx-auto h-8 w-8 text-[#9297a0]" />
-            <h2 className="mt-3 text-xl font-medium text-[#181d26]">
+            <h2 className="mt-3 text-xl font-medium text-[#173f32]">
               No published free slots on {DAY_FULL[selectedDay]}
             </h2>
             <p className="mx-auto mt-1 max-w-md text-sm text-[#41454d]">
@@ -222,14 +222,14 @@ export default function FreeSlotsPage() {
                 <button
                   type="button"
                   onClick={() => setDepartment("")}
-                  className="btn-press rounded-[10px] border border-[#dddddd] bg-white px-4 py-2 text-sm font-medium text-[#181d26]"
+                  className="btn-press rounded-[10px] border border-[#c8d2bd] bg-white px-4 py-2 text-sm font-medium text-[#173f32]"
                 >
                   Clear department filter
                 </button>
               )}
               <Link
                 href="/directory"
-                className="btn-press rounded-[10px] bg-[#181d26] px-4 py-2 text-sm font-medium text-white"
+                className="btn-press rounded-[10px] bg-[#173f32] px-4 py-2 text-sm font-medium text-white"
               >
                 Browse Teacher Directory
               </Link>
@@ -242,7 +242,7 @@ export default function FreeSlotsPage() {
                 key={timeWindow}
                 className="editorial-card grid grid-cols-1 gap-4 rounded-[12px] p-5 sm:grid-cols-[160px_1fr] sm:items-start sm:p-6"
               >
-                <div className="font-mono text-sm font-semibold text-[#181d26]">
+                <div className="font-mono text-sm font-semibold text-[#173f32]">
                   <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f5e9d4] px-2.5 py-1">
                     <Clock className="h-3.5 w-3.5 text-[#aa2d00]" />
                     {timeWindow}
@@ -256,13 +256,13 @@ export default function FreeSlotsPage() {
                       <Link
                         key={slot.entry_id}
                         href={`/teachers/${slot.teacher_id}`}
-                        className="group rounded-[10px] border border-[#dddddd] bg-white p-3.5 transition-colors hover:border-[#181d26] hover:bg-[#f8fafc]"
+                        className="group rounded-[10px] border border-[#c8d2bd] bg-white p-3.5 transition-colors hover:border-[#173f32] hover:bg-[#f8fafc]"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-sm font-semibold text-[#181d26] group-hover:text-[#1b61c9]">
+                          <span className="text-sm font-semibold text-[#173f32] group-hover:text-[#1b61c9]">
                             {slot.teacher_full_name}
                           </span>
-                          <span className="shrink-0 rounded-[5px] bg-[#a8d8c4] px-2 py-0.5 font-mono text-[10px] uppercase text-[#181d26]">
+                          <span className="shrink-0 rounded-[5px] bg-[#a8d8c4] px-2 py-0.5 font-mono text-[10px] uppercase text-[#173f32]">
                             {slot.entry_type === "office_hour"
                               ? "Office Hr"
                               : "Free"}
@@ -274,7 +274,7 @@ export default function FreeSlotsPage() {
                           </p>
                         )}
                         {(slot.building_name || roomLabel) && (
-                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#181d26]">
+                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#173f32]">
                             <MapPin className="h-3.5 w-3.5 shrink-0 text-[#aa2d00]" />
                             {[slot.building_name, roomLabel]
                               .filter(Boolean)

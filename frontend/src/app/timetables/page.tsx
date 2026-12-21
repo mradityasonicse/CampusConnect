@@ -136,14 +136,14 @@ export default function TimetablesHubPage() {
       <div className="editorial-card rounded-[12px] p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f5e9d4] px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#181d26]">
+            <p className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f5e9d4] px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#173f32]">
               <Calendar className="h-3.5 w-3.5 text-[#aa2d00]" />
               Timetables
             </p>
-            <h1 className="mt-3 text-3xl font-normal tracking-tight text-[#181d26] sm:text-4xl">
+            <h1 className="mt-3 text-3xl font-normal tracking-tight text-[#173f32] sm:text-4xl">
               Campus Classes &amp; Weekly Timetables
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#333840]">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#222e26]">
               Review scheduled classes with building and room numbers for any
               operating day, or pick a faculty member to view their full weekly
               timetable.
@@ -151,13 +151,13 @@ export default function TimetablesHubPage() {
           </div>
           <Link
             href="/free-slots"
-            className="btn-press rounded-[10px] border border-[#dddddd] bg-white px-4 py-2 text-sm font-medium text-[#181d26] hover:bg-[#f8fafc]"
+            className="btn-press rounded-[10px] border border-[#c8d2bd] bg-white px-4 py-2 text-sm font-medium text-[#173f32] hover:bg-[#f8fafc]"
           >
             See Free Slots &rarr;
           </Link>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 border-t border-[#dddddd] pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-3 border-t border-[#c8d2bd] pt-5 sm:flex-row sm:items-center sm:justify-between">
           <div
             className="flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
             role="group"
@@ -205,7 +205,7 @@ export default function TimetablesHubPage() {
       {/* Scheduled Classes for Selected Day */}
       <section className="editorial-card mt-6 rounded-[12px] p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-medium text-[#181d26]">
+          <h2 className="text-xl font-medium text-[#173f32]">
             {DAY_FULL[selectedDay]}&apos;s Scheduled Classes
           </h2>
           {overview && (
@@ -227,21 +227,21 @@ export default function TimetablesHubPage() {
             <button
               type="button"
               onClick={() => void loadOverview()}
-              className="btn-press mt-3 inline-flex items-center gap-1.5 rounded-[8px] bg-[#181d26] px-3.5 py-1.5 text-xs font-medium text-white"
+              className="btn-press mt-3 inline-flex items-center gap-1.5 rounded-[8px] bg-[#173f32] px-3.5 py-1.5 text-xs font-medium text-white"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Retry
             </button>
           </div>
         ) : !overview || overview.classes.length === 0 ? (
-          <p className="mt-4 rounded-[10px] border border-dashed border-[#dddddd] bg-[#f8fafc] p-6 text-center text-sm text-[#41454d]">
+          <p className="mt-4 rounded-[10px] border border-dashed border-[#c8d2bd] bg-[#f8fafc] p-6 text-center text-sm text-[#41454d]">
             No published classes scheduled on {DAY_FULL[selectedDay]}
             {department ? ` for ${department}` : ""}.
           </p>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-[10px] border border-[#dddddd]">
+          <div className="mt-4 overflow-x-auto rounded-[10px] border border-[#c8d2bd]">
             <table className="w-full min-w-[600px] border-collapse text-left text-sm">
-              <thead className="bg-[#181d26] text-xs uppercase tracking-wider text-white">
+              <thead className="bg-[#173f32] text-xs uppercase tracking-wider text-white">
                 <tr>
                   <th className="px-4 py-3 font-medium">Time</th>
                   <th className="px-4 py-3 font-medium">Subject &amp; Class</th>
@@ -249,17 +249,17 @@ export default function TimetablesHubPage() {
                   <th className="px-4 py-3 font-medium">Teacher</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#dddddd] bg-white">
+              <tbody className="divide-y divide-[#c8d2bd] bg-white">
                 {overview.classes.map((slot) => {
                   const roomLabel =
                     slot.room_public_label || slot.room_code || "—";
                   return (
                     <tr key={slot.entry_id} className="hover:bg-[#f8fafc]">
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-[#181d26]">
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-[#173f32]">
                         {fmtTime(slot.start_time)} – {fmtTime(slot.end_time)}
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-[#181d26]">
+                        <p className="font-medium text-[#173f32]">
                           {slot.subject_name || slot.entry_type}
                         </p>
                         {(slot.class_course || slot.class_section) && (
@@ -271,7 +271,7 @@ export default function TimetablesHubPage() {
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f8fafc] px-2.5 py-1 text-xs font-medium text-[#181d26]">
+                        <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f8fafc] px-2.5 py-1 text-xs font-medium text-[#173f32]">
                           <MapPin className="h-3.5 w-3.5 shrink-0 text-[#aa2d00]" />
                           {[slot.building_name, roomLabel]
                             .filter(Boolean)
@@ -304,7 +304,7 @@ export default function TimetablesHubPage() {
       <section className="mt-8">
         <div className="editorial-card flex flex-wrap items-center justify-between gap-4 rounded-[12px] p-5 sm:p-6">
           <div>
-            <h2 className="text-xl font-medium text-[#181d26]">
+            <h2 className="text-xl font-medium text-[#173f32]">
               Inspect a Teacher&apos;s Weekly Timetable
             </h2>
             <p className="mt-0.5 text-sm text-[#41454d]">
@@ -319,7 +319,7 @@ export default function TimetablesHubPage() {
               id="teacher-picker"
               value={selectedTeacherId}
               onChange={(e) => setSelectedTeacherId(e.target.value)}
-              className="h-10 min-w-[240px] rounded-[8px] border border-[#dddddd] bg-white px-3 text-sm text-[#181d26]"
+              className="h-10 min-w-[240px] rounded-[8px] border border-[#c8d2bd] bg-white px-3 text-sm text-[#173f32]"
             >
               {overview?.teachers.length ? (
                 overview.teachers.map((t) => (
@@ -335,7 +335,7 @@ export default function TimetablesHubPage() {
             {selectedTeacherId && (
               <Link
                 href={`/teachers/${selectedTeacherId}`}
-                className="btn-press rounded-[8px] bg-[#181d26] px-4 py-2 text-sm font-medium text-white"
+                className="btn-press rounded-[8px] bg-[#173f32] px-4 py-2 text-sm font-medium text-white"
               >
                 Full Profile
               </Link>

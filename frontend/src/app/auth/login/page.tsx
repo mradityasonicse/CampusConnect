@@ -198,18 +198,18 @@ export default function LoginPage() {
           className="h-8 w-auto object-contain"
         />
       </div>
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-slate-700">
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#222e26]">
         CampusConnect Staff &amp; Governance Login
       </p>
-      <h1 className="mt-2 font-serif text-5xl text-slate-900">
+      <h1 className="mt-2 font-serif text-5xl text-[#173f32]">
         {view === "signin" && "Sign in to your portal"}
         {view === "mfa" && "Enter 6-digit MFA code"}
         {view === "forgot" && "Reset your password"}
         {view === "recovery" && "Set a new password"}
       </h1>
-      <p className="mt-2 text-xs text-slate-600">
+      <p className="mt-2 text-xs text-[#4a584b]">
         Students do <strong>not</strong> need to log in —{" "}
-        <Link href="/student" className="font-semibold text-slate-700 underline">
+        <Link href="/student" className="font-semibold text-[#222e26] underline">
           open the Student Portal directly &rarr;
         </Link>
       </p>
@@ -333,7 +333,7 @@ export default function LoginPage() {
                 Create student account &rarr;
               </Link>
             </div>
-            <p className="rounded-lg border border-[#dddddd] bg-[#f8fafc] px-3 py-2 text-[11px] leading-relaxed text-[#41454d]">
+            <p className="rounded-lg border border-[#c8d2bd] bg-[#f8fafc] px-3 py-2 text-[11px] leading-relaxed text-[#41454d]">
               Faculty &amp; Admin accounts have no public sign-up. Access is
               granted directly by Campus Admin via an official invite link.
             </p>
@@ -342,7 +342,7 @@ export default function LoginPage() {
 
         {view === "mfa" && (
           <form onSubmit={handleMfaVerify} className="space-y-4">
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-[#4a584b]">
               Open your authenticator app and enter the 6-digit verification
               code to complete two-factor sign-in.
             </p>
@@ -356,7 +356,7 @@ export default function LoginPage() {
               onChange={(e) =>
                 setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-center font-mono text-2xl tracking-[0.35em]"
+              className="w-full rounded-lg border border-[#b6c8ab] bg-white px-4 py-3 text-center font-mono text-2xl tracking-[0.35em]"
             />
             {error && (
               <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">

@@ -4,7 +4,7 @@ export function PetalBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 select-none overflow-hidden bg-white [contain:strict]"
+      className="pointer-events-none fixed inset-0 z-0 select-none overflow-hidden bg-[#faf8f1] [contain:strict]"
     >
       {/* Top-right pastel blue glass petal */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -5,9 +5,9 @@ import { useId } from "react";
 import "./CampusConnectLoader.css";
 
 interface CampusConnectLoaderProps {
-  /** "once" for startup splash fill-in, "loop" for page loading state. */
-  mode?: "once" | "loop";
-  /** Optional invert theme (#000 ink on #fff canvas). Defaults to #fff on #000. */
+  /** "once" for startup splash, "nav" for fast route transition, "loop" for fallback loading. */
+  mode?: "once" | "nav" | "loop";
+  /** Optional invert theme (#000 ink on #fff canvas). Defaults to forest green theme. */
   invert?: boolean;
   /** Fades out the splash overlay smoothly before unmount. */
   exiting?: boolean;
@@ -30,6 +30,15 @@ export function CampusConnectLoader({
         exiting ? " cc-loader-exit" : ""
       }`}
     >
+      <div className="cc-loader-logo-badge">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/campusconnect-mark.png"
+          alt=""
+          className="cc-loader-logo"
+          draggable={false}
+        />
+      </div>
       <svg
         className="cc-loader-svg"
         viewBox="0 0 1200 180"
@@ -60,7 +69,11 @@ export function CampusConnectLoader({
             width="1200"
             height="180"
             className={`cc-loader-fill ${
-              mode === "once" ? "cc-loader-fill-once" : "cc-loader-fill-loop"
+              mode === "once"
+                ? "cc-loader-fill-once"
+                : mode === "nav"
+                  ? "cc-loader-fill-nav"
+                  : "cc-loader-fill-loop"
             }`}
           />
         </g>

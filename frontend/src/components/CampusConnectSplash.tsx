@@ -1,40 +1,123 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 import { CampusConnectLoader } from "./CampusConnectLoader";
 
-const FILL_DURATION_MS = 2250;
-const FADE_DURATION_MS = 450;
+const STARTUP_FILL_MS = 1950;
+const NAV_FILL_MS = 950;
+const FADE_MS = 320;
 
 export function CampusConnectSplash() {
+  const pathname = usePathname();
   const [phase, setPhase] = useState<"visible" | "exiting" | "done">("visible");
+  const [mode, setMode] = useState<"once" | "nav">("once");
+  const [runId, setRunId] = useState(0);
+  const lastPathRef = useRef<string>(pathname);
+  const timersRef = useRef<number[]>([]);
 
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReduced) {
-      const t = window.setTimeout(() => setPhase("done"), 180);
-      return () => window.clearTimeout(t);
-    }
-
-    const exitTimer = window.setTimeout(() => {
-      setPhase("exiting");
-    }, FILL_DURATION_MS);
-
-    const doneTimer = window.setTimeout(() => {
-      setPhase("done");
-    }, FILL_DURATION_MS + FADE_DURATION_MS);
-
-    return () => {
-      window.clearTimeout(exitTimer);
-      window.clearTimeout(doneTimer);
-    };
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
   }, []);
+
+  const triggerLoader = useCallback(
+    (nextMode: "once" | "nav") => {
+      clearTimers();
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      setMode(nextMode);
+      setRunId((n) => n + 1);
+      setPhase("visible");
+
+      if (prefersReduced) {
+        const t = window.setTimeout(() => setPhase("done"), 180);
+        timersRef.current.push(t);
+        return;
+      }
+
+      const fillMs = nextMode === "once" ? STARTUP_FILL_MS : NAV_FILL_MS;
+      const exitTimer = window.setTimeout(() => {
+        setPhase("exiting");
+      }, fillMs);
+      const doneTimer = window.setTimeout(() => {
+        setPhase("done");
+      }, fillMs + FADE_MS);
+
+      timersRef.current.push(exitTimer, doneTimer);
+    },
+    [clearTimers]
+  );
+
+  // Initial startup splash
+  useEffect(() => {
+    triggerLoader("once");
+    return () => clearTimers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Re-trigger on every route change (including browser back/forward)
+  useEffect(() => {
+    if (pathname !== lastPathRef.current) {
+      lastPathRef.current = pathname;
+      triggerLoader("nav");
+    }
+  }, [pathname, triggerLoader]);
+
+  // Trigger immediately on touch/click of any internal navigation link
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
+      const target = e.target as Element | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== "_self") return;
+      if (anchor.hasAttribute("download")) return;
+
+      const rawHref = anchor.getAttribute("href") || "";
+      if (
+        !rawHref ||
+        rawHref.startsWith("#") ||
+        rawHref.startsWith("mailto:") ||
+        rawHref.startsWith("tel:")
+      ) {
+        return;
+      }
+
+      try {
+        const url = new URL(anchor.href, window.location.href);
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname === window.location.pathname) return;
+        lastPathRef.current = url.pathname;
+        triggerLoader("nav");
+      } catch {
+        // Ignore malformed URLs
+      }
+    };
+
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [triggerLoader]);
 
   if (phase === "done") return null;
 
-  return <CampusConnectLoader mode="once" exiting={phase === "exiting"} />;
+  return (
+    <CampusConnectLoader
+      key={runId}
+      mode={mode}
+      exiting={phase === "exiting"}
+    />
+  );
 }

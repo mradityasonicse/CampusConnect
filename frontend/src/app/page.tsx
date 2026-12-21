@@ -57,7 +57,7 @@ export default function HomePage() {
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-12">
       {/* Clean Editorial Hero */}
       <section className="mx-auto max-w-3xl text-center">
-        <div className="mx-auto inline-flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-2 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md">
+        <div className="mx-auto inline-flex items-center gap-3 rounded-2xl border border-[#c8d2bd]/90 bg-[#fffdf8]/92 px-4 py-2 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md">
           <Image
             src="/rungta-logo.jpg"
             alt="Rungta International Skills University"
@@ -67,13 +67,13 @@ export default function HomePage() {
             className="h-9 w-auto object-contain mix-blend-multiply sm:h-10"
           />
           <span className="h-6 w-px bg-slate-200" />
-          <span className="text-left font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-slate-700 sm:text-[11px]">
+          <span className="text-left font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#222e26] sm:text-[11px]">
             CampusConnect
-            <span className="block text-slate-500">Official Portal</span>
+            <span className="block text-[#5a6b51]">Official Portal</span>
           </span>
         </div>
 
-        <h1 className="mt-8 font-serif text-[42px] font-normal leading-[1.08] tracking-[-0.02em] text-slate-900 sm:text-7xl">
+        <h1 className="mt-8 font-serif text-[42px] font-normal leading-[1.08] tracking-[-0.02em] text-[#173f32] sm:text-7xl">
           <TrueFocus
             sentence="Your campus, connected and verified."
             manualMode={false}
@@ -83,7 +83,7 @@ export default function HomePage() {
             blurAmount={5}
             focusScale={1}
             unfocusedOpacity={1}
-            borderColor="#0f172a"
+            borderColor="#173f32"
             cornerSize={16}
             borderWidth={2.5}
             animationDuration={0.5}
@@ -91,13 +91,13 @@ export default function HomePage() {
           />
         </h1>
 
-        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#4a584b] sm:text-lg">
           Find any{" "}
-          <strong className="font-semibold text-slate-900">
+          <strong className="font-semibold text-[#173f32]">
             {taxonomy?.campus?.name || "Rungta International Skills University"}
           </strong>{" "}
           faculty member, their lecture timetable, and the{" "}
-          <strong className="font-semibold text-slate-900">
+          <strong className="font-semibold text-[#173f32]">
             exact building &amp; cabin where they sit in free time
           </strong>
           .
@@ -111,9 +111,9 @@ export default function HomePage() {
           </SwipeButton>
           <Link
             href={staffHref}
-            className="btn-press inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/92 px-7 py-3.5 text-sm font-medium text-slate-900 hover:border-slate-400 hover:bg-white"
+            className="btn-press inline-flex items-center gap-2 rounded-full border border-[#c8d2bd] bg-[#fffdf8]/92 px-7 py-3.5 text-sm font-medium text-[#173f32] hover:border-slate-400 hover:bg-white"
           >
-            <KeyRound className="h-4 w-4 text-slate-600" />
+            <KeyRound className="h-4 w-4 text-[#4a584b]" />
             {staffLabel}
           </Link>
         </div>
@@ -121,28 +121,28 @@ export default function HomePage() {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs">
           <Link
             href="/directory"
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/85 px-3.5 py-1.5 font-medium text-slate-700 hover:border-slate-300 hover:bg-white hover:text-slate-900"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#c8d2bd]/90 bg-[#fffdf8]/90 px-3.5 py-1.5 font-medium text-[#222e26] hover:border-[#b6c8ab] hover:bg-white hover:text-[#173f32]"
           >
-            <Building2 className="h-3.5 w-3.5 text-slate-500" />
+            <Building2 className="h-3.5 w-3.5 text-[#5a6b51]" />
             Faculty &amp; Sitting Buildings
           </Link>
           <Link
             href="/free-slots"
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/85 px-3.5 py-1.5 font-medium text-slate-700 hover:border-slate-300 hover:bg-white hover:text-slate-900"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#c8d2bd]/90 bg-[#fffdf8]/90 px-3.5 py-1.5 font-medium text-[#222e26] hover:border-[#b6c8ab] hover:bg-white hover:text-[#173f32]"
           >
-            <CalendarClock className="h-3.5 w-3.5 text-slate-500" />
+            <CalendarClock className="h-3.5 w-3.5 text-[#5a6b51]" />
             Live Free Slots
           </Link>
           <Link
             href="/timetables"
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/85 px-3.5 py-1.5 font-medium text-slate-700 hover:border-slate-300 hover:bg-white hover:text-slate-900"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#c8d2bd]/90 bg-[#fffdf8]/90 px-3.5 py-1.5 font-medium text-[#222e26] hover:border-[#b6c8ab] hover:bg-white hover:text-[#173f32]"
           >
             Weekly Timetables
           </Link>
         </div>
 
         {taxonomy && taxonomy.departments.length > 0 && (
-          <p className="mt-5 font-mono text-[11px] uppercase tracking-wider text-slate-500">
+          <p className="mt-5 font-mono text-[11px] uppercase tracking-wider text-[#5a6b51]">
             {taxonomy.departments.length} Programmes
           </p>
         )}
@@ -155,18 +155,18 @@ export default function HomePage() {
           className="editorial-card editorial-card-interactive flex flex-col justify-between p-6"
         >
           <div>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-900">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#c8d2bd] bg-[#edf1e6] text-[#173f32]">
               <GraduationCap className="h-5 w-5" />
             </span>
-            <h2 className="mt-4 font-serif text-3xl text-slate-900">
+            <h2 className="mt-4 font-serif text-3xl text-[#173f32]">
               Student Portal
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            <p className="mt-2 text-sm leading-relaxed text-[#4a584b]">
               Open to everyone without login. Check faculty, free slots,
               timetables, and free-time sitting buildings.
             </p>
           </div>
-          <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-slate-900">
+          <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#173f32]">
             Enter directly <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </Link>
@@ -176,18 +176,18 @@ export default function HomePage() {
           className="editorial-card editorial-card-interactive flex flex-col justify-between p-6"
         >
           <div>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-900">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#c8d2bd] bg-[#edf1e6] text-[#173f32]">
               <UserCheck className="h-5 w-5" />
             </span>
-            <h2 className="mt-4 font-serif text-3xl text-slate-900">
+            <h2 className="mt-4 font-serif text-3xl text-[#173f32]">
               Teacher Portal
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            <p className="mt-2 text-sm leading-relaxed text-[#4a584b]">
               Teachers edit their own profile, timetable, and specify which
               building &amp; cabin they sit in during free time.
             </p>
           </div>
-          <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-slate-900">
+          <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#173f32]">
             Teacher access <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </Link>
@@ -197,18 +197,18 @@ export default function HomePage() {
           className="editorial-card editorial-card-interactive flex flex-col justify-between p-6"
         >
           <div>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-900">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#c8d2bd] bg-[#edf1e6] text-[#173f32]">
               <ShieldCheck className="h-5 w-5" />
             </span>
-            <h2 className="mt-4 font-serif text-3xl text-slate-900">
+            <h2 className="mt-4 font-serif text-3xl text-[#173f32]">
               Admin Portal
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            <p className="mt-2 text-sm leading-relaxed text-[#4a584b]">
               Add or remove teachers, manage approvals &amp; closures, and undo
               or redo any decision within 6 hours.
             </p>
           </div>
-          <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-slate-900">
+          <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#173f32]">
             Admin console <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </Link>
@@ -218,18 +218,18 @@ export default function HomePage() {
           className="editorial-card editorial-card-interactive flex flex-col justify-between p-6"
         >
           <div>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-900">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#c8d2bd] bg-[#edf1e6] text-[#173f32]">
               <Crown className="h-5 w-5" />
             </span>
-            <h2 className="mt-4 font-serif text-3xl text-slate-900">
+            <h2 className="mt-4 font-serif text-3xl text-[#173f32]">
               Owner Console
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            <p className="mt-2 text-sm leading-relaxed text-[#4a584b]">
               Create or deactivate admins, manage roles, view audit logs,
               system health, settings, and user analytics.
             </p>
           </div>
-          <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-slate-900">
+          <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#173f32]">
             Owner controls <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </Link>

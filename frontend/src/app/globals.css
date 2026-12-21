@@ -8,73 +8,73 @@
 }
 
 :root {
-  /* Disciplined Monochrome Editorial Palette on pure white glass-petal canvas */
-  --nyc-paper: #ffffff;
-  --nyc-paper-soft: #f8fafc;
-  --nyc-card: rgba(255, 255, 255, 0.9);
-  --nyc-card-pure: #ffffff;
-  --nyc-ink: #0f172a;
-  --nyc-green: #0f172a;
-  --nyc-deep: #020617;
-  --nyc-mid: #334155;
-  --nyc-text: #1e293b;
-  --nyc-muted: #64748b;
-  --nyc-line: rgba(15, 23, 42, 0.1);
-  --nyc-border-strong: #94a3b8;
-  --nyc-lime: #e2e8f0;
-  --nyc-lime-bright: #cbd5e1;
-  --nyc-sage: #f1f5f9;
-  --nyc-rust: #991b1b;
-  --nyc-emerald: #0f172a;
-  --cc-indigo: #0f172a;
-  --cc-sky: #334155;
-  --cc-amber: #475569;
-  --cc-rungta-red: #991b1b;
+  /* Not Your College color palette: warm cream paper, deep forest green, ink & yellow accent */
+  --nyc-paper: #faf8f1;
+  --nyc-paper-soft: #f7f4eb;
+  --nyc-card: rgba(255, 253, 248, 0.92);
+  --nyc-card-pure: #fffdf8;
+  --nyc-ink: #222e26;
+  --nyc-green: #173f32;
+  --nyc-deep: #16382c;
+  --nyc-mid: #4a584b;
+  --nyc-text: #222e26;
+  --nyc-muted: #5a6b51;
+  --nyc-line: rgba(23, 63, 50, 0.19);
+  --nyc-border-strong: #173f32;
+  --nyc-lime: #ebd800;
+  --nyc-lime-bright: #ccaa18;
+  --nyc-sage: #edf1e6;
+  --nyc-rust: #72512d;
+  --nyc-emerald: #173f32;
+  --cc-indigo: #173f32;
+  --cc-sky: #4a584b;
+  --cc-amber: #ccaa18;
+  --cc-rungta-red: #72512d;
 
   /* Mapped app semantic tokens */
-  --at-primary: #0f172a;
-  --at-primary-active: #020617;
-  --at-ink: #0f172a;
-  --at-body: #334155;
-  --at-muted: #64748b;
-  --at-hairline: rgba(15, 23, 42, 0.1);
-  --at-border-strong: #334155;
-  --at-canvas: #ffffff;
-  --at-surface-soft: #f8fafc;
-  --at-surface-strong: #f1f5f9;
-  --at-surface-dark: #0f172a;
-  --at-surface-dark-elevated: #020617;
+  --at-primary: #173f32;
+  --at-primary-active: #16382c;
+  --at-ink: #222e26;
+  --at-body: #4a584b;
+  --at-muted: #5a6b51;
+  --at-hairline: rgba(23, 63, 50, 0.19);
+  --at-border-strong: #173f32;
+  --at-canvas: #faf8f1;
+  --at-surface-soft: #f7f4eb;
+  --at-surface-strong: #edf1e6;
+  --at-surface-dark: #173f32;
+  --at-surface-dark-elevated: #16382c;
 
-  --at-coral: #991b1b;
-  --at-forest: #0f172a;
-  --at-cream: #f8fafc;
-  --at-peach: #e2e8f0;
-  --at-mint: #f1f5f9;
-  --at-yellow: #f1f5f9;
-  --at-mustard: #64748b;
+  --at-coral: #72512d;
+  --at-forest: #173f32;
+  --at-cream: #faf8f1;
+  --at-peach: #e7d4ad;
+  --at-mint: #edf1e6;
+  --at-yellow: #ebd800;
+  --at-mustard: #ccaa18;
 
-  --at-link: #0f172a;
-  --at-link-active: #334155;
-  --at-info: #334155;
-  --at-info-border: #94a3b8;
-  --at-success: #0f172a;
-  --at-success-border: #cbd5e1;
+  --at-link: #173f32;
+  --at-link-active: #16382c;
+  --at-info: #173f32;
+  --at-info-border: #829b72;
+  --at-success: #173f32;
+  --at-success-border: #a7bf9d;
 
-  --bg-canvas: #ffffff;
-  --bg-paper: rgba(255, 255, 255, 0.92);
-  --bg-subtle: #f8fafc;
-  --bg-hover: #f1f5f9;
-  --ink-primary: #0f172a;
-  --ink-high: #0f172a;
-  --ink-secondary: #334155;
-  --ink-muted: #64748b;
-  --ink-placeholder: #94a3b8;
+  --bg-canvas: #faf8f1;
+  --bg-paper: rgba(255, 253, 248, 0.92);
+  --bg-subtle: #f7f4eb;
+  --bg-hover: #edf1e6;
+  --ink-primary: #222e26;
+  --ink-high: #222e26;
+  --ink-secondary: #4a584b;
+  --ink-muted: #5a6b51;
+  --ink-placeholder: #7a8772;
 
-  --accent-cobalt: #0f172a;
-  --accent-emerald: #334155;
-  --accent-terracotta: #991b1b;
-  --border-hairline: rgba(15, 23, 42, 0.1);
-  --border-input: #cbd5e1;
+  --accent-cobalt: #173f32;
+  --accent-emerald: #173f32;
+  --accent-terracotta: #72512d;
+  --border-hairline: rgba(23, 63, 50, 0.19);
+  --border-input: #c8d2bd;
 }
 
 @layer base {
@@ -100,9 +100,9 @@
   a:focus-visible,
   button:focus-visible,
   [role="button"]:focus-visible {
-    outline: 2px solid #0f172a;
+    outline: 2px solid #173f32;
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.1);
+    box-shadow: 0 0 0 4px rgba(23, 63, 50, 0.14);
   }
 
   h1,
@@ -134,15 +134,15 @@
   input:not([type="checkbox"]):not([type="radio"]):focus,
   select:focus,
   textarea:focus {
-    border-color: #0f172a;
-    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+    border-color: #173f32;
+    box-shadow: 0 0 0 3px rgba(23, 63, 50, 0.1);
     outline: none;
   }
 }
 
-/* Clean white ambient canvas (petal image handles visual warmth) */
+/* Warm cream editorial canvas */
 .cc-colorful-aurora {
-  background: #ffffff;
+  background: #faf8f1;
 }
 
 @keyframes auroraShift {
@@ -207,12 +207,12 @@
 
 /* Minimal frosted editorial card — calm neutral hairline, zero neon glow */
 .editorial-card {
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(255, 253, 248, 0.92);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(15, 23, 42, 0.09);
+  border: 1px solid rgba(23, 63, 50, 0.14);
   border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 2px rgba(23, 63, 50, 0.05);
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 180ms ease,
     box-shadow 180ms ease,
@@ -221,13 +221,13 @@
 
 .editorial-card-interactive:hover {
   transform: translateY(-2px);
-  background-color: #ffffff;
-  border-color: rgba(15, 23, 42, 0.22);
-  box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.14);
+  background-color: #fffdf8;
+  border-color: rgba(23, 63, 50, 0.32);
+  box-shadow: 0 10px 26px -14px rgba(23, 63, 50, 0.18);
 }
 
 /*
- * Global Uiverse.io skewed-curtain button style across every action button
+ * Global Uiverse.io skewed-curtain button style themed in Not Your College palette
  * From Uiverse.io by BHARGAVPATEL1244 - https://uiverse.io/BHARGAVPATEL1244/great-catfish-18
  * MIT License, Copyright (c) BHARGAVPATEL1244
  */
@@ -237,9 +237,9 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: #66ff66 !important;
+  background-color: #ebd800 !important;
   background-image: none !important;
-  color: ghostwhite !important;
+  color: #faf8f1 !important;
   border-color: transparent !important;
   font-weight: 700;
   letter-spacing: 0.03rem;
@@ -262,7 +262,7 @@
   left: -45%;
   width: 190%;
   height: calc(100% + 4px);
-  background: #000000;
+  background: #173f32;
   z-index: -1;
   transform: skew(30deg);
   transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
@@ -275,7 +275,7 @@
 .sv-btn-primary:focus-visible:not(:disabled),
 .sv-btn-lime:hover:not(:disabled),
 .sv-btn-lime:focus-visible:not(:disabled) {
-  color: #000000 !important;
+  color: #222e26 !important;
 }
 
 .btn-press:hover:not(:disabled)::before,

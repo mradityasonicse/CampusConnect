@@ -209,8 +209,8 @@ export function DirectoryExplorer({
                 }}
                 className={`h-[34px] rounded-[6px] border px-3.5 font-mono text-[11px] font-medium transition-colors ${
                   subject === s.name
-                    ? "border-[#181d26] bg-[#181d26] text-white"
-                    : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc]"
+                    ? "border-[#173f32] bg-[#173f32] text-white"
+                    : "border-[#c8d2bd] bg-[#fffdf8] text-[#222e26] hover:bg-[#f8fafc]"
                 }`}
               >
                 {s.name}
@@ -238,7 +238,7 @@ export function DirectoryExplorer({
                   : "Search name, department, designation, or subject..."
               }
               aria-label="Search faculty directory"
-              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#BDBDBB] bg-white pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[#9E9E9C]"
+              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#c8d2bd] bg-[#fffdf8] pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[#7a8772]"
             />
           </div>
 
@@ -250,7 +250,7 @@ export function DirectoryExplorer({
                 setPage(1);
               }}
               aria-label="Filter by department"
-              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#BDBDBB] bg-white px-3 text-sm text-[var(--ink-primary)]"
+              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#c8d2bd] bg-[#fffdf8] px-3 text-sm text-[var(--ink-primary)]"
             >
               <option value="">All Departments</option>
               {taxonomy?.departments.map((d) => (
@@ -269,7 +269,7 @@ export function DirectoryExplorer({
                 setPage(1);
               }}
               aria-label="Filter by designation"
-              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#BDBDBB] bg-white px-3 text-sm text-[var(--ink-primary)]"
+              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#c8d2bd] bg-[#fffdf8] px-3 text-sm text-[var(--ink-primary)]"
             >
               <option value="">All Designations</option>
               {taxonomy?.designations.map((g) => (
@@ -288,7 +288,7 @@ export function DirectoryExplorer({
                 setPage(1);
               }}
               aria-label="Filter by subject"
-              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#BDBDBB] bg-white px-3 text-sm text-[var(--ink-primary)]"
+              className="h-[44px] w-full rounded-xl border-[1.5px] border-[#c8d2bd] bg-[#fffdf8] px-3 text-sm text-[var(--ink-primary)]"
             >
               <option value="">All Subjects</option>
               {taxonomy?.subjects.map((s) => (
@@ -330,7 +330,7 @@ export function DirectoryExplorer({
                       setSubject("");
                       setPage(1);
                     }}
-                    className="rounded border border-[var(--border-hairline)] bg-white px-2 py-1 text-xs"
+                    className="rounded border border-[var(--border-hairline)] bg-[#fffdf8] px-2 py-1 text-xs"
                   >
                     {campuses.map((c) => (
                       <option key={c.id} value={c.slug}>
@@ -442,7 +442,7 @@ export function DirectoryExplorer({
                   type="button"
                   disabled={!directory.pagination.has_previous}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="btn-press inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-white px-3 py-1.5 text-xs font-medium disabled:opacity-40"
+                  className="btn-press inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[#fffdf8] px-3 py-1.5 text-xs font-medium disabled:opacity-40"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   Previous
@@ -451,7 +451,7 @@ export function DirectoryExplorer({
                   type="button"
                   disabled={!directory.pagination.has_next}
                   onClick={() => setPage((p) => p + 1)}
-                  className="btn-press inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-white px-3 py-1.5 text-xs font-medium disabled:opacity-40"
+                  className="btn-press inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[#fffdf8] px-3 py-1.5 text-xs font-medium disabled:opacity-40"
                 >
                   Next
                   <ChevronRight className="h-3.5 w-3.5" />
