@@ -259,9 +259,8 @@ export default function RegisterAndOnboardingPage() {
         <div className="mb-8 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="text-xs">
-            Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in{" "}
-            <code>frontend/.env.local</code> to enable account creation.
+            Account registration is temporarily unavailable. Please try again
+            later or contact your campus administrator.
           </p>
         </div>
       )}

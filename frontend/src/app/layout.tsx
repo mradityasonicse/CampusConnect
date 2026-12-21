@@ -82,7 +82,7 @@ export default function RootLayout({
                 </p>
               </div>
               <p className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-slate-700">
-                RLS &amp; MFA Ready &middot; Zero Private PII
+                Protected Access &middot; Privacy First
               </p>
             </div>
           </footer>

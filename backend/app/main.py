@@ -27,6 +27,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         await db_manager.shutdown()
 
 
+_is_production = settings.ENVIRONMENT.lower() == "production"
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.PROJECT_VERSION,
@@ -34,6 +36,9 @@ app = FastAPI(
         "Backend API for CampusConnect campus information and teacher discovery "
         "platform."
     ),
+    docs_url=None if _is_production else "/docs",
+    redoc_url=None if _is_production else "/redoc",
+    openapi_url=None if _is_production else "/openapi.json",
     openapi_tags=[
         {
             "name": "Health",
@@ -83,6 +88,8 @@ app.add_middleware(
     allow_credentials=settings.CORS_ALLOW_CREDENTIALS,
     allow_methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
-    expose_headers=["X-Request-ID", "X-Process-Time-Ms"],
+    expose_headers=["X-Request-ID"]
+    if _is_production
+    else ["X-Request-ID", "X-Process-Time-Ms"],
 )
 app.add_middleware(RequestContextMiddleware)

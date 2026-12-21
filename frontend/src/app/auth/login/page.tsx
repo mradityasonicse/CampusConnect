@@ -218,10 +218,8 @@ export default function LoginPage() {
         <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
-            Supabase Auth is not configured yet. Add{" "}
-            <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in{" "}
-            <code>frontend/.env.local</code>.
+            Sign-in is temporarily unavailable. Please contact your campus
+            administrator for assistance.
           </p>
         </div>
       )}
@@ -346,7 +344,7 @@ export default function LoginPage() {
           <form onSubmit={handleMfaVerify} className="space-y-4">
             <p className="text-xs text-slate-600">
               Open your authenticator app and enter the 6-digit verification
-              code to complete AAL2 sign-in.
+              code to complete two-factor sign-in.
             </p>
             <input
               type="text"

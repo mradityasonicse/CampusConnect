@@ -68,7 +68,7 @@ export function TeacherPortalShell({
             Teacher Portal requires authentication
           </h1>
           <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-            Sign in with your verified Supabase Auth account to manage your
+            Sign in with your verified university account to manage your
             faculty profile and track sensitive change requests.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">

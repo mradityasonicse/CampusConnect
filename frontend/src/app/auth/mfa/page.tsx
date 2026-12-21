@@ -108,7 +108,7 @@ export default function MfaSecurityPage() {
       }
       setEnrolling(null);
       setCode("");
-      setNotice("TOTP MFA verified! Your session is now AAL2 protected.");
+      setNotice("Two-factor authentication verified. Your session is now protected.");
       await loadFactors();
       await refreshMe();
     } finally {
@@ -159,7 +159,7 @@ export default function MfaSecurityPage() {
           <div>
             <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-700">
               <KeyRound className="h-3.5 w-3.5" />
-              Multi-Factor Authentication (TOTP / AAL2)
+              Two-Factor Authentication (Authenticator App)
             </p>
             <h1 className="mt-2 font-serif text-4xl text-slate-900">
               Security &amp; MFA Setup
@@ -194,11 +194,15 @@ export default function MfaSecurityPage() {
             )}
             <div>
               <p className="font-semibold">
-                Current Session Level: {aal.toUpperCase()}{" "}
-                {aal === "aal2" ? "(MFA Verified)" : "(Password Only)"}
+                Security Status:{" "}
+                {aal === "aal2"
+                  ? "Two-Factor Verified"
+                  : "Standard Sign-In (2FA Not Active)"}
               </p>
               <p className="text-[11px] opacity-85">
-                Enforced on backend when <code>REQUIRE_PRIVILEGED_MFA=true</code>.
+                {aal === "aal2"
+                  ? "Your current session is protected with an authenticator app."
+                  : "Enable an authenticator app below to add an extra layer of account protection."}
               </p>
             </div>
           </div>
@@ -206,11 +210,8 @@ export default function MfaSecurityPage() {
 
         {!configured && (
           <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
-            Live Supabase Auth is not configured yet in{" "}
-            <code>frontend/.env.local</code>. Add{" "}
-            <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to enroll a real
-            authenticator app.
+            Security settings are temporarily unavailable. Please contact your
+            campus administrator.
           </div>
         )}
 
@@ -369,20 +370,18 @@ export default function MfaSecurityPage() {
         {/* Quick Setup Checklist */}
         <div className="mt-8 rounded-xl border border-white/85 bg-white/75 p-5 text-xs text-slate-700">
           <h2 className="font-semibold text-slate-900">
-            Production MFA Activation Checklist
+            How to Protect Your Account
           </h2>
           <ol className="mt-2 list-decimal space-y-1.5 pl-4">
             <li>
-              Open <strong>Supabase Dashboard &rarr; Authentication &rarr; MFA</strong>{" "}
-              and enable <strong>TOTP (Authenticator App)</strong>.
+              Sign in and click <strong>Add Authenticator App</strong> above.
             </li>
             <li>
-              Set <code>REQUIRE_PRIVILEGED_MFA=true</code> in{" "}
-              <code>backend/.env</code> (enforced on Owner &amp; Admin routes).
+              Scan the QR code using Google Authenticator, Microsoft
+              Authenticator, or Authy.
             </li>
             <li>
-              Every Owner and Admin signs in, visits <code>/auth/mfa</code>, and
-              verifies their authenticator app to unlock <strong>AAL2</strong>.
+              Enter the 6-digit code whenever prompted during sign-in.
             </li>
           </ol>
         </div>

@@ -280,7 +280,7 @@ export default function OwnerGovernancePage() {
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald-900">
               <ShieldCheck className="h-3.5 w-3.5" />
-              MFA / AAL2 Ready
+              Two-Factor Protected
             </span>
           </div>
           <h1 className="mt-3 font-serif text-4xl text-slate-900 sm:text-5xl">
@@ -992,7 +992,7 @@ export default function OwnerGovernancePage() {
                 className="btn-press inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-medium text-white"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                Ping /api/v1/health
+                Check Service Status
               </button>
             </div>
           </div>
@@ -1111,9 +1111,9 @@ export default function OwnerGovernancePage() {
                 [
                   ["student_portal_open_access", "Open Student Portal (No Login Required)"],
                   ["faculty_invite_only", "Faculty Accounts Invite-Only"],
-                  ["require_mfa_owner", "Require TOTP MFA for Project Owners (AAL2)"],
-                  ["require_mfa_admin", "Require TOTP MFA for Campus Admins (AAL2)"],
-                  ["require_mfa_teacher", "Require TOTP MFA for Teachers"],
+                  ["require_mfa_owner", "Require Two-Factor Auth for Project Owners"],
+                  ["require_mfa_admin", "Require Two-Factor Auth for Campus Admins"],
+                  ["require_mfa_teacher", "Require Two-Factor Auth for Teachers"],
                   ["maintenance_mode", "Maintenance Mode Banner"],
                 ] as const
               ).map(([key, label]) => {
@@ -1156,13 +1156,9 @@ export default function OwnerGovernancePage() {
             </h2>
             <ol className="space-y-3 text-xs leading-relaxed text-slate-700">
               <li>
-                <strong>1. First Owner Bootstrap:</strong> Insert the first
-                Owner UUID directly in Supabase SQL into{" "}
-                <code className="rounded bg-white px-1">
-                  campus_private.project_owners
-                </code>{" "}
-                (status = <code>&apos;active&apos;</code>). Nobody can self-register
-                as Owner or Admin.
+                <strong>1. Owner Provisioning:</strong> Project Owner accounts
+                are provisioned privately by institution leadership. Nobody can
+                self-register as an Owner or Admin.
               </li>
               <li>
                 <strong>2. Owner Controls Admins:</strong> Use the{" "}
@@ -1180,25 +1176,15 @@ export default function OwnerGovernancePage() {
                 <code>/teacher/profile</code>.
               </li>
               <li>
-                <strong>5. Enable TOTP MFA (AAL2):</strong>
-                <ul className="mt-1 list-disc space-y-1 pl-4">
-                  <li>
-                    In Supabase Dashboard: <em>Auth &rarr; MFA &rarr; Enable TOTP</em>
-                  </li>
-                  <li>
-                    In backend <code>.env</code>: set{" "}
-                    <code>REQUIRE_PRIVILEGED_MFA=true</code>
-                  </li>
-                  <li>
-                    Every Owner/Admin scans QR code at{" "}
-                    <Link
-                      href="/auth/mfa"
-                      className="font-semibold text-slate-700 underline"
-                    >
-                      /auth/mfa
-                    </Link>
-                  </li>
-                </ul>
+                <strong>5. Two-Factor Authentication:</strong> Every Owner and
+                Admin should enroll an authenticator app at{" "}
+                <Link
+                  href="/auth/mfa"
+                  className="font-semibold text-slate-700 underline"
+                >
+                  /auth/mfa
+                </Link>{" "}
+                for enhanced session security.
               </li>
             </ol>
             <Link

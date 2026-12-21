@@ -44,9 +44,9 @@ export default function AboutPage() {
               can be undone or redone within 6 hours with mandatory audit notes.
             </li>
             <li>
-              <strong>4. Owner Control &amp; MFA:</strong> Project Owners
-              create/deactivate admins, assign RBAC permissions, monitor API
-              health &amp; total users, and enforce TOTP MFA (AAL2).
+              <strong>4. Owner Control &amp; Security:</strong> Project Owners
+              manage administrator accounts, permissions, system health, user
+              analytics, and two-factor authentication.
             </li>
           </ol>
         </section>

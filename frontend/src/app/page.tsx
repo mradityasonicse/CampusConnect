@@ -228,8 +228,8 @@ export default function HomePage() {
               Owner Console
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Create/deactivate admins, assign RBAC roles, view audit logs, API
-              health, settings, and total user graphs.
+              Create or deactivate admins, manage roles, view audit logs,
+              system health, settings, and user analytics.
             </p>
           </div>
           <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-slate-900">

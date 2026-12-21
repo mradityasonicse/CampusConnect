@@ -425,10 +425,10 @@ export function DirectoryExplorer({
           <div className="flex items-start gap-3">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
-              <p className="font-medium">Directory backend unavailable</p>
+              <p className="font-medium">Directory temporarily unavailable</p>
               <p className="mt-0.5 text-xs text-amber-800">
-                {error} Ensure FastAPI is running and Supabase PostgreSQL
-                settings are configured in <code>backend/.env</code>.
+                We couldn&apos;t load faculty records right now. Please try
+                again shortly.
               </p>
             </div>
           </div>
