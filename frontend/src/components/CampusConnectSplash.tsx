@@ -52,8 +52,23 @@ export function CampusConnectSplash() {
     [clearTimers]
   );
 
-  // Initial startup splash
+  // On hard browser reload from an inner route, return cleanly to homescreen (/)
+  // while preserving active invite or password-recovery links.
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const navEntry = performance.getEntriesByType("navigation")[0] as
+      | PerformanceNavigationTiming
+      | undefined;
+    const isReload = navEntry?.type === "reload";
+    const isInnerRoute = window.location.pathname !== "/";
+    const isInvite = window.location.search.includes("invite=");
+    const isRecovery = window.location.hash.includes("type=recovery");
+
+    if (isReload && isInnerRoute && !isInvite && !isRecovery) {
+      window.location.replace("/");
+      return;
+    }
+
     triggerLoader("once");
     return () => clearTimers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
