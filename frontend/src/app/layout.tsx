@@ -3,6 +3,7 @@ import { DM_Sans, Instrument_Serif, Space_Mono } from "next/font/google";
 import Image from "next/image";
 
 import { AuthProvider } from "@/components/AuthProvider";
+import { CampusConnectSplash } from "@/components/CampusConnectSplash";
 import { FluidCursorBackground } from "@/components/FluidCursorBackground";
 import { Navbar } from "@/components/Navbar";
 
@@ -54,6 +55,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        <CampusConnectSplash />
         <FluidCursorBackground />
         <AuthProvider>
           <Navbar />

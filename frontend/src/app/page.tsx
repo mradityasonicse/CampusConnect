@@ -146,7 +146,7 @@ export default function HomePage() {
           {taxonomy && taxonomy.departments.length > 0
             ? `${taxonomy.departments.length} Programmes · `
             : ""}
-          Students: Open Access &middot; Staff/Admin/Owner: MFA-Ready Secured
+          Students: Open Access &middot; Staff &amp; Leadership: Protected Access
           {isSignedIn ? " · Session Active" : ""}
         </p>
       </section>

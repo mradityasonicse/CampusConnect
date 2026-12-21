@@ -1,0 +1,75 @@
+.cc-loader-screen {
+  --cc-loader-fg: #fff;
+  --cc-loader-bg: #000;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--cc-loader-bg);
+  color: var(--cc-loader-fg);
+  opacity: 1;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cc-loader-screen.cc-loader-invert {
+  --cc-loader-fg: #000;
+  --cc-loader-bg: #fff;
+}
+
+.cc-loader-screen.cc-loader-exit {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cc-loader-svg {
+  display: block;
+  width: min(88vw, 960px);
+  height: auto;
+  overflow: visible;
+}
+
+.cc-loader-outline {
+  fill: none;
+  stroke: var(--cc-loader-fg);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.cc-loader-fill {
+  fill: var(--cc-loader-fg);
+  transform-box: view-box;
+  transform: translate3d(0, 132px, 0);
+  will-change: transform;
+}
+
+.cc-loader-fill-loop {
+  animation: cc-loader-rise 6s linear infinite;
+}
+
+.cc-loader-fill-once {
+  animation: cc-loader-rise 2.2s cubic-bezier(0.35, 0, 0.25, 1) forwards;
+}
+
+@keyframes cc-loader-rise {
+  from {
+    transform: translate3d(0, 132px, 0);
+  }
+  to {
+    transform: translate3d(0, 42px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-loader-fill,
+  .cc-loader-fill-loop,
+  .cc-loader-fill-once {
+    animation: none;
+    transform: translate3d(0, 42px, 0);
+  }
+}
