@@ -21,7 +21,7 @@ import { api } from "@/lib/api";
 import type { PublicTaxonomyCatalog } from "@/lib/types";
 
 export default function HomePage() {
-  const { accessToken, me } = useAuth();
+  const { me } = useAuth();
   const [taxonomy, setTaxonomy] = useState<PublicTaxonomyCatalog | null>(null);
 
   useEffect(() => {
@@ -33,7 +33,6 @@ export default function HomePage() {
       });
   }, []);
 
-  const isSignedIn = Boolean(accessToken);
   const isOwner = Boolean(me?.is_owner);
   const isAdmin = Boolean(me?.roles.some((r) => r.role_key === "campus_admin"));
   const isTeacher = Boolean(
@@ -101,7 +100,7 @@ export default function HomePage() {
           <strong className="font-semibold text-slate-900">
             exact building &amp; cabin where they sit in free time
           </strong>
-          . Students enter directly with zero login required.
+          .
         </p>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -142,13 +141,11 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <p className="mt-5 font-mono text-[11px] uppercase tracking-wider text-slate-500">
-          {taxonomy && taxonomy.departments.length > 0
-            ? `${taxonomy.departments.length} Programmes · `
-            : ""}
-          Students: Open Access &middot; Staff &amp; Leadership: Protected Access
-          {isSignedIn ? " · Session Active" : ""}
-        </p>
+        {taxonomy && taxonomy.departments.length > 0 && (
+          <p className="mt-5 font-mono text-[11px] uppercase tracking-wider text-slate-500">
+            {taxonomy.departments.length} Programmes
+          </p>
+        )}
       </section>
 
       {/* Calm Monochrome 4-portal overview */}

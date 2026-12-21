@@ -66,25 +66,23 @@ export default function RootLayout({
           >
             {children}
           </main>
-          <footer className="relative z-10 border-t border-slate-200/80 bg-white/90 py-9 text-slate-600 backdrop-blur-sm">
-            <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 px-4 text-sm sm:flex-row sm:items-center sm:px-6 lg:px-12">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <footer className="relative z-10 border-t border-slate-200/80 bg-white/90 py-6 text-slate-600 backdrop-blur-sm">
+            <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 text-sm sm:flex-row sm:items-center sm:px-6 lg:px-12">
+              <div className="flex items-center gap-3">
                 <Image
                   src="/rungta-logo.jpg"
                   alt="Rungta International Skills University"
-                  width={145}
-                  height={50}
-                  className="h-8 w-auto object-contain mix-blend-multiply"
+                  width={132}
+                  height={46}
+                  className="h-7 w-auto object-contain mix-blend-multiply"
                 />
-                <span className="hidden h-5 w-px bg-slate-200 sm:inline-block" />
-                <p className="max-w-xl leading-relaxed text-slate-600">
-                  CampusConnect &middot; Rungta International Skills University.
-                  Student portal is open with zero login required; faculty
-                  private contact details remain strictly protected.
+                <span className="h-4 w-px bg-slate-200" />
+                <p className="text-slate-600">
+                  CampusConnect &middot; Rungta International Skills University
                 </p>
               </div>
-              <p className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-slate-700">
-                Protected Access &middot; Privacy First
+              <p className="text-xs text-slate-500">
+                &copy; {new Date().getFullYear()} Rungta International Skills University
               </p>
             </div>
           </footer>

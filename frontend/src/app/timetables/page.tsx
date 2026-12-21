@@ -138,7 +138,7 @@ export default function TimetablesHubPage() {
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f5e9d4] px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#181d26]">
               <Calendar className="h-3.5 w-3.5 text-[#aa2d00]" />
-              Public Timetables Hub &middot; Read-Only
+              Timetables
             </p>
             <h1 className="mt-3 text-3xl font-normal tracking-tight text-[#181d26] sm:text-4xl">
               Campus Classes &amp; Weekly Timetables
@@ -146,7 +146,7 @@ export default function TimetablesHubPage() {
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#333840]">
               Review scheduled classes with building and room numbers for any
               operating day, or pick a faculty member to view their full weekly
-              timetable. Private contact details remain protected.
+              timetable.
             </p>
           </div>
           <Link
