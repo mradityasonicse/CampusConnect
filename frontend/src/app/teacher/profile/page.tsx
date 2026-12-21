@@ -364,7 +364,7 @@ export default function TeacherProfileEditorPage() {
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:col-span-2">
                 <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-700">
                   <MapPin className="h-3.5 w-3.5 text-slate-700" />
-                  Free-Time Sitting Building &amp; Cabin (Visible to Students)
+                  Default Cabin &amp; Free-Time Building (Always Shown on Profile)
                 </label>
                 <p className="mt-1 text-[11px] text-slate-600">
                   Select the specific building and room/cabin where students can

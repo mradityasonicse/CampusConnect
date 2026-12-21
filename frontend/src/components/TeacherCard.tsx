@@ -60,14 +60,19 @@ export function TeacherCard({
           </span>
         </div>
 
-        {freeTimeLocation && (
-          <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-            <span className="truncate font-medium">
-              Free time: <strong className="text-slate-900">{freeTimeLocation}</strong>
-            </span>
-          </div>
-        )}
+        <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+          <span className="truncate font-medium">
+            Default Cabin:{" "}
+            {freeTimeLocation ? (
+              <strong className="text-slate-900">{freeTimeLocation}</strong>
+            ) : (
+              <span className="font-normal text-slate-500">
+                Not specified yet
+              </span>
+            )}
+          </span>
+        </div>
 
         {teacher.biography && (
           <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[var(--ink-secondary)]">

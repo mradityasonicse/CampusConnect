@@ -169,7 +169,7 @@ export default function TeacherDetailPage() {
                   </div>
                   <div>
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-700">
-                      Where to Find in Free Time (Aside from Lectures)
+                      Default Cabin &amp; Free-Time Sitting Location
                     </p>
                     {sitting &&
                     (sitting.building_name ||
@@ -202,8 +202,8 @@ export default function TeacherDetailPage() {
                       </>
                     ) : (
                       <p className="mt-0.5 text-sm text-slate-600">
-                        Free-time sitting building has not been updated by this
-                        faculty member yet.
+                        Default cabin has not been specified by this faculty
+                        member yet.
                       </p>
                     )}
                   </div>

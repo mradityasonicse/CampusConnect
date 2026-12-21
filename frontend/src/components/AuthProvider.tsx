@@ -47,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (err instanceof ApiClientError) {
         setAuthError(err.message);
       } else {
-        setAuthError("Unable to load account context from the CampusConnect API.");
+        setAuthError("Unable to load account details right now.");
       }
       setMe(null);
     }

@@ -192,73 +192,31 @@ export function DirectoryExplorer({
   return (
     <div className="space-y-6">
       {/* Student Portal Quick Department & Subject Pills */}
-      {mode === "student" && taxonomy && taxonomy.departments.length > 0 && (
-        <div className="editorial-card space-y-4 rounded-xl p-4 sm:p-5">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-              Browse by Academic Department
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
+      {/* Quick Subject Filter (only when subjects exist) */}
+      {mode === "student" && taxonomy && taxonomy.subjects.length > 0 && (
+        <div className="editorial-card rounded-xl p-4 sm:p-5">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+            Quick Subject Filter
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {taxonomy.subjects.slice(0, 8).map((s) => (
               <button
+                key={s.id}
                 type="button"
                 onClick={() => {
-                  setDepartment("");
+                  setSubject((prev) => (prev === s.name ? "" : s.name));
                   setPage(1);
                 }}
-                className={`h-[34px] rounded-[6px] border px-3.5 text-xs font-medium transition-colors ${
-                  department === ""
+                className={`h-[34px] rounded-[6px] border px-3.5 font-mono text-[11px] font-medium transition-colors ${
+                  subject === s.name
                     ? "border-[#181d26] bg-[#181d26] text-white"
-                    : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc] hover:text-[#181d26]"
+                    : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc]"
                 }`}
               >
-                All Departments
+                {s.name}
               </button>
-              {taxonomy.departments.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => {
-                    setDepartment(d.name);
-                    setPage(1);
-                  }}
-                  className={`h-[34px] rounded-[6px] border px-3.5 text-xs font-medium transition-colors ${
-                    department === d.name
-                      ? "border-[#181d26] bg-[#181d26] text-white"
-                      : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc]"
-                  }`}
-                >
-                  {d.name}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
-
-          {taxonomy.subjects.length > 0 && (
-            <div className="border-t border-[var(--border-hairline)] pt-3">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-                Quick Subject Filter
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {taxonomy.subjects.slice(0, 8).map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => {
-                      setSubject((prev) => (prev === s.name ? "" : s.name));
-                      setPage(1);
-                    }}
-                    className={`h-[34px] rounded-[6px] border px-3.5 font-mono text-[11px] font-medium transition-colors ${
-                      subject === s.name
-                        ? "border-[#181d26] bg-[#181d26] text-white"
-                        : "border-[#dddddd] bg-white text-[#333840] hover:bg-[#f8fafc]"
-                    }`}
-                  >
-                    {s.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       )}
 
