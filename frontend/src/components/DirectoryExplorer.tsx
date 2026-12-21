@@ -484,10 +484,10 @@ export function DirectoryExplorer({
               </button>
             ) : (
               <Link
-                href="/auth/register"
-                className="btn-press mt-5 inline-block rounded-md bg-[var(--ink-primary)] px-4 py-2 text-xs font-medium text-white"
+                href="/auth/login"
+                className="btn-press mt-5 inline-block rounded-md bg-[#173f32] px-4 py-2 text-xs font-medium text-[#faf8f1]"
               >
-                Apply as Faculty
+                Staff Sign In
               </Link>
             )}
           </div>

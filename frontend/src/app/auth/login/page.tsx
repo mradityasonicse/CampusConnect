@@ -322,20 +322,20 @@ export default function LoginPage() {
                   setError(null);
                   setNotice(null);
                 }}
-                className="font-medium text-[var(--accent-cobalt)] hover:underline"
+                className="font-medium text-[#173f32] hover:underline"
               >
                 Forgot password?
               </button>
               <Link
-                href="/auth/register"
-                className="font-medium text-[var(--ink-primary)] hover:underline"
+                href="/student"
+                className="font-medium text-[#4a584b] hover:text-[#173f32] hover:underline"
               >
-                Create student account &rarr;
+                Student Portal &rarr;
               </Link>
             </div>
-            <p className="rounded-lg border border-[#c8d2bd] bg-[#f8fafc] px-3 py-2 text-[11px] leading-relaxed text-[#41454d]">
-              Faculty &amp; Admin accounts have no public sign-up. Access is
-              granted directly by Campus Admin via an official invite link.
+            <p className="rounded-lg border border-[#c8d2bd] bg-[#edf1e6] px-3 py-2 text-[11px] leading-relaxed text-[#4a584b]">
+              Faculty and administrator accounts are issued by campus
+              administration via private invitation.
             </p>
           </form>
         )}

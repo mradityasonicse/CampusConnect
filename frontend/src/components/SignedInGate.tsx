@@ -29,11 +29,11 @@ export function SignedInGate({
     return (
       <div className="mx-auto max-w-xl px-4 py-16 sm:px-6">
         <div className="editorial-card rounded-2xl p-8 text-center sm:p-10">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-900">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#c8d2bd] bg-[#edf1e6] text-[#173f32]">
             <Lock className="h-5 w-5" />
           </div>
-          <h1 className="mt-5 font-serif text-4xl text-slate-900">{title}</h1>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-600">
+          <h1 className="mt-5 font-serif text-4xl text-[#222e26]">{title}</h1>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#4a584b]">
             {description}
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -42,11 +42,11 @@ export function SignedInGate({
               Sign In
             </SwipeButton>
             <Link
-              href="/auth/register"
-              className="btn-press inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-2.5 text-sm font-medium text-slate-900 hover:bg-slate-50"
+              href="/student"
+              className="inline-flex items-center gap-2 rounded-full border border-[#c8d2bd] bg-[#fffdf8] px-6 py-2.5 text-sm font-medium text-[#173f32] hover:bg-[#edf1e6]"
             >
-              <GraduationCap className="h-4 w-4 text-slate-600" />
-              Create Student Account
+              <GraduationCap className="h-4 w-4 text-[#4a584b]" />
+              Open Student Portal
             </Link>
           </div>
         </div>

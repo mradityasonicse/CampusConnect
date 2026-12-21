@@ -96,10 +96,10 @@ export function TeacherPortalShell({
             Teacher Portal.
           </p>
           <Link
-            href="/auth/register"
-            className="btn-press mt-6 inline-block rounded-lg bg-[var(--ink-primary)] px-5 py-2.5 text-sm font-medium text-white"
+            href="/student"
+            className="btn-press mt-6 inline-block rounded-full bg-[#173f32] px-5 py-2.5 text-sm font-medium text-[#faf8f1]"
           >
-            Check Application Status
+            Back to Student Portal
           </Link>
         </div>
       </div>

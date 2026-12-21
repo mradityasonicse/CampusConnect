@@ -2,14 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   CheckCircle2,
   Clock,
   Eye,
   EyeOff,
-  GraduationCap,
   Lock,
   MailCheck,
   ShieldCheck,
@@ -27,7 +25,6 @@ import type {
 } from "@/lib/types";
 
 export default function RegisterAndOnboardingPage() {
-  const router = useRouter();
   const { configured, loading, accessToken, userEmail, me, authError, refreshMe } =
     useAuth();
 
@@ -124,6 +121,12 @@ export default function RegisterAndOnboardingPage() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!inviteValid) {
+      setAuthFormError(
+        "A valid campus invitation link is required to create a faculty account."
+      );
+      return;
+    }
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
 
@@ -141,9 +144,7 @@ export default function RegisterAndOnboardingPage() {
         setAuthFormError(error.message);
       } else if (!data.session) {
         setAuthNotice(
-          hasInviteParam
-            ? "Account created. Check your inbox and verify your email to finish your faculty invite onboarding."
-            : "Student account created! Check your inbox and confirm your email, then sign in."
+          "Account created. Check your inbox and verify your email to finish your faculty invite onboarding."
         );
       } else {
         if (cleanedName) {
@@ -154,9 +155,6 @@ export default function RegisterAndOnboardingPage() {
           }
         }
         await refreshMe();
-        if (!hasInviteParam) {
-          router.replace("/student");
-        }
       }
     } finally {
       setSubmittingAuth(false);
@@ -209,23 +207,14 @@ export default function RegisterAndOnboardingPage() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.18em] text-[#2f6b53]">
-            {hasInviteParam ? (
-              <>
-                <ShieldCheck className="h-4 w-4" />
-                Invite-Only Faculty Onboarding
-              </>
-            ) : (
-              <>
-                <GraduationCap className="h-4 w-4" />
-                Student Account Registration
-              </>
-            )}
+          <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.18em] text-[#173f32]">
+            <ShieldCheck className="h-4 w-4" />
+            Invite-Only Faculty Onboarding
           </p>
-          <h1 className="mt-2 font-serif text-4xl text-[#123527] sm:text-5xl">
+          <h1 className="mt-2 font-serif text-4xl text-[#222e26] sm:text-5xl">
             {hasInviteParam
               ? "Accept Faculty Invitation"
-              : "Create Student Account"}
+              : "Invite-Only Faculty Access"}
           </h1>
         </div>
         {!accessToken && (
@@ -269,29 +258,33 @@ export default function RegisterAndOnboardingPage() {
         <div className="editorial-card h-64 animate-pulse rounded-xl p-8" />
       ) : !accessToken ? (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-          {hasInviteParam && !inviteValid ? (
+          {!inviteValid ? (
             <div className="editorial-card rounded-2xl p-6 sm:p-8 md:col-span-7">
-              <Lock className="h-8 w-8 text-[#aa2d00]" />
-              <h2 className="mt-3 text-2xl font-medium text-[#181d26]">
-                Faculty sign-up requires a valid invite
+              <Lock className="h-8 w-8 text-[#72512d]" />
+              <h2 className="mt-3 text-2xl font-medium text-[#222e26]">
+                {hasInviteParam
+                  ? "This invitation link is invalid or expired"
+                  : "Public account registration is disabled"}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#41454d]">
-                Faculty and Admin accounts cannot be created publicly. Please
-                ask your Campus Administrator to send you a fresh invite link,
-                or create a student account instead.
+              <p className="mt-2 text-sm leading-relaxed text-[#4a584b]">
+                Students browse faculty directories, default cabins, free slots,
+                and timetables directly in the Student Portal with no account
+                needed. Faculty and administrator accounts are created only
+                through a private invitation link issued by your campus
+                administrator.
               </p>
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <Link
-                  href="/auth/register"
-                  className="btn-press rounded-[8px] bg-[#181d26] px-4 py-2 text-sm font-medium text-white"
+                  href="/student"
+                  className="btn-press rounded-full bg-[#173f32] px-5 py-2.5 text-sm font-medium text-[#faf8f1]"
                 >
-                  Create Student Account
+                  Open Student Portal
                 </Link>
                 <Link
                   href="/auth/login"
-                  className="btn-press rounded-[8px] border border-[#dddddd] bg-white px-4 py-2 text-sm font-medium text-[#181d26]"
+                  className="inline-flex items-center rounded-full border border-[#c8d2bd] bg-[#fffdf8] px-5 py-2.5 text-sm font-medium text-[#173f32] hover:bg-[#edf1e6]"
                 >
-                  Back to Sign In
+                  Staff Sign In
                 </Link>
               </div>
             </div>
@@ -300,10 +293,8 @@ export default function RegisterAndOnboardingPage() {
               onSubmit={handleSignUp}
               className="editorial-card space-y-4 rounded-2xl p-6 sm:p-8 md:col-span-7"
             >
-              <h2 className="text-2xl font-medium text-[#181d26]">
-                {hasInviteParam
-                  ? "Step 1: Activate your invited account"
-                  : "Sign up as a student"}
+              <h2 className="text-2xl font-medium text-[#222e26]">
+                Step 1: Activate your invited faculty account
               </h2>
 
               <div>
@@ -336,7 +327,7 @@ export default function RegisterAndOnboardingPage() {
                   readOnly={inviteValid}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="student@rungta.edu"
+                  placeholder="faculty@rungta.edu"
                   className="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[#f8fafc] px-3.5 py-2.5 text-sm read-only:opacity-80"
                 />
               </div>
@@ -407,33 +398,38 @@ export default function RegisterAndOnboardingPage() {
               >
                 <UserPlus className="h-4 w-4" />
                 {submittingAuth
-                  ? "Creating account..."
-                  : hasInviteParam
-                    ? "Activate Invited Account"
-                    : "Create Student Account"}
+                  ? "Activating account..."
+                  : "Activate Invited Account"}
               </button>
             </form>
           )}
 
           <div className="editorial-card space-y-4 rounded-2xl p-6 md:col-span-5">
-            <h2 className="text-xl font-medium text-[#181d26]">Access Policy</h2>
-            <ul className="space-y-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            <h2 className="text-xl font-medium text-[#222e26]">Access Policy</h2>
+            <ul className="space-y-3 text-sm leading-relaxed text-[#4a584b]">
               <li>
-                <strong className="text-[#181d26]">Students:</strong> Create a
-                free account here to sign in and browse the verified faculty
-                directory, free slots, and timetables.
+                <strong className="text-[#222e26]">Students:</strong> No account
+                required. Browse verified faculty, default cabins, free slots,
+                and timetables directly in{" "}
+                <Link
+                  href="/student"
+                  className="font-medium text-[#173f32] underline underline-offset-2"
+                >
+                  Student Portal
+                </Link>
+                .
               </li>
               <li>
-                <strong className="text-[#181d26]">Faculty / Teachers:</strong>{" "}
-                No open create-account option. Campus Admin grants faculty
-                access by sending an official invite link.
+                <strong className="text-[#222e26]">Faculty / Teachers:</strong>{" "}
+                Invite-only. Campus administration sends an official invite link
+                to onboard verified instructors.
               </li>
               <li>
-                <strong className="text-[#181d26]">Campus Admin:</strong> Sign
+                <strong className="text-[#222e26]">Campus Staff:</strong> Sign
                 in directly at{" "}
                 <Link
                   href="/auth/login"
-                  className="font-medium text-[#1b61c9] hover:underline"
+                  className="font-medium text-[#173f32] underline underline-offset-2"
                 >
                   /auth/login
                 </Link>
