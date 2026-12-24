@@ -116,13 +116,13 @@ export default function OwnerGovernancePage() {
       const [data, campusList, extra] = await Promise.all([
         api.getOwnerOverview(accessToken),
         api.listCampuses(),
-        api.getOwnerConsoleData(accessToken).catch(() => null),
+        api.getOwnerConsoleData(accessToken),
       ]);
       setOverview(data);
       setCampuses(campusList);
       setConsoleData(extra);
-      if (campusList.length > 0 && !campusId) {
-        setCampusId(campusList[0].id);
+      if (campusList.length > 0) {
+        setCampusId((prev) => prev || campusList[0].id);
       }
       setError(null);
     } catch (err) {
@@ -132,7 +132,7 @@ export default function OwnerGovernancePage() {
           : "Project Owner authority is required to view this console."
       );
     }
-  }, [accessToken, campusId]);
+  }, [accessToken]);
 
   useEffect(() => {
     load();

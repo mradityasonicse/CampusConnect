@@ -6,7 +6,13 @@ from fastapi import APIRouter, Depends, Request, status
 
 from app.core.db import DatabaseManager, get_db_manager
 from app.core.security import AuthenticatedActor, get_current_actor
+from app.repositories.owner_console_repo import OwnerConsoleRepository
 from app.repositories.owner_repo import OwnerGovernanceRepository
+from app.schemas.owner_console import (
+    OwnerConsoleDataOut,
+    OwnerInstitutionSettingsPatch,
+    OwnerSystemChangeDecisionRequest,
+)
 from app.schemas.portal import (
     OwnerOverviewOut,
     OwnerProposalCreate,
@@ -15,10 +21,15 @@ from app.schemas.portal import (
 
 router = APIRouter(prefix="/owner")
 _default_repo = OwnerGovernanceRepository()
+_default_console_repo = OwnerConsoleRepository()
 
 
 def get_owner_repo(request: Request) -> OwnerGovernanceRepository:
     return getattr(request.app.state, "owner_repo", _default_repo)
+
+
+def get_owner_console_repo(request: Request) -> OwnerConsoleRepository:
+    return getattr(request.app.state, "owner_console_repo", _default_console_repo)
 
 
 def _request_uuid(request: Request) -> UUID:
@@ -88,3 +99,59 @@ async def cast_owner_vote(
             payload=payload,
             request_id=_request_uuid(request),
         )
+
+
+@router.get(
+    "/console",
+    response_model=OwnerConsoleDataOut,
+    tags=["Owner Governance"],
+    summary="Get real-time Project Owner Control Console telemetry, roster, and audit logs",
+)
+async def get_owner_console(
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: OwnerConsoleRepository = Depends(get_owner_console_repo),
+) -> OwnerConsoleDataOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.get_console_data(conn, actor=actor, db=db)
+
+
+@router.post(
+    "/system-changes/{change_id}/decision",
+    response_model=OwnerConsoleDataOut,
+    tags=["Owner Governance"],
+    summary="Cast an owner approval/rejection vote on a system governance proposal",
+)
+async def decide_system_change(
+    change_id: UUID,
+    payload: OwnerSystemChangeDecisionRequest,
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: OwnerConsoleRepository = Depends(get_owner_console_repo),
+) -> OwnerConsoleDataOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.decide_system_change(
+            conn,
+            actor=actor,
+            change_id=change_id,
+            payload=payload,
+            request_id=_request_uuid(request),
+            db=db,
+        )
+
+
+@router.patch(
+    "/settings",
+    response_model=OwnerConsoleDataOut,
+    tags=["Owner Governance"],
+    summary="Update institution-wide settings for active Project Owners",
+)
+async def update_owner_settings(
+    payload: OwnerInstitutionSettingsPatch,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: OwnerConsoleRepository = Depends(get_owner_console_repo),
+) -> OwnerConsoleDataOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.update_settings(conn, actor=actor, patch=payload, db=db)

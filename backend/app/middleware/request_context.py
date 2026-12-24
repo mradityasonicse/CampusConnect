@@ -8,6 +8,7 @@ from fastapi import Request
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.config import settings
+from app.core.metrics import request_metrics
 from app.middleware.exception_handlers import unexpected_exception_handler
 
 REQUEST_ID_HEADER = b"x-request-id"
@@ -179,10 +180,12 @@ class RequestContextMiddleware:
         if not response_started:
             duration_ms = (perf_counter() - request_started) * 1000
         path = scope.get("path", "")
+        method = scope.get("method", "")
+        request_metrics.record(method, path, status_code, duration_ms)
         request_logger.info(
             "request_id=%s method=%s path=%s status_code=%d duration_ms=%.3f",
             request_id,
-            scope.get("method", ""),
+            method,
             path,
             status_code,
             duration_ms,

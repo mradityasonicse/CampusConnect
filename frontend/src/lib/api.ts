@@ -63,6 +63,7 @@ async function apiFetch<T>(
     method?: string;
     token?: string | null;
     body?: unknown;
+    cacheMode?: RequestCache;
   } = {}
 ): Promise<T> {
   const headers: Record<string, string> = {
@@ -75,11 +76,16 @@ async function apiFetch<T>(
     headers["Content-Type"] = "application/json";
   }
 
+  const method = options.method ?? "GET";
+  const cacheMode: RequestCache =
+    options.cacheMode ??
+    (!options.token && method === "GET" ? "default" : "no-store");
+
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    method: options.method ?? "GET",
+    method,
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-    cache: "no-store",
+    cache: cacheMode,
   });
 
   if (res.status === 204) {

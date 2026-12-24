@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -32,18 +33,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [me, setMe] = useState<MeResponse | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const reqSeqRef = useRef(0);
+  const lastLoadedTokenRef = useRef<string | null>(null);
 
-  const loadMe = useCallback(async (token: string | null) => {
+  const loadMe = useCallback(async (token: string | null, force = false) => {
     if (!token) {
+      reqSeqRef.current += 1;
+      lastLoadedTokenRef.current = null;
       setMe(null);
       setAuthError(null);
       return;
     }
+    if (!force && lastLoadedTokenRef.current === token) {
+      return;
+    }
+    const seq = ++reqSeqRef.current;
+    lastLoadedTokenRef.current = token;
     try {
       const profile = await api.getMe(token);
+      if (seq !== reqSeqRef.current) return;
       setMe(profile);
       setAuthError(null);
     } catch (err) {
+      if (seq !== reqSeqRef.current) return;
+      lastLoadedTokenRef.current = null;
       if (err instanceof ApiClientError) {
         setAuthError(err.message);
       } else {
@@ -62,25 +75,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     let active = true;
 
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (!active) return;
+        const token = session?.access_token ?? null;
+        setAccessToken(token);
+        setUserEmail(session?.user?.email ?? null);
+        // Only force reload on explicit sign-in / user update; deduplicate INITIAL_SESSION.
+        const force = event === "SIGNED_IN" || event === "USER_UPDATED";
+        await loadMe(token, force);
+        if (active) setLoading(false);
+      }
+    );
+
     supabase.auth.getSession().then(async ({ data }) => {
       if (!active) return;
       const token = data.session?.access_token ?? null;
       setAccessToken(token);
       setUserEmail(data.session?.user?.email ?? null);
-      await loadMe(token);
+      await loadMe(token, false);
       if (active) setLoading(false);
     });
-
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        if (!active) return;
-        const token = session?.access_token ?? null;
-        setAccessToken(token);
-        setUserEmail(session?.user?.email ?? null);
-        await loadMe(token);
-        if (active) setLoading(false);
-      }
-    );
 
     return () => {
       active = false;
@@ -89,10 +104,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadMe]);
 
   const refreshMe = useCallback(async () => {
-    await loadMe(accessToken);
+    await loadMe(accessToken, true);
   }, [accessToken, loadMe]);
 
   const signOut = useCallback(async () => {
+    reqSeqRef.current += 1;
+    lastLoadedTokenRef.current = null;
     const supabase = getSupabaseBrowserClient();
     if (supabase) {
       await supabase.auth.signOut();

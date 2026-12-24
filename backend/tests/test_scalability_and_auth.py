@@ -182,3 +182,29 @@ def test_private_me_endpoint_sets_no_store_header() -> None:
     res = TestClient(app).get("/api/v1/me")
     assert res.status_code == 401
     assert "no-store" in (res.headers.get("cache-control") or "")
+
+
+def test_owner_console_endpoints_require_auth() -> None:
+    client = TestClient(app)
+    for method, path in (
+        ("GET", "/api/v1/owner/console"),
+        ("POST", "/api/v1/owner/system-changes/11111111-1111-1111-1111-111111111111/decision"),
+        ("PATCH", "/api/v1/owner/settings"),
+    ):
+        res = client.request(method, path)
+        assert res.status_code == 401
+        assert "no-store" in (res.headers.get("cache-control") or "")
+
+
+def test_request_metrics_normalizes_uuids_and_computes_avg() -> None:
+    from app.core.metrics import RequestMetricsTracker
+
+    tracker = RequestMetricsTracker()
+    tracker.record("GET", "/api/v1/teachers/11111111-1111-1111-1111-111111111111", 200, 10.0)
+    tracker.record("GET", "/api/v1/teachers/22222222-2222-2222-2222-222222222222", 500, 30.0)
+    snap = tracker.snapshot()
+    assert snap["total_calls"] == 2
+    assert snap["total_errors"] == 1
+    assert snap["endpoints"][0]["endpoint"] == "/api/v1/teachers/{id}"
+    assert snap["endpoints"][0]["avg_ms"] == 20.0
+    assert snap["endpoints"][0]["error_pct"] == 50.0
