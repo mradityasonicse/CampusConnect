@@ -375,6 +375,8 @@ class PostgresDatabaseManager:
         """Acquire a read-only transaction using the directory reader principal."""
 
         if self._directory_pool is None:
+            await self.startup()
+        if self._directory_pool is None:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Database connection is not configured.",
@@ -404,6 +406,8 @@ class PostgresDatabaseManager:
     ) -> AsyncIterator[AsyncDBConnection]:
         """Acquire an explicit transaction with transaction-local verified subject."""
 
+        if self._runtime_pool is None:
+            await self.startup()
         if self._runtime_pool is None:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

@@ -59,7 +59,7 @@ async def list_campuses(
     db: DatabaseManager = Depends(get_db_manager),
     repo: DirectoryRepository = Depends(get_directory_repo),
 ) -> list[CampusPublicOut]:
-    response.headers["Cache-Control"] = "public, max-age=30, stale-while-revalidate=60"
+    response.headers["Cache-Control"] = "public, max-age=30, s-maxage=60, stale-while-revalidate=120"
 
     async def _load() -> list[CampusPublicOut]:
         async with db.directory_transaction() as conn:
@@ -84,7 +84,7 @@ async def get_public_taxonomy(
     db: DatabaseManager = Depends(get_db_manager),
     repo: DirectoryRepository = Depends(get_directory_repo),
 ) -> PublicTaxonomyCatalogOut:
-    response.headers["Cache-Control"] = "public, max-age=30, stale-while-revalidate=60"
+    response.headers["Cache-Control"] = "public, max-age=30, s-maxage=60, stale-while-revalidate=120"
 
     async def _load() -> PublicTaxonomyCatalogOut:
         async with db.directory_transaction() as conn:
@@ -121,7 +121,7 @@ async def list_teachers(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Search query must contain at least 2 characters.",
         )
-    response.headers["Cache-Control"] = "public, max-age=15, stale-while-revalidate=30"
+    response.headers["Cache-Control"] = "public, max-age=15, s-maxage=30, stale-while-revalidate=60"
 
     async def _load() -> PublicTeacherDirectoryPage:
         async with db.directory_transaction() as conn:
@@ -160,7 +160,7 @@ async def get_teacher(
     db: DatabaseManager = Depends(get_db_manager),
     repo: DirectoryRepository = Depends(get_directory_repo),
 ) -> PublicTeacherDirectoryItem:
-    response.headers["Cache-Control"] = "public, max-age=15, stale-while-revalidate=30"
+    response.headers["Cache-Control"] = "public, max-age=15, s-maxage=30, stale-while-revalidate=60"
 
     async def _load() -> PublicTeacherDirectoryItem:
         async with db.directory_transaction() as conn:
