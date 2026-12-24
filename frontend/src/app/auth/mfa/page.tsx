@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Copy,
   KeyRound,
+  Mail,
   ShieldAlert,
   ShieldCheck,
   Trash2,
@@ -26,9 +27,12 @@ interface TotpFactor {
 
 export default function MfaSecurityPage() {
   const router = useRouter();
-  const { configured, accessToken, me, refreshMe } = useAuth();
+  const { configured, accessToken, userEmail, me, refreshMe } = useAuth();
   const [factors, setFactors] = useState<TotpFactor[]>([]);
   const [aal, setAal] = useState<string>("aal1");
+  const [emailOtpCode, setEmailOtpCode] = useState("");
+  const [emailOtpSent, setEmailOtpSent] = useState(false);
+  const [otpCooldown, setOtpCooldown] = useState(0);
   const [enrolling, setEnrolling] = useState<{
     id: string;
     qrCode: string;
@@ -38,6 +42,66 @@ export default function MfaSecurityPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const t = window.setTimeout(() => setOtpCooldown((c) => c - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [otpCooldown]);
+
+  const sendEmailOtp = async () => {
+    const supabase = getSupabaseBrowserClient();
+    const targetEmail = (userEmail || "").trim();
+    if (!supabase || !targetEmail || otpCooldown > 0) return;
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    try {
+      const { error: otpErr } = await supabase.auth.signInWithOtp({
+        email: targetEmail,
+        options: { shouldCreateUser: false },
+      });
+      if (otpErr) {
+        setError(
+          otpErr.status === 429
+            ? "Too many OTP requests. Please wait 60 seconds and try again."
+            : otpErr.message
+        );
+        return;
+      }
+      setEmailOtpSent(true);
+      setOtpCooldown(60);
+      setNotice(`6-digit OTP sent to ${userEmail}. Check your inbox (and spam folder).`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyEmailOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !userEmail || emailOtpCode.trim().length !== 6) return;
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    try {
+      const { error: vErr } = await supabase.auth.verifyOtp({
+        email: userEmail,
+        token: emailOtpCode.trim(),
+        type: "email",
+      });
+      if (vErr) {
+        setError(vErr.message);
+        return;
+      }
+      setEmailOtpCode("");
+      setNotice("Email OTP verified! Redirecting to your portal...");
+      await refreshMe();
+      router.replace(portalPath);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const portalPath = me?.is_owner
     ? "/owner"
@@ -192,13 +256,13 @@ export default function MfaSecurityPage() {
         {/* Assurance Level Banner */}
         <div
           className={`mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-xs ${
-            aal === "aal2"
+            aal === "aal2" || me?.mfa_verified
               ? "border-emerald-300 bg-emerald-50/90 text-emerald-950"
               : "border-amber-300 bg-amber-50/90 text-amber-950"
           }`}
         >
           <div className="flex items-center gap-2.5">
-            {aal === "aal2" ? (
+            {aal === "aal2" || me?.mfa_verified ? (
               <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-700" />
             ) : (
               <ShieldAlert className="h-5 w-5 shrink-0 text-amber-700" />
@@ -206,18 +270,66 @@ export default function MfaSecurityPage() {
             <div>
               <p className="font-semibold">
                 Security Status:{" "}
-                {aal === "aal2"
+                {aal === "aal2" || me?.mfa_verified
                   ? "Two-Factor Verified"
-                  : "Standard Sign-In (2FA Not Active)"}
+                  : "Email OTP Verification Required"}
               </p>
               <p className="text-[11px] opacity-85">
-                {aal === "aal2"
-                  ? "Your current session is protected with an authenticator app."
-                  : "Two-Factor Authentication is mandatory for all Owner, Admin, and Teacher accounts. Enable your authenticator app below to continue."}
+                {aal === "aal2" || me?.mfa_verified
+                  ? "Your current session is verified with two-factor authentication."
+                  : "Two-Factor Authentication via Email OTP is mandatory for all Owner, Admin, and Teacher accounts."}
               </p>
             </div>
           </div>
         </div>
+
+        {/* Primary 2FA: Email OTP */}
+        {accessToken && userEmail && (
+          <div className="mt-5 rounded-xl border border-[#b6c8ab] bg-[#f4f7f1] p-5">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#173f32]">
+              <Mail className="h-4 w-4" />
+              Email OTP Verification (Recommended Default)
+            </div>
+            <p className="mt-1 text-xs text-[#4a584b]">
+              We&apos;ll send a 6-digit one-time code to{" "}
+              <strong className="text-[#173f32]">{userEmail}</strong>.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={busy || otpCooldown > 0}
+                onClick={sendEmailOtp}
+                className="btn-press rounded-lg bg-[#173f32] px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
+              >
+                {otpCooldown > 0
+                  ? `Resend OTP in ${otpCooldown}s`
+                  : emailOtpSent
+                    ? "Resend 6-Digit Email OTP"
+                    : "Send 6-Digit Email OTP"}
+              </button>
+            </div>
+            <form onSubmit={verifyEmailOtp} className="mt-4 flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="123456"
+                value={emailOtpCode}
+                onChange={(e) =>
+                  setEmailOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                }
+                className="w-44 rounded-lg border border-[#b6c8ab] bg-white px-3 py-2 text-center font-mono text-lg tracking-[0.28em]"
+              />
+              <button
+                type="submit"
+                disabled={busy || emailOtpCode.length !== 6}
+                className="btn-press sv-btn-primary px-5 py-2 text-xs font-medium disabled:opacity-50"
+              >
+                {busy ? "Verifying..." : "Verify Email OTP"}
+              </button>
+            </form>
+          </div>
+        )}
 
         {!configured && (
           <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">

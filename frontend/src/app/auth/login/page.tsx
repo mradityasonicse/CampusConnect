@@ -26,9 +26,12 @@ export default function LoginPage() {
     refreshMe,
   } = useAuth();
 
-  const [view, setView] = useState<"signin" | "forgot" | "recovery" | "mfa">("signin");
+  const [view, setView] = useState<
+    "signin" | "forgot" | "recovery" | "mfa" | "email_otp"
+  >("signin");
   const [mfaFactorId, setMfaFactorId] = useState<string>("");
   const [mfaCode, setMfaCode] = useState<string>("");
+  const [otpCooldown, setOtpCooldown] = useState<number>(0);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -36,6 +39,12 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const t = window.setTimeout(() => setOtpCooldown((c) => c - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [otpCooldown]);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -84,25 +93,42 @@ export default function LoginPage() {
       if (signInErr) {
         setError(signInErr.message);
       } else {
-        // Enforce TOTP MFA (AAL2) for every authenticated account
+        // Enforce 2FA for every authenticated account (TOTP if enrolled, else Email OTP)
         const { data: aalData } =
           await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (aalData?.currentLevel !== "aal2") {
-          if (aalData?.nextLevel === "aal2") {
-            const { data: factorData } = await supabase.auth.mfa.listFactors();
-            const verifiedTotp = factorData?.totp?.find(
-              (f) => f.status === "verified"
-            );
-            if (verifiedTotp) {
-              setMfaFactorId(verifiedTotp.id);
-              setView("mfa");
-              return;
-            }
-          }
-          router.replace("/auth/mfa?required=1");
+        if (aalData?.currentLevel === "aal2") {
+          await refreshMe();
           return;
         }
-        await refreshMe();
+        if (aalData?.nextLevel === "aal2") {
+          const { data: factorData } = await supabase.auth.mfa.listFactors();
+          const verifiedTotp = factorData?.totp?.find(
+            (f) => f.status === "verified"
+          );
+          if (verifiedTotp) {
+            setMfaFactorId(verifiedTotp.id);
+            setView("mfa");
+            return;
+          }
+        }
+        const trimmedEmail = email.trim();
+        const { error: otpErr } = await supabase.auth.signInWithOtp({
+          email: trimmedEmail,
+          options: { shouldCreateUser: false },
+        });
+        setMfaCode("");
+        setView("email_otp");
+        if (otpErr) {
+          setError(
+            otpErr.status === 429
+              ? "Too many OTP requests right now. Please wait 60 seconds and click Resend OTP."
+              : otpErr.message
+          );
+        } else {
+          setOtpCooldown(60);
+          setNotice(`6-digit OTP sent to ${trimmedEmail}. Check your inbox (and spam folder).`);
+        }
+        return;
       }
     } finally {
       setBusy(false);
@@ -192,6 +218,58 @@ export default function LoginPage() {
     }
   };
 
+  const handleResendEmailOtp = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || otpCooldown > 0) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const trimmedEmail = email.trim();
+      const { error: otpErr } = await supabase.auth.signInWithOtp({
+        email: trimmedEmail,
+        options: { shouldCreateUser: false },
+      });
+      if (otpErr) {
+        setError(
+          otpErr.status === 429
+            ? "Rate limit reached. Wait 60 seconds before requesting another OTP."
+            : otpErr.message
+        );
+      } else {
+        setOtpCooldown(60);
+        setNotice(`New 6-digit OTP sent to ${trimmedEmail}.`);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleEmailOtpVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || mfaCode.trim().length !== 6) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const { error: vErr } = await supabase.auth.verifyOtp({
+        email: email.trim(),
+        token: mfaCode.trim(),
+        type: "email",
+      });
+      if (vErr) {
+        setError(vErr.message);
+        return;
+      }
+      await refreshMe();
+      setMfaCode("");
+      setView("signin");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-xl px-4 py-12 sm:px-6">
       <div className="mb-4 inline-flex items-center gap-2.5 rounded-2xl bg-white/88 px-3.5 py-2 shadow-sm">
@@ -208,6 +286,7 @@ export default function LoginPage() {
       </p>
       <h1 className="mt-2 font-serif text-5xl text-[#173f32]">
         {view === "signin" && "Sign in to your portal"}
+        {view === "email_otp" && "Verify Email OTP"}
         {view === "mfa" && "Enter 6-digit MFA code"}
         {view === "forgot" && "Reset your password"}
         {view === "recovery" && "Set a new password"}
@@ -342,6 +421,72 @@ export default function LoginPage() {
               Faculty and administrator accounts are issued by campus
               administration via private invitation.
             </p>
+          </form>
+        )}
+
+        {view === "email_otp" && (
+          <form onSubmit={handleEmailOtpVerify} className="space-y-4">
+            <p className="text-xs text-[#4a584b]">
+              Enter the 6-digit verification code sent to{" "}
+              <strong className="text-[#173f32]">{email.trim()}</strong> to
+              complete two-factor sign-in.
+            </p>
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              required
+              autoFocus
+              placeholder="123456"
+              value={mfaCode}
+              onChange={(e) =>
+                setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+              }
+              className="w-full rounded-lg border border-[#b6c8ab] bg-white px-4 py-3 text-center font-mono text-2xl tracking-[0.35em]"
+            />
+            {notice && (
+              <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+                {notice}
+              </p>
+            )}
+            {error && (
+              <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={busy || mfaCode.length !== 6}
+              className="btn-press sv-btn-primary w-full py-2.5 text-sm font-medium disabled:opacity-50"
+            >
+              {busy ? "Verifying OTP..." : "Verify Email OTP & Continue"}
+            </button>
+            <div className="flex items-center justify-between text-xs">
+              <button
+                type="button"
+                disabled={busy || otpCooldown > 0}
+                onClick={handleResendEmailOtp}
+                className="font-medium text-[#173f32] hover:underline disabled:opacity-50"
+              >
+                {otpCooldown > 0
+                  ? `Resend OTP in ${otpCooldown}s`
+                  : "Resend Email OTP"}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const supabase = getSupabaseBrowserClient();
+                  if (supabase) await supabase.auth.signOut();
+                  setView("signin");
+                  setMfaCode("");
+                  setError(null);
+                  setNotice(null);
+                }}
+                className="text-[var(--ink-secondary)] hover:underline"
+              >
+                Cancel / Sign Out
+              </button>
+            </div>
           </form>
         )}
 

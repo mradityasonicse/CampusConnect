@@ -208,3 +208,42 @@ def test_request_metrics_normalizes_uuids_and_computes_avg() -> None:
     assert snap["endpoints"][0]["endpoint"] == "/api/v1/teachers/{id}"
     assert snap["endpoints"][0]["avg_ms"] == 20.0
     assert snap["endpoints"][0]["error_pct"] == 50.0
+
+
+@pytest.mark.parametrize(
+    ("amr", "expected"),
+    [
+        ([{"method": "password"}], False),
+        ([{"method": "otp"}], True),
+        ([{"method": "totp"}], True),
+    ],
+)
+def test_token_verifier_accepts_email_otp_and_rejects_password_only(
+    amr: list[dict[str, str]], expected: bool
+) -> None:
+    from uuid import uuid4
+
+    verifier = SupabaseTokenVerifier()
+    fake_settings = SimpleNamespace(
+        SUPABASE_JWKS_URL="https://example.supabase.co/auth/v1/.well-known/jwks.json",
+        SUPABASE_JWT_ISSUER="https://example.supabase.co/auth/v1",
+        SUPABASE_URL=None,
+        SUPABASE_ANON_KEY=None,
+    )
+    payload = {
+        "sub": str(uuid4()),
+        "email": "owner@example.com",
+        "email_verified": True,
+        "aal": "aal1",
+        "amr": amr,
+    }
+
+    async def run() -> None:
+        with (
+            patch("app.core.security.settings", fake_settings),
+            patch.object(verifier, "_decode_jwt_sync", return_value=payload),
+        ):
+            actor = await verifier.verify("dummy.jwt")
+            assert actor.mfa_verified is expected
+
+    asyncio.run(run())

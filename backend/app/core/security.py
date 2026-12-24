@@ -172,7 +172,7 @@ class SupabaseTokenVerifier:
                     if isinstance(entry, str)
                     else None
                 )
-                if isinstance(method, str) and method.lower() in {"totp", "webauthn", "mfa"}:
+                if isinstance(method, str) and method.lower() in {"totp", "webauthn", "mfa", "otp"}:
                     amr_mfa = True
                     break
         mfa_verified = aal == "aal2" or amr_mfa

@@ -30,9 +30,8 @@ export function MfaRequiredGate({ roleLabel }: { roleLabel: string }) {
           Two-Factor Authentication Required
         </h1>
         <p className="mx-auto mt-2 max-w-lg text-sm text-[var(--ink-secondary)]">
-          Every {roleLabel} account on CampusConnect must complete TOTP
-          Two-Factor Authentication (Authenticator app) before accessing this
-          portal.
+          Every {roleLabel} account on CampusConnect must verify a 6-digit Email
+          OTP before accessing this portal.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
@@ -40,7 +39,7 @@ export function MfaRequiredGate({ roleLabel }: { roleLabel: string }) {
             className="btn-press inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-2.5 text-sm font-medium text-white"
           >
             <KeyRound className="h-4 w-4" />
-            Set Up / Verify 2FA
+            Verify Email OTP
           </Link>
         </div>
       </div>
