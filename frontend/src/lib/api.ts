@@ -7,14 +7,18 @@ import type {
   AdminTeacherProfileSummary,
   AdminTimetableOverview,
   BuildingAdmin,
+  BulkInvitationImportResponse,
   CampusPublic,
   ClosureRequest,
   DayOfWeek,
   MeResponse,
   NotificationEvent,
+  OwnerCampusTenant,
   OwnerConsoleData,
   OwnerInstitutionSettings,
   OwnerOverview,
+  PlanTier,
+  SubscriptionStatus,
   PhotoStageResponse,
   PrivateContact,
   PublicCampusTimetableOverview,
@@ -25,6 +29,8 @@ import type {
   RegistrationApplication,
   RoomOption,
   TaxonomyItemAdmin,
+  TeacherAvailability,
+  TeacherAvailabilityStatus,
   TeacherInvitation,
   TeacherInvitationCreateResponse,
   TeacherInvitationVerify,
@@ -147,6 +153,28 @@ export const api = {
     apiFetch<PublicTeacherDirectoryItem>(
           `/teachers/${encodeURIComponent(teacherId)}`
         ),
+
+  getTeacherAvailability: (teacherId: string) =>
+    apiFetch<TeacherAvailability>(
+      `/teachers/${encodeURIComponent(teacherId)}/availability`
+    ),
+
+  getMyAvailability: (token: string) =>
+    apiFetch<TeacherAvailability>("/teacher/profile/availability", { token }),
+
+  updateMyAvailability: (
+    token: string,
+    body: {
+      status: TeacherAvailabilityStatus;
+      note?: string | null;
+      expires_in_hours?: number;
+    }
+  ) =>
+    apiFetch<TeacherAvailability>("/teacher/profile/availability", {
+      method: "PATCH",
+      token,
+      body,
+    }),
 
   getTeacherTimetable: (teacherId: string, weekDate?: string) => {
     const qs = weekDate ? `?week_date=${encodeURIComponent(weekDate)}` : "";
@@ -561,6 +589,20 @@ export const api = {
           { method: "POST", token, body }
         ),
 
+  bulkImportTeacherInvitations: (
+    token: string,
+    campusId: string,
+    body: {
+      csv_text: string;
+      expires_in_days?: number;
+      dry_run: boolean;
+    }
+  ) =>
+    apiFetch<BulkInvitationImportResponse>(
+      `/admin/campuses/${encodeURIComponent(campusId)}/invitations/bulk`,
+      { method: "POST", token, body }
+    ),
+
   revokeTeacherInvitation: (
     token: string,
     campusId: string,
@@ -756,6 +798,49 @@ export const api = {
   // Project Owner Governance
   getOwnerOverview: (token: string) =>
     apiFetch<OwnerOverview>("/owner/overview", { token }),
+
+  listOwnerCampuses: (token: string) =>
+    apiFetch<OwnerCampusTenant[]>("/owner/campuses", { token }),
+
+  createOwnerCampus: (
+    token: string,
+    body: {
+      name: string;
+      slug: string;
+      timezone?: string;
+      plan_tier: PlanTier;
+      subscription_status: SubscriptionStatus;
+      max_teachers: number;
+      max_admins: number;
+      trial_days?: number | null;
+      brand_color: string;
+      billing_contact_email?: string | null;
+    }
+  ) =>
+    apiFetch<OwnerCampusTenant>("/owner/campuses", {
+      method: "POST",
+      token,
+      body,
+    }),
+
+  updateOwnerCampus: (
+    token: string,
+    campusId: string,
+    patch: Partial<{
+      name: string;
+      is_active: boolean;
+      plan_tier: PlanTier;
+      subscription_status: SubscriptionStatus;
+      max_teachers: number;
+      max_admins: number;
+      brand_color: string;
+      billing_contact_email: string | null;
+    }>
+  ) =>
+    apiFetch<OwnerCampusTenant>(
+      `/owner/campuses/${encodeURIComponent(campusId)}`,
+      { method: "PATCH", token, body: patch }
+    ),
 
   createOwnerProposal: (
     token: string,

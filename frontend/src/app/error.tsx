@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { Home, RefreshCw, Wrench } from "lucide-react";
 
 import { LoadingCredit } from "@/components/CampusConnectLoader";
+import { reportClientError } from "@/lib/errorReporting";
 
 export default function AppError({
   error,
@@ -12,6 +14,10 @@ export default function AppError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    reportClientError(error);
+  }, [error]);
+
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-2xl items-center justify-center px-4 py-16 sm:px-6">
       <div className="editorial-card w-full rounded-2xl p-8 text-center sm:p-12">

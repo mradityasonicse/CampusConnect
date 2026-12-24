@@ -8,6 +8,11 @@ from app.api.v1.endpoints.auth import get_portal_repo
 from app.api.v1.endpoints.directory import get_timetable_repo
 from app.core.db import DatabaseManager, get_db_manager
 from app.core.security import AuthenticatedActor, get_current_actor
+from app.repositories.availability_repo import (
+    AvailabilityRepository,
+    TeacherAvailabilityOut,
+    TeacherAvailabilityUpdate,
+)
 from app.repositories.portal_repo import PortalRepository
 from app.repositories.timetable_repo import TimetableRepository
 from app.schemas.portal import (
@@ -28,6 +33,11 @@ from app.schemas.timetable import (
 )
 
 router = APIRouter(prefix="/teacher")
+_default_availability_repo = AvailabilityRepository()
+
+
+def get_availability_repo(request: Request) -> AvailabilityRepository:
+    return getattr(request.app.state, "availability_repo", _default_availability_repo)
 
 
 def _request_uuid(request: Request) -> UUID:
@@ -69,6 +79,37 @@ async def publish_direct_changes(
 ) -> TeacherPortalStateOut:
     async with db.runtime_transaction(actor.user_id) as conn:
         return await repo.publish_direct_changes(conn, actor, payload)
+
+
+@router.get(
+    "/profile/availability",
+    response_model=TeacherAvailabilityOut,
+    tags=["Teacher Portal"],
+    summary="Get teacher's live availability status",
+)
+async def get_my_availability(
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: AvailabilityRepository = Depends(get_availability_repo),
+) -> TeacherAvailabilityOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.get_my_availability(conn, actor=actor)
+
+
+@router.patch(
+    "/profile/availability",
+    response_model=TeacherAvailabilityOut,
+    tags=["Teacher Portal"],
+    summary="Update teacher's live availability status (auto-expires cleanly)",
+)
+async def update_my_availability(
+    payload: TeacherAvailabilityUpdate,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: AvailabilityRepository = Depends(get_availability_repo),
+) -> TeacherAvailabilityOut:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.set_my_availability(conn, actor=actor, payload=payload)
 
 
 @router.patch(

@@ -104,6 +104,7 @@ export interface MeResponse {
   account_status: "active" | "suspended" | "closed";
   email_verified: boolean;
   mfa_verified?: boolean;
+  email_otp_verified?: boolean;
   aal?: string | null;
   is_owner?: boolean;
   roles: RoleAssignment[];
@@ -197,8 +198,10 @@ export interface TeacherPortalState {
 
 export interface PhotoStageResponse {
   object_key: string;
+  bucket: string;
   content_type: string;
   max_size_bytes: number;
+  public_url?: string | null;
 }
 
 export interface ClosureRequest {
@@ -493,6 +496,68 @@ export interface TeacherInvitationVerify {
   invited_full_name: string | null;
   status: "pending" | "accepted" | "revoked" | "expired";
   expires_at: string;
+}
+
+export interface BulkInvitationRowResult {
+  row_number: number;
+  invited_email: string;
+  invited_full_name: string | null;
+  notes: string | null;
+  status: "valid" | "created" | "duplicate" | "invalid";
+  error: string | null;
+  invitation_id: string | null;
+  invite_token: string | null;
+}
+
+export interface BulkInvitationImportResponse {
+  dry_run: boolean;
+  total_rows: number;
+  valid_count: number;
+  created_count: number;
+  duplicate_count: number;
+  invalid_count: number;
+  rows: BulkInvitationRowResult[];
+}
+
+export type PlanTier = "free" | "starter" | "growth" | "enterprise";
+export type SubscriptionStatus =
+  | "trialing"
+  | "active"
+  | "past_due"
+  | "grace_readonly"
+  | "suspended";
+
+export interface OwnerCampusTenant {
+  id: string;
+  name: string;
+  slug: string;
+  timezone: string;
+  is_active: boolean;
+  plan_tier: PlanTier;
+  subscription_status: SubscriptionStatus;
+  max_teachers: number;
+  max_admins: number;
+  trial_ends_at: string | null;
+  brand_color: string;
+  billing_contact_email: string | null;
+  teacher_count: number;
+  admin_count: number;
+  created_at: string;
+}
+
+export type TeacherAvailabilityStatus =
+  | "available"
+  | "in_class"
+  | "busy"
+  | "on_leave"
+  | "unspecified";
+
+export interface TeacherAvailability {
+  profile_id: string;
+  status: TeacherAvailabilityStatus;
+  note: string | null;
+  expires_at: string | null;
+  updated_at: string | null;
 }
 
 export interface BuildingOption {

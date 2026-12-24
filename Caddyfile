@@ -1,0 +1,40 @@
+# Automatic HTTPS (Let's Encrypt) + same-origin proxy for CampusConnect.
+# Set DOMAIN env var to your domain (e.g. campus.yourdomain.com) or ":80" for
+# initial IP-only testing before DNS is pointed.
+{$DOMAIN::80} {
+	encode zstd gzip
+
+	request_body {
+		max_size 10MB
+	}
+
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+	}
+
+	# Route API traffic directly to FastAPI (same-origin = zero CORS preflight)
+	handle /api/v1/* {
+		reverse_proxy backend:8000 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# Everything else goes to Next.js frontend
+	handle {
+		reverse_proxy frontend:3000 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

@@ -98,6 +98,18 @@ export default function AboutPage() {
         >
           MFA Security Setup
         </Link>
+        <Link
+          href="/privacy"
+          className="btn-press rounded-full border border-[#b6c8ab] bg-[#fffdf8]/90 px-5 py-2.5 text-sm font-medium text-[#222e26] hover:bg-[#edf1e6]"
+        >
+          Privacy Policy
+        </Link>
+        <Link
+          href="/terms"
+          className="btn-press rounded-full border border-[#b6c8ab] bg-[#fffdf8]/90 px-5 py-2.5 text-sm font-medium text-[#222e26] hover:bg-[#edf1e6]"
+        >
+          Terms of Service
+        </Link>
       </div>
     </div>
   );

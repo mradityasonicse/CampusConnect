@@ -7,11 +7,57 @@ import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { StatusBadge, TeacherPortalShell } from "@/components/PortalShells";
 import { api, ApiClientError } from "@/lib/api";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
 import type {
   ClosureRequest,
   PublicTaxonomyCatalog,
   TeacherPortalState,
 } from "@/lib/types";
+
+function resolvePhotoPreviewUrl(objectKey: string): string | null {
+  const cleaned = objectKey.trim();
+  if (!cleaned || cleaned.includes("..") || cleaned.includes("://") || cleaned.startsWith("/")) {
+    return null;
+  }
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
+  if (!base) return null;
+  return `${base}/storage/v1/object/public/faculty-photos/${cleaned}`;
+}
+
+async function hasValidImageMagicBytes(
+  file: File,
+  declaredMime: "image/jpeg" | "image/png" | "image/webp"
+): Promise<boolean> {
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  if (declaredMime === "image/jpeg") {
+    return header.length >= 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+  }
+  if (declaredMime === "image/png") {
+    return (
+      header.length >= 8 &&
+      header[0] === 0x89 &&
+      header[1] === 0x50 &&
+      header[2] === 0x4e &&
+      header[3] === 0x47 &&
+      header[4] === 0x0d &&
+      header[5] === 0x0a &&
+      header[6] === 0x1a &&
+      header[7] === 0x0a
+    );
+  }
+  // WebP: RIFF....WEBP
+  return (
+    header.length >= 12 &&
+    header[0] === 0x52 &&
+    header[1] === 0x49 &&
+    header[2] === 0x46 &&
+    header[3] === 0x46 &&
+    header[8] === 0x57 &&
+    header[9] === 0x45 &&
+    header[10] === 0x42 &&
+    header[11] === 0x50
+  );
+}
 
 export default function TeacherProfileEditorPage() {
   const { accessToken, me } = useAuth();
@@ -25,6 +71,7 @@ export default function TeacherProfileEditorPage() {
   const [employmentInfo, setEmploymentInfo] = useState("");
   const [teachingInterests, setTeachingInterests] = useState("");
   const [photoKey, setPhotoKey] = useState("");
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState("");
   const [designationId, setDesignationId] = useState("");
   const [officeRoomId, setOfficeRoomId] = useState("");
@@ -45,7 +92,9 @@ export default function TeacherProfileEditorPage() {
     setBiography(rev?.biography ?? "");
     setEmploymentInfo(rev?.employment_information ?? "");
     setTeachingInterests(rev?.teaching_interests ?? "");
-    setPhotoKey(rev?.profile_photo_object_key ?? "");
+    const nextPhotoKey = rev?.profile_photo_object_key ?? "";
+    setPhotoKey(nextPhotoKey);
+    setPhotoPreviewUrl(nextPhotoKey ? resolvePhotoPreviewUrl(nextPhotoKey) : null);
     setDepartmentId(rev?.department_id ?? "");
     setDesignationId(rev?.designation_id ?? "");
     setOfficeRoomId(rev?.office_room_id ?? "");
@@ -108,25 +157,51 @@ export default function TeacherProfileEditorPage() {
       setError("Profile photo must be 2 MB or smaller.");
       return;
     }
+    const mime = file.type as "image/jpeg" | "image/png" | "image/webp";
     setStagingPhoto(true);
     setError(null);
     setNotice(null);
     try {
+      const validBytes = await hasValidImageMagicBytes(file, mime);
+      if (!validBytes) {
+        setError("Selected file contents do not match a valid JPEG, PNG, or WebP image.");
+        return;
+      }
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) {
+        setError("Storage client is not configured.");
+        return;
+      }
       const staged = await api.stagePhoto(accessToken, {
         filename: file.name,
-        content_type: file.type as "image/jpeg" | "image/png" | "image/webp",
+        content_type: mime,
         size_bytes: file.size,
       });
+      const { error: uploadErr } = await supabase.storage
+        .from(staged.bucket)
+        .upload(staged.object_key, file, {
+          contentType: mime,
+          upsert: false,
+          cacheControl: "31536000",
+        });
+      if (uploadErr) {
+        setError(`Upload failed: ${uploadErr.message}`);
+        return;
+      }
       setPhotoKey(staged.object_key);
+      setPhotoPreviewUrl(
+        staged.public_url ?? resolvePhotoPreviewUrl(staged.object_key)
+      );
       setNotice(
-        `Photo staged safely (${staged.object_key}). Click "Publish Direct Changes" to attach it.`
+        'Photo uploaded! Click "Publish Direct Changes" to show it on your public profile.'
       );
     } catch (err) {
       setError(
-        err instanceof ApiClientError ? err.message : "Unable to stage photo."
+        err instanceof ApiClientError ? err.message : "Unable to upload photo."
       );
     } finally {
       setStagingPhoto(false);
+      e.target.value = "";
     }
   };
 
@@ -389,23 +464,47 @@ export default function TeacherProfileEditorPage() {
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
-                  Profile Photo Staging (JPEG/PNG/WebP &le; 2MB)
+                  Profile Photo (JPEG/PNG/WebP &le; 2MB)
                 </label>
-                <label className="mt-1.5 flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-dashed border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-xs text-[var(--ink-secondary)] hover:border-[var(--accent-cobalt)]">
-                  <span className="inline-flex items-center gap-1.5 truncate">
-                    <UploadCloud className="h-4 w-4 shrink-0" />
-                    {stagingPhoto
-                      ? "Validating & staging..."
-                      : photoKey || "Select image to stage..."}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    disabled={locked || stagingPhoto}
-                    onChange={handlePhotoSelect}
-                    className="hidden"
-                  />
-                </label>
+                <div className="mt-1.5 flex items-center gap-3">
+                  {photoPreviewUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={photoPreviewUrl}
+                      alt="Profile preview"
+                      className="h-12 w-12 shrink-0 rounded-full border border-[var(--border-hairline)] object-cover"
+                    />
+                  )}
+                  <label className="flex flex-1 cursor-pointer items-center justify-between gap-2 rounded-lg border border-dashed border-[var(--border-hairline)] bg-[#f8fafc] px-3 py-2 text-xs text-[var(--ink-secondary)] hover:border-[var(--accent-cobalt)]">
+                    <span className="inline-flex items-center gap-1.5 truncate">
+                      <UploadCloud className="h-4 w-4 shrink-0" />
+                      {stagingPhoto
+                        ? "Validating & uploading..."
+                        : photoKey
+                          ? "Replace uploaded photo..."
+                          : "Select image to upload..."}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={locked || stagingPhoto}
+                      onChange={handlePhotoSelect}
+                      className="hidden"
+                    />
+                  </label>
+                  {photoKey && !locked && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPhotoKey("");
+                        setPhotoPreviewUrl(null);
+                      }}
+                      className="rounded-lg border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--ink-secondary)] hover:border-red-300 hover:text-red-700"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 

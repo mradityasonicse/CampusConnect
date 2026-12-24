@@ -35,6 +35,7 @@ class AuthenticatedActor:
     email: str | None = None
     aal: str | None = None
     mfa_verified: bool = False
+    email_otp_verified: bool = False
 
 
 class TokenVerifier(Protocol):
@@ -162,7 +163,7 @@ class SupabaseTokenVerifier:
         raw_aal = payload.get("aal")
         aal = raw_aal.strip().lower() if isinstance(raw_aal, str) and raw_aal.strip() else None
         raw_amr = payload.get("amr")
-        amr_mfa = False
+        amr_methods: set[str] = set()
         if isinstance(raw_amr, list):
             for entry in raw_amr:
                 method = (
@@ -172,10 +173,14 @@ class SupabaseTokenVerifier:
                     if isinstance(entry, str)
                     else None
                 )
-                if isinstance(method, str) and method.lower() in {"totp", "webauthn", "mfa", "otp"}:
-                    amr_mfa = True
-                    break
-        mfa_verified = aal == "aal2" or amr_mfa
+                if isinstance(method, str) and method.strip():
+                    amr_methods.add(method.strip().lower())
+        # Independent MFA (AAL2) strictly requires TOTP/WebAuthn/MFA; Email OTP
+        # shares the email reset channel and must never bypass privileged MFA.
+        mfa_verified = aal == "aal2" or bool(
+            amr_methods & {"totp", "webauthn", "mfa"}
+        )
+        email_otp_verified = "otp" in amr_methods
         return AuthenticatedActor(
             user_id=user_id,
             email_verified=email_verified,
@@ -184,6 +189,7 @@ class SupabaseTokenVerifier:
             email=email,
             aal=aal,
             mfa_verified=mfa_verified,
+            email_otp_verified=email_otp_verified,
         )
 
     async def _fetch_auth_verification(

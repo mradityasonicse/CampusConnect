@@ -20,6 +20,7 @@ import { api, ApiClientError } from "@/lib/api";
 import type {
   PublicTeacherDirectoryItem,
   PublicTeacherTimetable,
+  TeacherAvailability,
 } from "@/lib/types";
 
 const DAY_SHORT: Record<string, string> = {
@@ -42,6 +43,9 @@ export default function TeacherDetailPage() {
   const [timetable, setTimetable] = useState<PublicTeacherTimetable | null>(
     null
   );
+  const [availability, setAvailability] = useState<TeacherAvailability | null>(
+    null
+  );
   const [weekDate, setWeekDate] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -55,11 +59,13 @@ export default function TeacherDetailPage() {
       api
         .getTeacherTimetable(teacherId, weekDate || undefined)
         .catch(() => null),
+      api.getTeacherAvailability(teacherId).catch(() => null),
     ])
-      .then(([profileData, ttData]) => {
+      .then(([profileData, ttData, availData]) => {
         if (!active) return;
         setTeacher(profileData);
         setTimetable(ttData);
+        setAvailability(availData);
         setError(null);
       })
       .catch((err) => {
@@ -142,6 +148,28 @@ export default function TeacherDetailPage() {
                       <ShieldCheck className="h-3.5 w-3.5" />
                       Verified Rungta Faculty
                     </span>
+                    {availability && availability.status !== "unspecified" && (
+                      <span
+                        className={`ml-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider shadow-sm ${
+                          availability.status === "available"
+                            ? "bg-emerald-100 text-emerald-900"
+                            : availability.status === "in_class"
+                              ? "bg-sky-100 text-sky-900"
+                              : availability.status === "busy"
+                                ? "bg-amber-100 text-amber-900"
+                                : "bg-rose-100 text-rose-900"
+                        }`}
+                      >
+                        {availability.status.replace("_", " ")}
+                      </span>
+                    )}
+                    {availability &&
+                      availability.status !== "unspecified" &&
+                      availability.note && (
+                        <p className="mt-1.5 text-xs font-medium text-[#173f32]">
+                          Live note: {availability.note}
+                        </p>
+                      )}
                     <h1 className="mt-2 font-serif text-4xl leading-tight text-[#173f32] sm:text-5xl">
                       {teacher.full_name}
                     </h1>

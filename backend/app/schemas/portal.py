@@ -65,6 +65,7 @@ class MeResponse(BaseModel):
     account_status: Literal["active", "suspended", "closed"]
     email_verified: bool
     mfa_verified: bool = False
+    email_otp_verified: bool = False
     aal: str | None = None
     is_owner: bool = False
     roles: list[RoleAssignmentOut] = Field(default_factory=list)
@@ -236,8 +237,10 @@ class PhotoStageResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     object_key: str
+    bucket: str = "faculty-photos"
     content_type: str
     max_size_bytes: int = 2_097_152
+    public_url: str | None = None
 
 
 class ClosureRequestCreate(BaseModel):
@@ -583,3 +586,36 @@ class TeacherInvitationVerifyOut(BaseModel):
     invited_full_name: str | None = None
     status: Literal["pending", "accepted", "revoked", "expired"]
     expires_at: datetime
+
+
+class BulkInvitationImportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    csv_text: str = Field(min_length=1, max_length=262_144)
+    expires_in_days: int = Field(default=14, ge=1, le=30)
+    dry_run: bool = True
+
+
+class BulkInvitationRowResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    row_number: int
+    invited_email: str
+    invited_full_name: str | None = None
+    notes: str | None = None
+    status: Literal["valid", "created", "duplicate", "invalid"]
+    error: str | None = None
+    invitation_id: UUID | None = None
+    invite_token: str | None = None
+
+
+class BulkInvitationImportResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    dry_run: bool
+    total_rows: int
+    valid_count: int
+    created_count: int
+    duplicate_count: int
+    invalid_count: int
+    rows: list[BulkInvitationRowResult]

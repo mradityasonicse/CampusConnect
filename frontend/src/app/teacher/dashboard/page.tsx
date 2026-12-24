@@ -6,6 +6,7 @@ import { Bell, Calendar, Eye, EyeOff, FileDiff, ShieldAlert, UserCog } from "luc
 
 import { useAuth } from "@/components/AuthProvider";
 import { StatusBadge, TeacherPortalShell } from "@/components/PortalShells";
+import { TeacherAvailabilityToggle } from "@/components/TeacherAvailabilityToggle";
 import { TeacherCard } from "@/components/TeacherCard";
 import { api, ApiClientError } from "@/lib/api";
 import type {
@@ -301,6 +302,10 @@ export default function TeacherDashboardPage() {
               )}
             </div>
           </div>
+
+          {accessToken && (
+            <TeacherAvailabilityToggle accessToken={accessToken} />
+          )}
         </div>
       )}
     </TeacherPortalShell>

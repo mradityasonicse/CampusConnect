@@ -10,6 +10,7 @@ import {
   UserPlus,
 } from "lucide-react";
 
+import { BulkFacultyImportCard } from "@/components/BulkFacultyImportCard";
 import { AdminPortalShell, StatusBadge } from "@/components/PortalShells";
 import { api, ApiClientError } from "@/lib/api";
 import { getRedoWindowStatus } from "@/lib/decisionWindow";
@@ -236,6 +237,14 @@ export default function AdminTeachersAndTaxonomyPage() {
           )}
         </form>
       </section>
+
+      <BulkFacultyImportCard
+        accessToken={accessToken}
+        campusId={selectedCampusId}
+        onImported={() => {
+          void load();
+        }}
+      />
 
       {/* Faculty Lifecycle */}
       <section className="mt-6 space-y-3">

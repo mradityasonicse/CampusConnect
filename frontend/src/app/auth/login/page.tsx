@@ -61,7 +61,14 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (accessToken && me && view === "signin") {
-      if (!me.mfa_verified) {
+      const isPrivileged = Boolean(
+        me.is_owner || me.roles.some((r) => r.role_key === "campus_admin")
+      );
+      if (isPrivileged && !me.mfa_verified) {
+        router.replace("/auth/mfa?required=1");
+        return;
+      }
+      if (me.teacher_profile_id && !me.mfa_verified && !me.email_otp_verified) {
         router.replace("/auth/mfa?required=1");
         return;
       }

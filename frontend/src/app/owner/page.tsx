@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   Activity,
   BarChart3,
+  Building2,
   Check,
   CheckCircle2,
   Crown,
@@ -27,6 +28,7 @@ import {
 
 import { useAuth } from "@/components/AuthProvider";
 import { LoadingCredit } from "@/components/CampusConnectLoader";
+import { OwnerTenantsPanel } from "@/components/OwnerTenantsPanel";
 import { MfaRequiredGate, StatusBadge } from "@/components/PortalShells";
 import { TotalUsersGraph } from "@/components/TotalUsersGraph";
 import { api, ApiClientError } from "@/lib/api";
@@ -44,6 +46,7 @@ type OwnerTab =
   | "changes"
   | "audit"
   | "health"
+  | "tenants"
   | "settings";
 
 const ALL_PERMISSIONS = [
@@ -261,6 +264,7 @@ export default function OwnerGovernancePage() {
     { id: "changes", label: "System Changes", icon: <Vote className="h-3.5 w-3.5" /> },
     { id: "audit", label: "System Audit Logs", icon: <History className="h-3.5 w-3.5" /> },
     { id: "health", label: "Health & API Usage", icon: <Activity className="h-3.5 w-3.5" /> },
+    { id: "tenants", label: "Campuses & Plans", icon: <Building2 className="h-3.5 w-3.5" /> },
     { id: "settings", label: "Settings & MFA Guide", icon: <Settings className="h-3.5 w-3.5" /> },
   ];
 
@@ -1065,6 +1069,10 @@ export default function OwnerGovernancePage() {
       )}
 
       {/* TAB 8: INSTITUTION-WIDE SETTINGS & MFA SECURITY GUIDE */}
+      {tab === "tenants" && accessToken && (
+        <OwnerTenantsPanel accessToken={accessToken} />
+      )}
+
       {tab === "settings" && consoleData && (
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
           <section className="editorial-card space-y-4 rounded-2xl p-6 lg:col-span-7">

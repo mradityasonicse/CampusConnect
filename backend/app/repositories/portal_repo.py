@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 import pg8000.dbapi
 from fastapi import HTTPException, status
 
+from app.core.config import settings
 from app.core.db import AsyncDBConnection
 from app.core.security import AuthenticatedActor
 from app.schemas.portal import (
@@ -130,6 +131,7 @@ class PortalRepository:
             account_status=user_row["account_status"],
             email_verified=actor.email_verified,
             mfa_verified=actor.mfa_verified,
+            email_otp_verified=actor.email_otp_verified,
             aal=actor.aal,
             is_owner=is_owner,
             roles=roles,
@@ -654,7 +656,7 @@ class PortalRepository:
 
             base_cur = await conn.execute(
                 """
-                SELECT id, full_name, educational_qualifications
+                SELECT id, full_name, educational_qualifications, profile_photo_object_key
                   FROM campus_private.teacher_profile_revisions
                  WHERE profile_id = %s
                    AND id = %s
@@ -677,6 +679,22 @@ class PortalRepository:
                     status_code=status.HTTP_409_CONFLICT,
                     detail="Your profile was updated concurrently. Reload before saving.",
                 )
+
+            photo_key = payload.profile_photo_object_key
+            if photo_key is not None and photo_key != base_row.get("profile_photo_object_key"):
+                expected_prefix = f"{actor.user_id}/{profile['id']}/"
+                lower_key = photo_key.lower()
+                if (
+                    ".." in photo_key
+                    or "://" in photo_key
+                    or "\\" in photo_key
+                    or not photo_key.startswith(expected_prefix)
+                    or Path(lower_key).suffix not in {".jpg", ".jpeg", ".png", ".webp"}
+                ):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Invalid profile photo object key for this teacher profile.",
+                    )
 
             next_rev_no = int(profile["current_revision_no"]) + 1
             rev_cur = await conn.execute(
@@ -1280,7 +1298,27 @@ class PortalRepository:
         actor: AuthenticatedActor,
         payload: PhotoStageRequest,
     ) -> PhotoStageResponse:
-        del conn, actor
+        profile_cur = await conn.execute(
+            """
+            SELECT id, campus_id, publication_state
+              FROM campus_private.teacher_profiles
+             WHERE user_id = %s
+             LIMIT 1
+            """,
+            (actor.user_id,),
+        )
+        profile = await profile_cur.fetchone()
+        if not profile:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="An approved teacher profile is required to upload a photo.",
+            )
+        if profile["publication_state"] in {"suspended", "archived"}:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Suspended or archived profiles cannot upload photos.",
+            )
+
         ext = Path(payload.filename).suffix.lower()
         if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
             ext = {
@@ -1288,10 +1326,23 @@ class PortalRepository:
                 "image/png": ".png",
                 "image/webp": ".webp",
             }[payload.content_type]
-        object_key = f"faculty-photo/{uuid4().hex}{ext}"
+
+        bucket = settings.STORAGE_PHOTOS_BUCKET.strip("/") or "faculty-photos"
+        # First path segment MUST equal auth.uid() to match Supabase Storage RLS.
+        object_key = f"{actor.user_id}/{profile['id']}/{uuid4().hex}{ext}"
+        public_url: str | None = None
+        if settings.STORAGE_PUBLIC_BASE_URL:
+            public_url = f"{settings.STORAGE_PUBLIC_BASE_URL.rstrip('/')}/{object_key}"
+        elif settings.SUPABASE_URL:
+            public_url = (
+                f"{settings.SUPABASE_URL.rstrip('/')}/storage/v1/object/public/"
+                f"{bucket}/{object_key}"
+            )
         return PhotoStageResponse(
             object_key=object_key,
+            bucket=bucket,
             content_type=payload.content_type,
+            public_url=public_url,
         )
 
     async def list_my_closure_requests(

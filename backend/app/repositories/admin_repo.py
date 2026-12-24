@@ -25,6 +25,9 @@ from app.schemas.portal import (
     BuildingAdminOut,
     BuildingCreateRequest,
     BuildingUpdateRequest,
+    BulkInvitationImportRequest,
+    BulkInvitationImportResponse,
+    BulkInvitationRowResult,
     ClosureRequestOut,
     RegistrationApplicationOut,
     RoomCreateRequest,
@@ -1802,6 +1805,219 @@ class AdminRepository:
         return TeacherInvitationCreateResponse(
             invitation=TeacherInvitationOut.model_validate(row),
             invite_token=raw_token,
+        )
+
+    async def bulk_create_teacher_invitations(
+        self,
+        conn: AsyncDBConnection,
+        *,
+        actor: AuthenticatedActor,
+        campus_id: UUID,
+        payload: BulkInvitationImportRequest,
+        request_id: UUID,
+    ) -> BulkInvitationImportResponse:
+        import csv
+        import io
+
+        await self._assert_campus_admin(
+            conn,
+            actor_id=actor.user_id,
+            campus_id=campus_id,
+            mfa_verified=actor.mfa_verified,
+        )
+
+        reader = csv.DictReader(io.StringIO(payload.csv_text.lstrip("\ufeff")))
+        if not reader.fieldnames:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="CSV header row is required (columns: email, full_name, notes).",
+            )
+
+        norm_headers = {h.strip().lower(): h for h in reader.fieldnames if h and h.strip()}
+        email_col = norm_headers.get("email") or norm_headers.get("invited_email")
+        if not email_col:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="CSV must include an 'email' (or 'invited_email') column.",
+            )
+        name_col = (
+            norm_headers.get("full_name")
+            or norm_headers.get("invited_full_name")
+            or norm_headers.get("name")
+        )
+        notes_col = norm_headers.get("notes")
+
+        parsed_rows: list[BulkInvitationRowResult] = []
+        seen_emails: set[str] = set()
+        valid_count = 0
+        dup_count = 0
+        invalid_count = 0
+        max_rows = 250
+
+        for idx, raw in enumerate(reader, start=2):
+            if idx - 1 > max_rows:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Maximum {max_rows} faculty rows allowed per CSV batch.",
+                )
+            raw_email = str(raw.get(email_col) or "").strip().lower()
+            raw_name = str(raw.get(name_col) or "").strip() if name_col else ""
+            raw_notes = str(raw.get(notes_col) or "").strip() if notes_col else ""
+
+            if not raw_email and not raw_name and not raw_notes:
+                continue
+
+            local, sep, domain = raw_email.partition("@")
+            if (
+                not sep
+                or not local
+                or "." not in domain
+                or len(raw_email) < 5
+                or len(raw_email) > 320
+                or any(ch.isspace() for ch in raw_email)
+            ):
+                invalid_count += 1
+                parsed_rows.append(
+                    BulkInvitationRowResult(
+                        row_number=idx,
+                        invited_email=raw_email or "(empty)",
+                        invited_full_name=raw_name[:200] or None,
+                        notes=raw_notes[:1000] or None,
+                        status="invalid",
+                        error="Invalid institutional email address.",
+                    )
+                )
+                continue
+
+            if raw_email in seen_emails:
+                dup_count += 1
+                parsed_rows.append(
+                    BulkInvitationRowResult(
+                        row_number=idx,
+                        invited_email=raw_email,
+                        invited_full_name=raw_name[:200] or None,
+                        notes=raw_notes[:1000] or None,
+                        status="duplicate",
+                        error="Duplicate email inside this CSV file.",
+                    )
+                )
+                continue
+
+            seen_emails.add(raw_email)
+            valid_count += 1
+            parsed_rows.append(
+                BulkInvitationRowResult(
+                    row_number=idx,
+                    invited_email=raw_email,
+                    invited_full_name=raw_name[:200] or None,
+                    notes=raw_notes[:1000] or None,
+                    status="valid",
+                )
+            )
+
+        if payload.dry_run or valid_count == 0:
+            return BulkInvitationImportResponse(
+                dry_run=payload.dry_run,
+                total_rows=len(parsed_rows),
+                valid_count=valid_count,
+                created_count=0,
+                duplicate_count=dup_count,
+                invalid_count=invalid_count,
+                rows=parsed_rows,
+            )
+
+        expires_at = datetime.now(UTC) + timedelta(days=payload.expires_in_days)
+        created_count = 0
+        final_rows: list[BulkInvitationRowResult] = []
+        try:
+            for item in parsed_rows:
+                if item.status != "valid":
+                    final_rows.append(item)
+                    continue
+                raw_token = secrets.token_urlsafe(32)
+                token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+                await conn.execute(
+                    """
+                    UPDATE campus_private.teacher_invitations
+                       SET status = 'revoked',
+                           revoked_at = now(),
+                           revoked_by = %s,
+                           updated_at = now()
+                     WHERE campus_id = %s
+                       AND lower(btrim(invited_email)) = %s
+                       AND status = 'pending'
+                    """,
+                    (actor.user_id, campus_id, item.invited_email),
+                )
+                cur = await conn.execute(
+                    """
+                    INSERT INTO campus_private.teacher_invitations (
+                      campus_id, invited_email, invited_full_name, token_hash,
+                      status, notes, invited_by, expires_at
+                    ) VALUES (
+                      %s, %s, %s, %s, 'pending', %s, %s, %s
+                    )
+                    RETURNING id
+                    """,
+                    (
+                        campus_id,
+                        item.invited_email,
+                        item.invited_full_name,
+                        token_hash,
+                        item.notes or "Bulk CSV import",
+                        actor.user_id,
+                        expires_at,
+                    ),
+                )
+                created = await cur.fetchone()
+                assert created is not None
+                inv_id = created["id"]
+                await conn.execute(
+                    """
+                    INSERT INTO campus_private.admin_audit_events (
+                      actor_user_id, campus_id, action, entity_type, entity_id,
+                      request_id, after_data, reason
+                    ) VALUES (
+                      %s, %s, 'teacher_invitation_created', 'teacher_invitation', %s,
+                      %s, %s::jsonb, %s
+                    )
+                    """,
+                    (
+                        actor.user_id,
+                        campus_id,
+                        inv_id,
+                        request_id,
+                        json.dumps(
+                            {
+                                "invited_email": item.invited_email,
+                                "expires_in_days": payload.expires_in_days,
+                                "bulk_import": True,
+                            }
+                        ),
+                        item.notes or "Bulk CSV import",
+                    ),
+                )
+                created_count += 1
+                final_rows.append(
+                    item.model_copy(
+                        update={
+                            "status": "created",
+                            "invitation_id": inv_id,
+                            "invite_token": raw_token,
+                        }
+                    )
+                )
+        except pg8000.dbapi.Error as exc:
+            raise translate_pg_error(exc) from exc
+
+        return BulkInvitationImportResponse(
+            dry_run=False,
+            total_rows=len(final_rows),
+            valid_count=valid_count,
+            created_count=created_count,
+            duplicate_count=dup_count,
+            invalid_count=invalid_count,
+            rows=final_rows,
         )
 
     async def revoke_teacher_invitation(

@@ -19,7 +19,13 @@ import {
 import { useAuth } from "@/components/AuthProvider";
 import { LoadingCredit } from "@/components/CampusConnectLoader";
 
-export function MfaRequiredGate({ roleLabel }: { roleLabel: string }) {
+export function MfaRequiredGate({
+  roleLabel,
+  requireTotp = true,
+}: {
+  roleLabel: string;
+  requireTotp?: boolean;
+}) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
       <div className="editorial-card rounded-2xl p-10">
@@ -30,8 +36,9 @@ export function MfaRequiredGate({ roleLabel }: { roleLabel: string }) {
           Two-Factor Authentication Required
         </h1>
         <p className="mx-auto mt-2 max-w-lg text-sm text-[var(--ink-secondary)]">
-          Every {roleLabel} account on CampusConnect must verify a 6-digit Email
-          OTP before accessing this portal.
+          {requireTotp
+            ? `Every ${roleLabel} account on CampusConnect must verify with an Authenticator App (TOTP / AAL2) before accessing this portal. Email OTP alone is not accepted for privileged access.`
+            : `Every ${roleLabel} account on CampusConnect must verify with an Authenticator App or a 6-digit Email OTP before accessing this portal.`}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
@@ -39,7 +46,7 @@ export function MfaRequiredGate({ roleLabel }: { roleLabel: string }) {
             className="btn-press inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-2.5 text-sm font-medium text-white"
           >
             <KeyRound className="h-4 w-4" />
-            Verify Email OTP
+            {requireTotp ? "Set Up / Verify Authenticator" : "Verify Two-Factor Auth"}
           </Link>
         </div>
       </div>
@@ -138,8 +145,8 @@ export function TeacherPortalShell({
     );
   }
 
-  if (!me.mfa_verified) {
-    return <MfaRequiredGate roleLabel="Teacher" />;
+  if (!me.mfa_verified && !me.email_otp_verified) {
+    return <MfaRequiredGate roleLabel="Teacher" requireTotp={false} />;
   }
 
   const links = [

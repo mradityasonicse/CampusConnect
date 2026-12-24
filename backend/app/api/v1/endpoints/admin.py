@@ -21,6 +21,8 @@ from app.schemas.portal import (
     BuildingAdminOut,
     BuildingCreateRequest,
     BuildingUpdateRequest,
+    BulkInvitationImportRequest,
+    BulkInvitationImportResponse,
     ClosureRequestOut,
     RegistrationApplicationOut,
     RoomCreateRequest,
@@ -569,6 +571,30 @@ async def create_teacher_invitation(
 ) -> TeacherInvitationCreateResponse:
     async with db.runtime_transaction(actor.user_id) as conn:
         return await repo.create_teacher_invitation(
+            conn,
+            actor=actor,
+            campus_id=campus_id,
+            payload=payload,
+            request_id=_request_uuid(request),
+        )
+
+
+@router.post(
+    "/invitations/bulk",
+    response_model=BulkInvitationImportResponse,
+    tags=["Administration"],
+    summary="Validate (dry-run) or bulk-issue teacher onboarding invitations from CSV",
+)
+async def bulk_create_teacher_invitations(
+    campus_id: UUID,
+    payload: BulkInvitationImportRequest,
+    request: Request,
+    actor: AuthenticatedActor = Depends(get_current_actor),
+    db: DatabaseManager = Depends(get_db_manager),
+    repo: AdminRepository = Depends(get_admin_repo),
+) -> BulkInvitationImportResponse:
+    async with db.runtime_transaction(actor.user_id) as conn:
+        return await repo.bulk_create_teacher_invitations(
             conn,
             actor=actor,
             campus_id=campus_id,

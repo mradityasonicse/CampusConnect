@@ -7,6 +7,7 @@ import time
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from functools import partial
+from pathlib import Path
 from queue import Empty, Full, LifoQueue
 from threading import BoundedSemaphore, Lock
 from typing import Any, Protocol
@@ -98,9 +99,40 @@ class _Pg8000AsyncConnection:
         return _SyncCursorResult(rows)
 
 
+_VALID_SSL_MODES = frozenset(
+    {"disable", "allow", "prefer", "require", "verify-ca", "verify-full"}
+)
+
+
+def _resolve_dsn_tls(dsn: str) -> tuple[str, str | None]:
+    """Resolve effective PostgreSQL sslmode and sslrootcert from DSN + settings."""
+    qs = parse_qs(urlparse(dsn).query)
+    dsn_mode = (qs.get("sslmode", [""])[0] or "").strip().lower()
+    dsn_cert = (qs.get("sslrootcert", [""])[0] or "").strip() or None
+    sslrootcert = settings.DB_SSL_ROOT_CERT or dsn_cert
+    if settings.DB_SSL_MODE:
+        sslmode = settings.DB_SSL_MODE.lower()
+    elif dsn_mode:
+        sslmode = dsn_mode
+    elif sslrootcert:
+        # Fail tighter when an explicit CA bundle is configured.
+        sslmode = "verify-full"
+    else:
+        sslmode = "require"
+    return sslmode, sslrootcert
+
+
 def _build_ssl_context(sslmode: str, sslrootcert: str | None = None) -> ssl.SSLContext | None:
-    """Build a TLS context matching PostgreSQL libpq sslmode semantics."""
-    mode = (sslmode or "require").lower()
+    """Build a TLS context matching PostgreSQL libpq sslmode semantics.
+
+    Rejects unknown modes and missing CA files instead of silently downgrading.
+    """
+    mode = (sslmode or "require").strip().lower()
+    if mode not in _VALID_SSL_MODES:
+        raise ValueError(
+            f"Unsupported PostgreSQL sslmode '{sslmode}'. "
+            f"Expected one of: {', '.join(sorted(_VALID_SSL_MODES))}."
+        )
     if mode == "disable":
         return None
     if mode in {"allow", "prefer", "require"} and not sslrootcert:
@@ -109,10 +141,18 @@ def _build_ssl_context(sslmode: str, sslrootcert: str | None = None) -> ssl.SSLC
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
         return ctx
-    ctx = ssl.create_default_context(cafile=sslrootcert or None)
+    cafile: str | None = None
+    if sslrootcert and sslrootcert.lower() != "system":
+        cert_path = Path(sslrootcert).expanduser()
+        if not cert_path.is_file():
+            raise ValueError(
+                f"PostgreSQL sslrootcert file does not exist: {cert_path}"
+            )
+        cafile = str(cert_path)
+    ctx = ssl.create_default_context(cafile=cafile)
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2
-    if mode == "verify-ca":
-        ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_REQUIRED
+    ctx.check_hostname = mode != "verify-ca"
     return ctx
 
 
@@ -120,9 +160,17 @@ def _connect_pg8000(dsn: str) -> pg8000.dbapi.Connection:
     parsed = urlparse(dsn)
     if parsed.scheme not in {"postgres", "postgresql"}:
         raise ValueError("Database URL must use postgres:// or postgresql:// scheme")
-    qs = parse_qs(parsed.query)
-    sslmode = (qs.get("sslmode", ["require"])[0] or "require").lower()
-    sslrootcert = qs.get("sslrootcert", [None])[0]
+    sslmode, sslrootcert = _resolve_dsn_tls(dsn)
+    if settings.ENVIRONMENT.lower() == "production":
+        if sslmode == "disable":
+            raise ValueError("PostgreSQL TLS cannot be disabled in production")
+        if sslmode not in {"verify-full", "verify-ca"} and not sslrootcert:
+            logger.warning(
+                "PostgreSQL TLS is using unverified sslmode=%s without sslrootcert. "
+                "Set DB_SSL_ROOT_CERT to your Supabase CA certificate and "
+                "DB_SSL_MODE=verify-full to prevent MITM attacks.",
+                sslmode,
+            )
     ssl_ctx = _build_ssl_context(sslmode, sslrootcert=sslrootcert)
     return pg8000.dbapi.connect(
         user=unquote(parsed.username or ""),

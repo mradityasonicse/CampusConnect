@@ -19,12 +19,17 @@ from app.utils.pagination import build_pagination_metadata
 def _resolve_photo_url(object_key: str | None) -> str | None:
     if not object_key:
         return None
-    if object_key.startswith(("https://", "http://")):
-        return object_key
-    if not settings.STORAGE_PUBLIC_BASE_URL:
+    cleaned = object_key.strip()
+    if not cleaned or ".." in cleaned or "://" in cleaned or cleaned.startswith("/"):
         return None
-    base = settings.STORAGE_PUBLIC_BASE_URL.rstrip("/")
-    return f"{base}/{object_key.lstrip('/')}"
+    if settings.STORAGE_PUBLIC_BASE_URL:
+        base = settings.STORAGE_PUBLIC_BASE_URL.rstrip("/")
+    elif settings.SUPABASE_URL:
+        bucket = settings.STORAGE_PHOTOS_BUCKET.strip("/") or "faculty-photos"
+        base = f"{settings.SUPABASE_URL.rstrip('/')}/storage/v1/object/public/{bucket}"
+    else:
+        return None
+    return f"{base}/{cleaned.lstrip('/')}"
 
 
 def _map_directory_row(row: dict[str, object]) -> PublicTeacherDirectoryItem:

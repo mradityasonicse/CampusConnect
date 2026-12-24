@@ -211,15 +211,16 @@ def test_request_metrics_normalizes_uuids_and_computes_avg() -> None:
 
 
 @pytest.mark.parametrize(
-    ("amr", "expected"),
+    ("amr", "expected_mfa", "expected_email_otp"),
     [
-        ([{"method": "password"}], False),
-        ([{"method": "otp"}], True),
-        ([{"method": "totp"}], True),
+        ([{"method": "password"}], False, False),
+        ([{"method": "otp"}], False, True),
+        ([{"method": "totp"}], True, False),
+        ([{"method": "webauthn"}], True, False),
     ],
 )
-def test_token_verifier_accepts_email_otp_and_rejects_password_only(
-    amr: list[dict[str, str]], expected: bool
+def test_token_verifier_separates_strong_mfa_from_email_otp(
+    amr: list[dict[str, str]], expected_mfa: bool, expected_email_otp: bool
 ) -> None:
     from uuid import uuid4
 
@@ -244,6 +245,30 @@ def test_token_verifier_accepts_email_otp_and_rejects_password_only(
             patch.object(verifier, "_decode_jwt_sync", return_value=payload),
         ):
             actor = await verifier.verify("dummy.jwt")
-            assert actor.mfa_verified is expected
+            assert actor.mfa_verified is expected_mfa
+            assert actor.email_otp_verified is expected_email_otp
 
     asyncio.run(run())
+
+
+def test_production_defaults_require_privileged_mfa_true() -> None:
+    from app.core.config import Settings
+
+    cfg = Settings(
+        _env_file=None,
+        ENVIRONMENT="production",
+        DEBUG=False,
+        SUPABASE_URL="https://example.supabase.co",
+        SUPABASE_DATABASE_URL="postgresql://user:pass@localhost:5432/postgres",
+    )
+    assert cfg.REQUIRE_PRIVILEGED_MFA is True
+
+    override = Settings(
+        _env_file=None,
+        ENVIRONMENT="production",
+        DEBUG=False,
+        SUPABASE_URL="https://example.supabase.co",
+        SUPABASE_DATABASE_URL="postgresql://user:pass@localhost:5432/postgres",
+        REQUIRE_PRIVILEGED_MFA=False,
+    )
+    assert override.REQUIRE_PRIVILEGED_MFA is False

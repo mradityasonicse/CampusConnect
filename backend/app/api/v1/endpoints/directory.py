@@ -9,6 +9,10 @@ from app.core.cache import AsyncTTLCache
 from app.core.config import settings
 from app.core.db import DatabaseManager, get_db_manager
 from app.core.rate_limit import enforce_directory_rate_limit
+from app.repositories.availability_repo import (
+    AvailabilityRepository,
+    TeacherAvailabilityOut,
+)
 from app.repositories.directory_repo import DirectoryRepository
 from app.repositories.timetable_repo import TimetableRepository
 from app.schemas.directory import (
@@ -26,6 +30,7 @@ from app.schemas.timetable import (
 router = APIRouter()
 _default_repo = DirectoryRepository()
 _default_timetable_repo = TimetableRepository()
+_default_availability_repo = AvailabilityRepository()
 _public_cache = AsyncTTLCache(max_entries=settings.PUBLIC_CACHE_MAX_ENTRIES)
 
 _CATALOG_TTL_SECONDS = 60.0
@@ -174,6 +179,27 @@ async def get_teacher(
 
 
 @router.get(
+    "/teachers/{teacher_id}/availability",
+    response_model=TeacherAvailabilityOut,
+    tags=["Teachers"],
+    summary="Get a teacher's live availability status (auto-expires cleanly)",
+    dependencies=[Depends(enforce_directory_rate_limit)],
+)
+async def get_teacher_availability(
+    teacher_id: UUID,
+    request: Request,
+    response: Response,
+    db: DatabaseManager = Depends(get_db_manager),
+) -> TeacherAvailabilityOut:
+    response.headers["Cache-Control"] = "public, max-age=10, s-maxage=15, stale-while-revalidate=30"
+    repo: AvailabilityRepository = getattr(
+        request.app.state, "availability_repo", _default_availability_repo
+    )
+    async with db.directory_transaction() as conn:
+        return await repo.get_public_availability(conn, teacher_id=teacher_id)
+
+
+@router.get(
     "/teachers/{teacher_id}/timetable",
     response_model=PublicTeacherTimetableOut,
     tags=["Teachers"],
@@ -188,7 +214,7 @@ async def get_teacher_timetable(
     db: DatabaseManager = Depends(get_db_manager),
     repo: TimetableRepository = Depends(get_timetable_repo),
 ) -> PublicTeacherTimetableOut:
-    response.headers["Cache-Control"] = "no-store"
+    response.headers["Cache-Control"] = "public, max-age=15, s-maxage=30, stale-while-revalidate=60"
 
     async def _load() -> PublicTeacherTimetableOut:
         async with db.directory_transaction() as conn:
@@ -220,7 +246,7 @@ async def get_campus_timetable_overview(
     db: DatabaseManager = Depends(get_db_manager),
     repo: TimetableRepository = Depends(get_timetable_repo),
 ) -> PublicCampusTimetableOverviewOut:
-    response.headers["Cache-Control"] = "no-store"
+    response.headers["Cache-Control"] = "public, max-age=15, s-maxage=30, stale-while-revalidate=60"
 
     async def _load() -> PublicCampusTimetableOverviewOut:
         async with db.directory_transaction() as conn:

@@ -205,7 +205,10 @@ def test_public_timetable_allows_anonymous_and_sets_no_store_and_allowlist() -> 
         client = TestClient(app)
         res = client.get(f"/api/v1/teachers/{teacher_id}/timetable")
         assert res.status_code == 200
-        assert res.headers.get("cache-control") == "no-store"
+        assert (
+            res.headers.get("cache-control")
+            == "public, max-age=15, s-maxage=30, stale-while-revalidate=60"
+        )
         body = res.json()
         assert body["has_published_timetable"] is True
         slot = body["slots"][0]
@@ -376,7 +379,10 @@ def test_public_campus_timetable_overview_allows_anonymous_and_excludes_pii() ->
         client = TestClient(app)
         res = client.get("/api/v1/timetables/overview?day_of_week=tue")
         assert res.status_code == 200
-        assert res.headers.get("cache-control") == "no-store"
+        assert (
+            res.headers.get("cache-control")
+            == "public, max-age=15, s-maxage=30, stale-while-revalidate=60"
+        )
         body = res.json()
         assert body["selected_day"] == "tue"
         assert len(body["teachers"]) == 1

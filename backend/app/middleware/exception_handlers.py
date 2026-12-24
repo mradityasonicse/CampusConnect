@@ -11,6 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.core.error_reporting import default_error_reporter
 from app.schemas.errors import APIErrorResponse
 
 logger = logging.getLogger("campusconnect.exceptions")
@@ -142,7 +143,6 @@ async def request_validation_exception_handler(
 async def unexpected_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return a generic server error without exposing exception internals."""
 
-    del request
     # Include stack frames for internal diagnosis while omitting the exception
     # message and source lines, which may contain credentials or other secrets.
     frames = traceback.extract_tb(exc.__traceback__)
@@ -155,6 +155,17 @@ async def unexpected_exception_handler(request: Request, exc: Exception) -> JSON
         type(exc).__name__,
         formatted_frames,
     )
+    reporter = getattr(request.app.state, "error_reporter", default_error_reporter)
+    request_id = getattr(request.state, "request_id", None)
+    try:
+        await reporter.capture_exception(
+            exc,
+            method=request.method,
+            path=request.url.path,
+            request_id=str(request_id) if request_id else None,
+        )
+    except Exception:
+        logger.warning("Unexpected failure while sending error alert.")
     return _error_response(
         status_code=500,
         error_code="INTERNAL_SERVER_ERROR",

@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     # Direct PostgreSQL over TLS (dedicated least-privilege runtime principals)
     SUPABASE_DATABASE_URL: str | None = None
     SUPABASE_DIRECTORY_DATABASE_URL: str | None = None
+    DB_SSL_MODE: (
+        Literal["disable", "allow", "prefer", "require", "verify-ca", "verify-full"]
+        | None
+    ) = None
+    DB_SSL_ROOT_CERT: str | None = None
     DB_POOL_MIN_SIZE: int = Field(default=1, ge=1, le=20)
     DB_POOL_MAX_SIZE: int = Field(default=16, ge=1, le=50)
     DB_POOL_ACQUIRE_TIMEOUT_SECONDS: float = Field(default=5.0, ge=0.5, le=30.0)
@@ -48,10 +53,31 @@ class Settings(BaseSettings):
 
     # Public photo storage base URL (object keys are stored in DB, resolved safely here)
     STORAGE_PUBLIC_BASE_URL: str | None = None
+    STORAGE_PHOTOS_BUCKET: str = "faculty-photos"
 
     # Public directory rate limit per IP per minute
     RATE_LIMIT_DIRECTORY_PER_MINUTE: int = Field(default=120, ge=10, le=10_000)
     RATE_LIMIT_MAX_KEYS: int = Field(default=50_000, ge=100, le=500_000)
+    TRUST_PROXY_HEADERS: bool = False
+
+    # Optional Upstash Redis REST (free tier: 250 MB / 500k cmds/mo) for
+    # distributed rate limiting and L2 cross-instance read caching.
+    UPSTASH_REDIS_REST_URL: str | None = None
+    UPSTASH_REDIS_REST_TOKEN: str | None = None
+
+    # Optional zero-SDK error alerting (Sentry Free DSN and/or Slack/Discord webhook)
+    SENTRY_DSN: str | None = None
+    ALERT_WEBHOOK_URL: str | None = None
+
+    # Optional Razorpay webhook signing secret (₹0 monthly fee)
+    RAZORPAY_WEBHOOK_SECRET: str | None = None
+
+    # Free-tier transactional email outbox worker (Resend / Brevo)
+    EMAIL_PROVIDER: Literal["disabled", "resend", "brevo"] = "disabled"
+    EMAIL_API_KEY: str | None = None
+    EMAIL_FROM_ADDRESS: str = "no-reply@campusconnect.local"
+    EMAIL_FROM_NAME: str = "CampusConnect"
+    INTERNAL_WORKER_SECRET: str | None = None
 
     @field_validator("CORS_ORIGINS")
     @classmethod
@@ -82,6 +108,31 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "SUPABASE_URL and SUPABASE_DATABASE_URL are required in production"
                 )
+            if self.DB_SSL_MODE == "disable":
+                raise ValueError(
+                    "DB_SSL_MODE=disable is forbidden when ENVIRONMENT=production"
+                )
+            from urllib.parse import parse_qs, urlparse
+
+            for field_name, dsn in (
+                ("SUPABASE_DATABASE_URL", self.SUPABASE_DATABASE_URL),
+                (
+                    "SUPABASE_DIRECTORY_DATABASE_URL",
+                    self.SUPABASE_DIRECTORY_DATABASE_URL,
+                ),
+            ):
+                if not dsn:
+                    continue
+                qs = parse_qs(urlparse(dsn).query)
+                dsn_mode = (qs.get("sslmode", [""])[0] or "").strip().lower()
+                if dsn_mode == "disable":
+                    raise ValueError(
+                        f"{field_name} cannot use sslmode=disable in production"
+                    )
+            # Default privileged MFA enforcement to ON in production unless
+            # an operator explicitly opts out temporarily during TOTP rollout.
+            if "REQUIRE_PRIVILEGED_MFA" not in self.model_fields_set:
+                self.REQUIRE_PRIVILEGED_MFA = True
         return self
 
     model_config = SettingsConfigDict(

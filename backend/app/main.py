@@ -1,5 +1,6 @@
 """FastAPI application entry point for CampusConnect."""
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -11,6 +12,7 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.db import _default_db_manager
 from app.core.logging_config import configure_logging
+from app.core.redis_rest import default_redis_client
 from app.core.security import _default_verifier
 from app.middleware.exception_handlers import register_exception_handlers
 from app.middleware.request_context import RequestContextMiddleware
@@ -21,11 +23,20 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     """Initialize logging, PostgreSQL pools, and shared auth HTTP clients."""
 
     configure_logging(settings.LOG_LEVEL)
+    if (
+        settings.ENVIRONMENT.lower() == "production"
+        and not settings.REQUIRE_PRIVILEGED_MFA
+    ):
+        logging.getLogger("campusconnect.security").critical(
+            "REQUIRE_PRIVILEGED_MFA is explicitly disabled in production; "
+            "re-enable after Owner/Admin TOTP enrollment."
+        )
     db_manager = getattr(application.state, "db_manager", _default_db_manager)
     await db_manager.startup()
     try:
         yield
     finally:
+        await default_redis_client.shutdown()
         await _default_verifier.shutdown()
         await db_manager.shutdown()
 

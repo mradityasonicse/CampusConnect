@@ -335,6 +335,9 @@ def test_admin_self_approval_and_missing_rejection_message_fail() -> None:
 
 
 def test_build_ssl_context_modes() -> None:
+    from app.core.config import Settings
+    from app.core.db import _resolve_dsn_tls
+
     assert _build_ssl_context("disable") is None
 
     req_ctx = _build_ssl_context("require")
@@ -351,6 +354,48 @@ def test_build_ssl_context_modes() -> None:
     assert verify_full_ctx is not None
     assert verify_full_ctx.verify_mode == ssl.CERT_REQUIRED
     assert verify_full_ctx.check_hostname is True
+
+    # Unknown sslmode and missing CA files fail closed instead of downgrading.
+    with pytest.raises(ValueError, match="Unsupported PostgreSQL sslmode"):
+        _build_ssl_context("verfy-full")
+
+    with pytest.raises(ValueError, match="does not exist"):
+        _build_ssl_context("verify-full", sslrootcert="/nonexistent/prod-ca-2021.crt")
+
+    # system CA alias resolves cleanly to verified TLS.
+    sys_ctx = _build_ssl_context("require", sslrootcert="system")
+    assert sys_ctx is not None
+    assert sys_ctx.verify_mode == ssl.CERT_REQUIRED
+    assert sys_ctx.check_hostname is True
+
+    # Production config rejects sslmode=disable in both DSN and DB_SSL_MODE.
+    with pytest.raises(ValueError, match="sslmode=disable"):
+        Settings(
+            _env_file=None,
+            ENVIRONMENT="production",
+            DEBUG=False,
+            SUPABASE_URL="https://example.supabase.co",
+            SUPABASE_DATABASE_URL="postgresql://u:p@db.example.com:5432/postgres?sslmode=disable",
+        )
+
+    with pytest.raises(ValueError, match="DB_SSL_MODE=disable"):
+        Settings(
+            _env_file=None,
+            ENVIRONMENT="production",
+            DEBUG=False,
+            SUPABASE_URL="https://example.supabase.co",
+            SUPABASE_DATABASE_URL="postgresql://u:p@db.example.com:5432/postgres",
+            DB_SSL_MODE="disable",
+        )
+
+    # _resolve_dsn_tls honors explicit settings and defaults safely.
+    assert _resolve_dsn_tls("postgresql://u:p@db.example.com:5432/postgres") == (
+        "require",
+        None,
+    )
+    assert _resolve_dsn_tls(
+        "postgresql://u:p@db.example.com:5432/postgres?sslrootcert=system"
+    ) == ("verify-full", "system")
 
 
 @pytest.mark.asyncio

@@ -103,6 +103,9 @@ export default function MfaSecurityPage() {
     }
   };
 
+  const isPrivileged = Boolean(
+    me?.is_owner || me?.roles.some((r) => r.role_key === "campus_admin")
+  );
   const portalPath = me?.is_owner
     ? "/owner"
     : me?.roles.some((r) => r.role_key === "campus_admin")
@@ -110,6 +113,9 @@ export default function MfaSecurityPage() {
       : me?.teacher_profile_id
         ? "/teacher/dashboard"
         : "/student";
+  const isSessionVerified = isPrivileged
+    ? aal === "aal2" || Boolean(me?.mfa_verified)
+    : aal === "aal2" || Boolean(me?.mfa_verified || me?.email_otp_verified);
 
   const loadFactors = useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
@@ -256,13 +262,13 @@ export default function MfaSecurityPage() {
         {/* Assurance Level Banner */}
         <div
           className={`mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-xs ${
-            aal === "aal2" || me?.mfa_verified
+            isSessionVerified
               ? "border-emerald-300 bg-emerald-50/90 text-emerald-950"
               : "border-amber-300 bg-amber-50/90 text-amber-950"
           }`}
         >
           <div className="flex items-center gap-2.5">
-            {aal === "aal2" || me?.mfa_verified ? (
+            {isSessionVerified ? (
               <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-700" />
             ) : (
               <ShieldAlert className="h-5 w-5 shrink-0 text-amber-700" />
@@ -270,25 +276,31 @@ export default function MfaSecurityPage() {
             <div>
               <p className="font-semibold">
                 Security Status:{" "}
-                {aal === "aal2" || me?.mfa_verified
-                  ? "Two-Factor Verified"
-                  : "Email OTP Verification Required"}
+                {isSessionVerified
+                  ? aal === "aal2" || me?.mfa_verified
+                    ? "Authenticator Verified (AAL2)"
+                    : "Email OTP Verified"
+                  : isPrivileged
+                    ? "Authenticator App (TOTP) Required"
+                    : "Two-Factor Verification Required"}
               </p>
               <p className="text-[11px] opacity-85">
-                {aal === "aal2" || me?.mfa_verified
-                  ? "Your current session is verified with two-factor authentication."
-                  : "Two-Factor Authentication via Email OTP is mandatory for all Owner, Admin, and Teacher accounts."}
+                {isSessionVerified
+                  ? "Your current session meets the security requirement for your portal."
+                  : isPrivileged
+                    ? "Owner and Campus Admin accounts must enroll and verify an Authenticator App (TOTP / AAL2). Email OTP alone cannot unlock privileged APIs."
+                    : "Verify with an Authenticator App or a 6-digit Email OTP to access the Teacher Portal."}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Primary 2FA: Email OTP */}
-        {accessToken && userEmail && (
+        {/* Email OTP (Teacher accounts only — never bypasses Owner/Admin AAL2) */}
+        {accessToken && userEmail && !isPrivileged && (
           <div className="mt-5 rounded-xl border border-[#b6c8ab] bg-[#f4f7f1] p-5">
             <div className="flex items-center gap-2 text-sm font-semibold text-[#173f32]">
               <Mail className="h-4 w-4" />
-              Email OTP Verification (Recommended Default)
+              Email OTP Verification (Teacher Portal)
             </div>
             <p className="mt-1 text-xs text-[#4a584b]">
               We&apos;ll send a 6-digit one-time code to{" "}
