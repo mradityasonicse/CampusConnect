@@ -26,7 +26,8 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
-import { StatusBadge } from "@/components/PortalShells";
+import { LoadingCredit } from "@/components/CampusConnectLoader";
+import { MfaRequiredGate, StatusBadge } from "@/components/PortalShells";
 import { TotalUsersGraph } from "@/components/TotalUsersGraph";
 import { api, ApiClientError } from "@/lib/api";
 import type {
@@ -75,7 +76,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 export default function OwnerGovernancePage() {
-  const { loading, accessToken } = useAuth();
+  const { loading, accessToken, me } = useAuth();
 
   const [tab, setTab] = useState<OwnerTab>("overview");
   const [overview, setOverview] = useState<OwnerOverview | null>(null);
@@ -111,7 +112,7 @@ export default function OwnerGovernancePage() {
   const [auditSearch, setAuditSearch] = useState("");
 
   const load = useCallback(async () => {
-    if (!accessToken) return;
+    if (!accessToken || !me?.mfa_verified) return;
     try {
       const [data, campusList, extra] = await Promise.all([
         api.getOwnerOverview(accessToken),
@@ -132,7 +133,7 @@ export default function OwnerGovernancePage() {
           : "Project Owner authority is required to view this console."
       );
     }
-  }, [accessToken]);
+  }, [accessToken, me?.mfa_verified]);
 
   useEffect(() => {
     load();
@@ -209,8 +210,13 @@ export default function OwnerGovernancePage() {
     return (
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="editorial-card h-72 animate-pulse rounded-2xl p-8" />
+        <LoadingCredit />
       </div>
     );
+  }
+
+  if (accessToken && me && !me.mfa_verified) {
+    return <MfaRequiredGate roleLabel="Project Owner" />;
   }
 
   if (!accessToken || (!overview && error)) {

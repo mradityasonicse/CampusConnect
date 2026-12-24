@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/components/AuthProvider";
+import { LoadingCredit } from "@/components/CampusConnectLoader";
 
 export default function AuthHubRedirectPage() {
   const router = useRouter();
@@ -13,6 +14,10 @@ export default function AuthHubRedirectPage() {
     if (loading) return;
     if (!accessToken) {
       router.replace("/auth/login");
+      return;
+    }
+    if (me && !me.mfa_verified) {
+      router.replace("/auth/mfa?required=1");
       return;
     }
     if (me?.is_owner) {
@@ -29,6 +34,7 @@ export default function AuthHubRedirectPage() {
   return (
     <div className="mx-auto max-w-xl px-4 py-16">
       <div className="editorial-card h-40 animate-pulse rounded-2xl p-8" />
+      <LoadingCredit />
     </div>
   );
 }

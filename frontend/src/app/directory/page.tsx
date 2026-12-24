@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Shield } from "lucide-react";
 
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { LoadingCredit } from "@/components/CampusConnectLoader";
 import { DirectoryExplorer } from "@/components/DirectoryExplorer";
 
 function DirectoryContent() {
@@ -46,7 +47,10 @@ export default function DirectoryPage() {
 
       <Suspense
         fallback={
-          <div className="editorial-card h-64 animate-pulse rounded-xl p-8" />
+          <div>
+            <div className="editorial-card h-64 animate-pulse rounded-xl p-8" />
+            <LoadingCredit />
+          </div>
         }
       >
         <DirectoryContent />

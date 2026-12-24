@@ -7,14 +7,46 @@ import {
   ClipboardCheck,
   FileDiff,
   History,
+  KeyRound,
   LayoutDashboard,
   Lock,
+  ShieldAlert,
   UserCog,
   UserX,
   Users,
 } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
+import { LoadingCredit } from "@/components/CampusConnectLoader";
+
+export function MfaRequiredGate({ roleLabel }: { roleLabel: string }) {
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
+      <div className="editorial-card rounded-2xl p-10">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-800">
+          <ShieldAlert className="h-6 w-6" />
+        </div>
+        <h1 className="mt-4 font-serif text-4xl text-[var(--ink-primary)]">
+          Two-Factor Authentication Required
+        </h1>
+        <p className="mx-auto mt-2 max-w-lg text-sm text-[var(--ink-secondary)]">
+          Every {roleLabel} account on CampusConnect must complete TOTP
+          Two-Factor Authentication (Authenticator app) before accessing this
+          portal.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link
+            href="/auth/mfa?required=1"
+            className="btn-press inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-2.5 text-sm font-medium text-white"
+          >
+            <KeyRound className="h-4 w-4" />
+            Set Up / Verify 2FA
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function StatusBadge({ status }: { status: string }) {
   const palette: Record<string, string> = {
@@ -55,6 +87,7 @@ export function TeacherPortalShell({
     return (
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="editorial-card h-72 animate-pulse rounded-2xl p-8" />
+        <LoadingCredit />
       </div>
     );
   }
@@ -104,6 +137,10 @@ export function TeacherPortalShell({
         </div>
       </div>
     );
+  }
+
+  if (!me.mfa_verified) {
+    return <MfaRequiredGate roleLabel="Teacher" />;
   }
 
   const links = [
@@ -185,6 +222,7 @@ export function AdminPortalShell({
     return (
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="editorial-card h-72 animate-pulse rounded-2xl p-8" />
+        <LoadingCredit />
       </div>
     );
   }
@@ -212,6 +250,10 @@ export function AdminPortalShell({
         </div>
       </div>
     );
+  }
+
+  if (!me?.mfa_verified) {
+    return <MfaRequiredGate roleLabel="Campus Admin" />;
   }
 
   const links = [

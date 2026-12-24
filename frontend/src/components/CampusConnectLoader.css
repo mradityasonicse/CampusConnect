@@ -81,6 +81,17 @@
   animation: cc-loader-rise 0.9s cubic-bezier(0.35, 0, 0.25, 1) forwards;
 }
 
+.cc-loader-credit {
+  margin-top: clamp(18px, 3vw, 28px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: clamp(11px, 1.4vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--cc-loader-fg);
+  opacity: 0.85;
+}
+
 @keyframes cc-loader-rise {
   from {
     transform: translate3d(0, 132px, 0);

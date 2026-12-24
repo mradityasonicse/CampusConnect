@@ -92,6 +92,17 @@ export function CampusConnectLoader({
           CAMPUS CONNECT
         </text>
       </svg>
+      <p className="cc-loader-credit">Developer Aditya Soni</p>
     </div>
+  );
+}
+
+export function LoadingCredit({ className = "" }: { className?: string }) {
+  return (
+    <p
+      className={`mt-3 text-center font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500 ${className}`.trim()}
+    >
+      Developer Aditya Soni
+    </p>
   );
 }

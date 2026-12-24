@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -24,6 +25,7 @@ interface TotpFactor {
 }
 
 export default function MfaSecurityPage() {
+  const router = useRouter();
   const { configured, accessToken, me, refreshMe } = useAuth();
   const [factors, setFactors] = useState<TotpFactor[]>([]);
   const [aal, setAal] = useState<string>("aal1");
@@ -36,6 +38,14 @@ export default function MfaSecurityPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const portalPath = me?.is_owner
+    ? "/owner"
+    : me?.roles.some((r) => r.role_key === "campus_admin")
+      ? "/admin/dashboard"
+      : me?.teacher_profile_id
+        ? "/teacher/dashboard"
+        : "/student";
 
   const loadFactors = useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
@@ -108,9 +118,10 @@ export default function MfaSecurityPage() {
       }
       setEnrolling(null);
       setCode("");
-      setNotice("Two-factor authentication verified. Your session is now protected.");
+      setNotice("Two-factor authentication verified. Redirecting to your portal...");
       await loadFactors();
       await refreshMe();
+      router.replace(portalPath);
     } finally {
       setBusy(false);
     }
@@ -202,7 +213,7 @@ export default function MfaSecurityPage() {
               <p className="text-[11px] opacity-85">
                 {aal === "aal2"
                   ? "Your current session is protected with an authenticator app."
-                  : "Enable an authenticator app below to add an extra layer of account protection."}
+                  : "Two-Factor Authentication is mandatory for all Owner, Admin, and Teacher accounts. Enable your authenticator app below to continue."}
               </p>
             </div>
           </div>

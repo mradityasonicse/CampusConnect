@@ -104,6 +104,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadMe]);
 
   const refreshMe = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      const { data } = await supabase.auth.getSession();
+      const freshToken = data.session?.access_token ?? null;
+      setAccessToken(freshToken);
+      setUserEmail(data.session?.user?.email ?? null);
+      await loadMe(freshToken, true);
+      return;
+    }
     await loadMe(accessToken, true);
   }, [accessToken, loadMe]);
 

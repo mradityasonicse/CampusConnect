@@ -4,6 +4,7 @@ import Link from "next/link";
 import { GraduationCap, KeyRound, Lock } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
+import { LoadingCredit } from "@/components/CampusConnectLoader";
 import { SwipeButton } from "@/components/SwipeButton";
 
 export function SignedInGate({
@@ -21,6 +22,7 @@ export function SignedInGate({
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
         <div className="editorial-card h-56 animate-pulse rounded-2xl" />
+        <LoadingCredit />
       </div>
     );
   }

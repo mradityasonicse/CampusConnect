@@ -52,6 +52,10 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (accessToken && me && view === "signin") {
+      if (!me.mfa_verified) {
+        router.replace("/auth/mfa?required=1");
+        return;
+      }
       if (me.is_owner) {
         router.replace("/owner");
       } else if (me.roles.some((r) => r.role_key === "campus_admin")) {
@@ -80,22 +84,23 @@ export default function LoginPage() {
       if (signInErr) {
         setError(signInErr.message);
       } else {
-        // Check if account has verified TOTP MFA factors needing AAL2 verification
+        // Enforce TOTP MFA (AAL2) for every authenticated account
         const { data: aalData } =
           await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (
-          aalData?.currentLevel === "aal1" &&
-          aalData?.nextLevel === "aal2"
-        ) {
-          const { data: factorData } = await supabase.auth.mfa.listFactors();
-          const verifiedTotp = factorData?.totp?.find(
-            (f) => f.status === "verified"
-          );
-          if (verifiedTotp) {
-            setMfaFactorId(verifiedTotp.id);
-            setView("mfa");
-            return;
+        if (aalData?.currentLevel !== "aal2") {
+          if (aalData?.nextLevel === "aal2") {
+            const { data: factorData } = await supabase.auth.mfa.listFactors();
+            const verifiedTotp = factorData?.totp?.find(
+              (f) => f.status === "verified"
+            );
+            if (verifiedTotp) {
+              setMfaFactorId(verifiedTotp.id);
+              setView("mfa");
+              return;
+            }
           }
+          router.replace("/auth/mfa?required=1");
+          return;
         }
         await refreshMe();
       }
