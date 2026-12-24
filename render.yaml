@@ -18,6 +18,14 @@ services:
         value: /api/v1
       - key: CORS_ALLOW_CREDENTIALS
         value: "false"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: DB_POOL_MIN_SIZE
+        value: "1"
+      - key: DB_POOL_MAX_SIZE
+        value: "16"
+      - key: AUTH_USER_CACHE_TTL_SECONDS
+        value: "30"
       - key: CORS_ORIGINS
         sync: false
       - key: SUPABASE_URL

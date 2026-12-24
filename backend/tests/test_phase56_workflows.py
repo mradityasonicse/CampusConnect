@@ -90,3 +90,53 @@ def test_production_settings_fail_closed_without_required_config() -> None:
         Settings(_env_file=None, ENVIRONMENT="production", DEBUG=True)
     with pytest.raises(ValidationError):
         Settings(_env_file=None, ENVIRONMENT="production", DEBUG=False)
+
+
+class _FakeResult:
+    def __init__(self, rows: list[dict[str, object]]) -> None:
+        self._rows = rows
+
+    async def fetchone(self) -> dict[str, object] | None:
+        return self._rows[0] if self._rows else None
+
+    async def fetchall(self) -> list[dict[str, object]]:
+        return self._rows
+
+
+class _FakeConn:
+    def __init__(self, *, user_id, is_owner: bool) -> None:
+        self._user_id = user_id
+        self._is_owner = is_owner
+
+    async def execute(self, sql: str, params=None) -> _FakeResult:
+        if "INSERT INTO campus_private.app_users" in sql:
+            return _FakeResult([])
+        if "FROM campus_private.app_users" in sql:
+            return _FakeResult(
+                [{"id": self._user_id, "display_name": "Owner", "account_status": "active"}]
+            )
+        if "is_active_project_owner" in sql:
+            return _FakeResult([{"is_owner": self._is_owner}])
+        return _FakeResult([])
+
+
+@pytest.mark.parametrize("expected_owner", [True, False])
+def test_ensure_user_and_get_me_populates_is_owner(expected_owner: bool) -> None:
+    import asyncio
+    from datetime import UTC, datetime
+
+    from app.core.security import AuthenticatedActor
+    from app.repositories.portal_repo import PortalRepository
+
+    uid = uuid4()
+    actor = AuthenticatedActor(
+        user_id=uid,
+        email_verified=True,
+        email_verified_at=datetime.now(UTC),
+        raw_token="",
+        mfa_verified=False,
+        aal="aal1",
+    )
+    repo = PortalRepository()
+    me = asyncio.run(repo.ensure_user_and_get_me(_FakeConn(user_id=uid, is_owner=expected_owner), actor))
+    assert me.is_owner is expected_owner

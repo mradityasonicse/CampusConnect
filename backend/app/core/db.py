@@ -1,12 +1,14 @@
-"""Pure-Python TLS PostgreSQL pools and transaction-local RLS identity."""
+"""Pure-Python bounded TLS PostgreSQL pools and transaction-local RLS identity."""
 
 import json
 import logging
 import ssl
+import time
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from functools import partial
 from queue import Empty, Full, LifoQueue
+from threading import BoundedSemaphore, Lock
 from typing import Any, Protocol
 from urllib.parse import parse_qs, unquote, urlparse
 from uuid import UUID
@@ -18,6 +20,8 @@ from fastapi import HTTPException, Request, status
 from app.core.config import settings
 
 logger = logging.getLogger("campusconnect.db")
+
+_IDLE_PING_THRESHOLD_SECONDS = 60.0
 
 
 class AsyncDBResult(Protocol):
@@ -100,8 +104,6 @@ def _build_ssl_context(sslmode: str, sslrootcert: str | None = None) -> ssl.SSLC
     if mode == "disable":
         return None
     if mode in {"allow", "prefer", "require"} and not sslrootcert:
-        # Match libpq sslmode=require: enforce TLS 1.2+ transport encryption without
-        # rejecting managed Postgres chains (e.g. Supabase pooler root CA).
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         ctx.minimum_version = ssl.TLSVersion.TLSv1_2
         ctx.check_hostname = False
@@ -129,28 +131,57 @@ def _connect_pg8000(dsn: str) -> pg8000.dbapi.Connection:
         port=parsed.port or 5432,
         database=parsed.path.lstrip("/") or "postgres",
         ssl_context=ssl_ctx,
-        timeout=15,
+        timeout=10,
     )
 
 
-class _SimplePgPool:
-    """Thread-safe bounded pool of pg8000 TLS connections."""
+class _PooledConn:
+    __slots__ = ("conn", "last_used")
 
-    def __init__(self, dsn: str, min_size: int, max_size: int) -> None:
+    def __init__(self, conn: pg8000.dbapi.Connection) -> None:
+        self.conn = conn
+        self.last_used = time.monotonic()
+
+
+class _BoundedPgPool:
+    """Thread-safe strictly bounded pool of pg8000 TLS connections.
+
+    Enforces ``max_size`` with a ``BoundedSemaphore`` and acquire timeout so
+    sudden traffic spikes fail fast with HTTP 503 instead of exhausting
+    PostgreSQL connection slots.
+    """
+
+    def __init__(
+        self,
+        name: str,
+        dsn: str,
+        min_size: int,
+        max_size: int,
+        acquire_timeout: float,
+    ) -> None:
+        self._name = name
         self._dsn = dsn
         self._min_size = min_size
         self._max_size = max_size
-        self._idle: LifoQueue[pg8000.dbapi.Connection] = LifoQueue(maxsize=max_size)
+        self._acquire_timeout = acquire_timeout
+        self._semaphore = BoundedSemaphore(value=max_size)
+        self._idle: LifoQueue[_PooledConn] = LifoQueue(maxsize=max_size)
+        self._stats_lock = Lock()
+        self._in_use = 0
+        self._created = 0
 
-    def warm(self) -> None:
-        for _ in range(self._min_size):
-            self._idle.put(_connect_pg8000(self._dsn))
-
-    def acquire(self) -> pg8000.dbapi.Connection:
+    def _is_alive(self, conn: pg8000.dbapi.Connection) -> bool:
         try:
-            return self._idle.get_nowait()
-        except Empty:
-            return _connect_pg8000(self._dsn)
+            cur = conn.cursor()
+            try:
+                cur.execute("SELECT 1")
+                cur.fetchone()
+            finally:
+                cur.close()
+            conn.rollback()
+            return True
+        except (pg8000.dbapi.Error, OSError):
+            return False
 
     def _close_quietly(self, conn: pg8000.dbapi.Connection) -> None:
         try:
@@ -158,52 +189,142 @@ class _SimplePgPool:
         except (pg8000.dbapi.Error, OSError) as exc:
             logger.debug("Ignoring connection close failure (%s)", type(exc).__name__)
 
-    def release(self, conn: pg8000.dbapi.Connection, *, broken: bool = False) -> None:
-        if broken:
-            self._close_quietly(conn)
-            return
+    def warm(self) -> None:
+        for _ in range(self._min_size):
+            pooled = _PooledConn(_connect_pg8000(self._dsn))
+            self._idle.put(pooled)
+            with self._stats_lock:
+                self._created += 1
+
+    def acquire(self) -> pg8000.dbapi.Connection:
+        if not self._semaphore.acquire(timeout=self._acquire_timeout):
+            logger.warning("Database pool '%s' saturated (max=%d)", self._name, self._max_size)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Database is busy. Please retry shortly.",
+                headers={"Retry-After": "1"},
+            )
         try:
-            self._idle.put_nowait(conn)
-        except Full:
-            self._close_quietly(conn)
+            while True:
+                try:
+                    pooled = self._idle.get_nowait()
+                except Empty:
+                    conn = _connect_pg8000(self._dsn)
+                    with self._stats_lock:
+                        self._created += 1
+                        self._in_use += 1
+                    return conn
+
+                idle_for = time.monotonic() - pooled.last_used
+                if idle_for >= _IDLE_PING_THRESHOLD_SECONDS and not self._is_alive(pooled.conn):
+                    self._close_quietly(pooled.conn)
+                    continue
+                with self._stats_lock:
+                    self._in_use += 1
+                return pooled.conn
+        except BaseException:
+            self._semaphore.release()
+            raise
+
+    def release(self, conn: pg8000.dbapi.Connection, *, broken: bool = False) -> None:
+        try:
+            if broken:
+                self._close_quietly(conn)
+            else:
+                pooled = _PooledConn(conn)
+                try:
+                    self._idle.put_nowait(pooled)
+                except Full:
+                    self._close_quietly(conn)
+        finally:
+            with self._stats_lock:
+                if self._in_use > 0:
+                    self._in_use -= 1
+            self._semaphore.release()
 
     def close_all(self) -> None:
         while True:
             try:
-                conn = self._idle.get_nowait()
+                pooled = self._idle.get_nowait()
             except Empty:
                 break
-            self._close_quietly(conn)
+            self._close_quietly(pooled.conn)
+
+    def stats(self) -> dict[str, int]:
+        with self._stats_lock:
+            return {
+                "max_size": self._max_size,
+                "in_use": self._in_use,
+                "idle": self._idle.qsize(),
+                "total_created": self._created,
+            }
+
+
+def _begin_and_configure(
+    raw_conn: pg8000.dbapi.Connection,
+    *,
+    read_only: bool,
+    statement_timeout_ms: int,
+    claims_json: str | None = None,
+) -> None:
+    cur = raw_conn.cursor()
+    try:
+        cur.execute("BEGIN")
+        if read_only:
+            cur.execute("SET TRANSACTION READ ONLY")
+        if claims_json is not None:
+            cur.execute(
+                "SELECT set_config('statement_timeout', %s, true), "
+                "set_config('request.jwt.claims', %s, true)",
+                (str(statement_timeout_ms), claims_json),
+            )
+        else:
+            cur.execute(
+                "SELECT set_config('statement_timeout', %s, true)",
+                (str(statement_timeout_ms),),
+            )
+    finally:
+        cur.close()
 
 
 class PostgresDatabaseManager:
-    """Manages least-privilege pools for directory reads and runtime operations."""
+    """Manages least-privilege bounded pools for directory reads and runtime operations."""
 
     def __init__(self) -> None:
-        self._runtime_pool: _SimplePgPool | None = None
-        self._directory_pool: _SimplePgPool | None = None
+        self._runtime_pool: _BoundedPgPool | None = None
+        self._directory_pool: _BoundedPgPool | None = None
 
     async def startup(self) -> None:
         if settings.SUPABASE_DATABASE_URL:
-            self._runtime_pool = _SimplePgPool(
+            self._runtime_pool = _BoundedPgPool(
+                "runtime",
                 settings.SUPABASE_DATABASE_URL,
                 settings.DB_POOL_MIN_SIZE,
                 settings.DB_POOL_MAX_SIZE,
+                settings.DB_POOL_ACQUIRE_TIMEOUT_SECONDS,
             )
             await anyio.to_thread.run_sync(self._runtime_pool.warm)
-            logger.info("Initialized runtime PostgreSQL pool.")
+            logger.info(
+                "Initialized bounded runtime PostgreSQL pool (max=%d).",
+                settings.DB_POOL_MAX_SIZE,
+            )
 
         directory_dsn = (
             settings.SUPABASE_DIRECTORY_DATABASE_URL or settings.SUPABASE_DATABASE_URL
         )
         if directory_dsn:
-            self._directory_pool = _SimplePgPool(
+            self._directory_pool = _BoundedPgPool(
+                "directory",
                 directory_dsn,
                 settings.DB_POOL_MIN_SIZE,
                 settings.DB_POOL_MAX_SIZE,
+                settings.DB_POOL_ACQUIRE_TIMEOUT_SECONDS,
             )
             await anyio.to_thread.run_sync(self._directory_pool.warm)
-            logger.info("Initialized directory reader PostgreSQL pool.")
+            logger.info(
+                "Initialized bounded directory reader PostgreSQL pool (max=%d).",
+                settings.DB_POOL_MAX_SIZE,
+            )
 
     async def shutdown(self) -> None:
         if self._directory_pool is not None:
@@ -212,6 +333,42 @@ class PostgresDatabaseManager:
         if self._runtime_pool is not None:
             await anyio.to_thread.run_sync(self._runtime_pool.close_all)
             self._runtime_pool = None
+
+    async def _acquire_and_begin(
+        self,
+        pool: _BoundedPgPool,
+        *,
+        read_only: bool,
+        claims_json: str | None = None,
+    ) -> pg8000.dbapi.Connection:
+        """Acquire a connection and start a configured transaction, retrying once if stale."""
+        for attempt in range(2):
+            raw_conn = await anyio.to_thread.run_sync(pool.acquire)
+            try:
+                await anyio.to_thread.run_sync(
+                    partial(
+                        _begin_and_configure,
+                        raw_conn,
+                        read_only=read_only,
+                        statement_timeout_ms=settings.DB_STATEMENT_TIMEOUT_MS,
+                        claims_json=claims_json,
+                    )
+                )
+                return raw_conn
+            except (pg8000.dbapi.Error, OSError) as exc:
+                logger.warning(
+                    "Connection start failed (attempt=%d, %s); discarding.",
+                    attempt + 1,
+                    type(exc).__name__,
+                )
+                await anyio.to_thread.run_sync(partial(pool.release, raw_conn, broken=True))
+                if attempt == 1:
+                    raise HTTPException(
+                        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                        detail="Database connection temporarily unavailable.",
+                        headers={"Retry-After": "1"},
+                    ) from exc
+        raise AssertionError("unreachable")
 
     @asynccontextmanager
     async def directory_transaction(self) -> AsyncIterator[AsyncDBConnection]:
@@ -223,16 +380,10 @@ class PostgresDatabaseManager:
                 detail="Database connection is not configured.",
             )
 
-        raw_conn = await anyio.to_thread.run_sync(self._directory_pool.acquire)
+        raw_conn = await self._acquire_and_begin(self._directory_pool, read_only=True)
         conn = _Pg8000AsyncConnection(raw_conn)
         broken = False
         try:
-            await conn.execute("BEGIN")
-            await conn.execute("SET TRANSACTION READ ONLY")
-            await conn.execute(
-                "SELECT set_config('statement_timeout', %s, true)",
-                (str(settings.DB_STATEMENT_TIMEOUT_MS),),
-            )
             yield conn
             await anyio.to_thread.run_sync(raw_conn.commit)
         except Exception:
@@ -260,19 +411,12 @@ class PostgresDatabaseManager:
             )
 
         claims_json = json.dumps({"sub": str(actor_id)}) if actor_id else ""
-        raw_conn = await anyio.to_thread.run_sync(self._runtime_pool.acquire)
+        raw_conn = await self._acquire_and_begin(
+            self._runtime_pool, read_only=False, claims_json=claims_json
+        )
         conn = _Pg8000AsyncConnection(raw_conn)
         broken = False
         try:
-            await conn.execute("BEGIN")
-            await conn.execute(
-                "SELECT set_config('statement_timeout', %s, true)",
-                (str(settings.DB_STATEMENT_TIMEOUT_MS),),
-            )
-            await conn.execute(
-                "SELECT set_config('request.jwt.claims', %s, true)",
-                (claims_json,),
-            )
             yield conn
             await anyio.to_thread.run_sync(raw_conn.commit)
         except Exception:
@@ -286,6 +430,23 @@ class PostgresDatabaseManager:
             await anyio.to_thread.run_sync(
                 partial(self._runtime_pool.release, raw_conn, broken=broken)
             )
+
+    async def ping(self) -> bool:
+        """Verify live read connectivity to PostgreSQL."""
+        if self._directory_pool is None:
+            return False
+        async with self.directory_transaction() as conn:
+            cur = await conn.execute("SELECT 1 AS ok")
+            row = await cur.fetchone()
+            return bool(row and row.get("ok") == 1)
+
+    def pool_stats(self) -> dict[str, dict[str, int]]:
+        stats: dict[str, dict[str, int]] = {}
+        if self._runtime_pool is not None:
+            stats["runtime"] = self._runtime_pool.stats()
+        if self._directory_pool is not None:
+            stats["directory"] = self._directory_pool.stats()
+        return stats
 
 
 _default_db_manager = PostgresDatabaseManager()

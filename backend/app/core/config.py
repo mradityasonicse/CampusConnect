@@ -35,14 +35,23 @@ class Settings(BaseSettings):
     SUPABASE_DATABASE_URL: str | None = None
     SUPABASE_DIRECTORY_DATABASE_URL: str | None = None
     DB_POOL_MIN_SIZE: int = Field(default=1, ge=1, le=20)
-    DB_POOL_MAX_SIZE: int = Field(default=10, ge=1, le=50)
+    DB_POOL_MAX_SIZE: int = Field(default=16, ge=1, le=50)
+    DB_POOL_ACQUIRE_TIMEOUT_SECONDS: float = Field(default=5.0, ge=0.5, le=30.0)
     DB_STATEMENT_TIMEOUT_MS: int = Field(default=10_000, ge=1000, le=60_000)
+
+    # Auth verification cache (keyed by SHA-256 of JWT, never raw tokens)
+    AUTH_USER_CACHE_TTL_SECONDS: int = Field(default=30, ge=0, le=300)
+    AUTH_USER_CACHE_MAX_ENTRIES: int = Field(default=4096, ge=64, le=50_000)
+
+    # Singleflight in-memory cache for hot public read endpoints
+    PUBLIC_CACHE_MAX_ENTRIES: int = Field(default=2048, ge=64, le=20_000)
 
     # Public photo storage base URL (object keys are stored in DB, resolved safely here)
     STORAGE_PUBLIC_BASE_URL: str | None = None
 
     # Public directory rate limit per IP per minute
     RATE_LIMIT_DIRECTORY_PER_MINUTE: int = Field(default=120, ge=10, le=10_000)
+    RATE_LIMIT_MAX_KEYS: int = Field(default=50_000, ge=100, le=500_000)
 
     @field_validator("CORS_ORIGINS")
     @classmethod

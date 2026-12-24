@@ -118,6 +118,12 @@ class PortalRepository:
             RegistrationApplicationOut.model_validate(reg_row) if reg_row else None
         )
 
+        owner_cur = await conn.execute(
+            "SELECT campus_private.is_active_project_owner() AS is_owner"
+        )
+        owner_row = await owner_cur.fetchone()
+        is_owner = bool(owner_row["is_owner"]) if owner_row else False
+
         return MeResponse(
             user_id=user_row["id"],
             display_name=user_row["display_name"],
@@ -125,6 +131,7 @@ class PortalRepository:
             email_verified=actor.email_verified,
             mfa_verified=actor.mfa_verified,
             aal=actor.aal,
+            is_owner=is_owner,
             roles=roles,
             teacher_profile_id=teacher_profile_id,
             latest_registration=latest_reg,

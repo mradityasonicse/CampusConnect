@@ -5,18 +5,20 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.db import _default_db_manager
 from app.core.logging_config import configure_logging
+from app.core.security import _default_verifier
 from app.middleware.exception_handlers import register_exception_handlers
 from app.middleware.request_context import RequestContextMiddleware
 
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-    """Initialize logging and PostgreSQL pools during FastAPI startup."""
+    """Initialize logging, PostgreSQL pools, and shared auth HTTP clients."""
 
     configure_logging(settings.LOG_LEVEL)
     db_manager = getattr(application.state, "db_manager", _default_db_manager)
@@ -24,6 +26,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     try:
         yield
     finally:
+        await _default_verifier.shutdown()
         await db_manager.shutdown()
 
 
@@ -82,6 +85,7 @@ register_exception_handlers(app)
 
 # Middleware is registered in reverse wrapping order: request context is outer
 # to CORS so even CORS preflight responses receive request and security headers.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
