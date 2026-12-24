@@ -83,10 +83,13 @@
 
 .cc-loader-credit {
   margin-top: clamp(18px, 3vw, 28px);
+  max-width: min(92vw, 720px);
+  text-align: center;
+  line-height: 1.6;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: clamp(11px, 1.4vw, 13px);
+  font-size: clamp(10px, 1.3vw, 12px);
   font-weight: 600;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--cc-loader-fg);
   opacity: 0.85;

@@ -92,7 +92,9 @@ export function CampusConnectLoader({
           CAMPUS CONNECT
         </text>
       </svg>
-      <p className="cc-loader-credit">Developer Aditya Soni</p>
+      <p className="cc-loader-credit">
+        Developers: Aditya Soni &middot; Sumit Keshari &middot; Anand Kumar Nirmalkar
+      </p>
     </div>
   );
 }
@@ -100,9 +102,9 @@ export function CampusConnectLoader({
 export function LoadingCredit({ className = "" }: { className?: string }) {
   return (
     <p
-      className={`mt-3 text-center font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500 ${className}`.trim()}
+      className={`mt-3 text-center font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500 ${className}`.trim()}
     >
-      Developer Aditya Soni
+      Developers: Aditya Soni &middot; Sumit Keshari &middot; Anand Kumar Nirmalkar
     </p>
   );
 }
